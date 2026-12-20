@@ -51,15 +51,18 @@ export function CommandPalette() {
       <button
         type="button"
         onClick={openPalette}
-        className="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-400 transition hover:bg-zinc-800"
+        className="flex min-h-9 items-center gap-2 rounded-lg border border-line bg-field px-3 py-1.5 font-display text-sm text-zinc-400 transition hover:bg-pane2"
         aria-label="Open tool search (Control K)"
       >
-        <span>Search tools…</span>
-        <kbd className="rounded border border-zinc-600 bg-zinc-800 px-1.5 font-mono text-[11px] text-zinc-300">Ctrl K</kbd>
+        <span className="hidden whitespace-nowrap sm:inline">Search tools…</span>
+        <span className="whitespace-nowrap sm:hidden">Search</span>
+        <kbd className="whitespace-nowrap rounded border border-line bg-pane2 px-1.5 font-mono text-[11px] text-zinc-300">Ctrl K</kbd>
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-24" role="dialog" aria-modal="true" aria-label="Tool search" onClick={closePalette}>
-          <div className="w-full max-w-xl overflow-hidden rounded-xl border border-zinc-700 bg-zinc-900 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-xl overflow-hidden rounded-xl border border-line bg-pane shadow-[0_0_50px_-12px_rgba(139,92,246,0.55)]" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center border-b border-line">
+              <span aria-hidden className="pl-4 font-display text-base font-bold text-emerald-400">$</span>
             <input
               ref={inputRef}
               value={query}
@@ -70,9 +73,10 @@ export function CommandPalette() {
                 if (e.key === "Enter" && results[index]) go(results[index].slug);
               }}
               placeholder="Type to search 27 tools…"
-              className="w-full border-b border-zinc-800 bg-transparent px-4 py-3.5 text-base text-zinc-100 outline-none placeholder:text-zinc-500"
+              className="w-full bg-transparent px-3 py-3.5 font-display text-base text-zinc-100 outline-none placeholder:text-zinc-500"
               aria-label="Search tools"
             />
+            </div>
             <ul className="max-h-80 overflow-y-auto py-2" role="listbox">
               {results.length === 0 && <li className="px-4 py-3 text-sm text-zinc-500">No tools match.</li>}
               {results.map((t, i) => (
@@ -81,15 +85,15 @@ export function CommandPalette() {
                     type="button"
                     onClick={() => go(t.slug)}
                     onMouseEnter={() => setIndex(i)}
-                    className={`flex w-full items-center justify-between px-4 py-2.5 text-left ${i === index ? "bg-cyan-500/10" : ""}`}
+                    className={`flex w-full items-center justify-between px-4 py-2.5 text-left ${i === index ? "bg-cyan-400/10" : ""}`}
                     role="option"
                     aria-selected={i === index}
                   >
                     <span>
-                      <span className="block text-sm font-medium text-zinc-100">{t.name}</span>
+                      <span className="block font-display text-sm font-semibold text-zinc-100">{t.name} <span className="ml-1 text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: getCategory(t.category).color }}>{t.codename}</span></span>
                       <span className="block text-xs text-zinc-500">{t.description}</span>
                     </span>
-                    <span className="ml-3 shrink-0 rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-400">{getCategory(t.category).name}</span>
+                    <span className="ml-3 shrink-0 rounded-full bg-pane2 px-2 py-0.5 font-display text-[11px] text-zinc-400">{getCategory(t.category).name}</span>
                   </button>
                 </li>
               ))}

@@ -19,7 +19,7 @@ export function PasswordGenerator() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <code className="flex-1 break-all rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3 font-mono text-base text-cyan-200">{pw || "(select at least one character set)"}</code>
+        <code className="flex-1 break-all rounded-lg border border-line bg-void px-4 py-3 font-mono text-base text-cyan-200">{pw || "(select at least one character set)"}</code>
         <CopyButton text={pw} />
         <ActionButton primary onClick={() => setPw(generatePassword(opts))}>Regenerate</ActionButton>
       </div>
@@ -71,7 +71,7 @@ export function HashGenerator() {
       </Field>
       <div className="space-y-2">
         {Object.entries(hashes).map(([alg, hex]) => (
-          <div key={alg} className="flex items-start gap-3 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2">
+          <div key={alg} className="flex items-start gap-3 rounded-lg border border-line bg-void px-3 py-2">
             <span className="w-20 shrink-0 pt-0.5 font-mono text-xs font-semibold text-zinc-400">{alg}</span>
             <code className="flex-1 break-all font-mono text-xs leading-relaxed text-zinc-100">{hex}</code>
             <CopyButton text={hex} />
@@ -97,18 +97,18 @@ export function HashIdentifier() {
           ["SHA-256 sample", "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9"],
           ["bcrypt sample", "$2b$12$LJ3m4y9cLYpQapfLpJkbHreTQdPfRwKQ9ZQ9ZQ9ZQ9ZQ9ZQ9ZQ9ZQ9Z"],
         ].map(([label, sample]) => (
-          <button key={label} type="button" onClick={() => setHash(sample)} className="rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-300 hover:bg-zinc-800">{label}</button>
+          <button key={label} type="button" onClick={() => setHash(sample)} className="rounded-full border border-line px-3 py-1 text-xs text-zinc-300 hover:bg-pane2">{label}</button>
         ))}
       </div>
       {candidates.length > 0 && (
         <div className="space-y-2">
           {candidates.map((c, i) => (
-            <div key={i} className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2">
+            <div key={i} className="flex items-center justify-between rounded-lg border border-line bg-void px-3 py-2">
               <div>
                 <p className="text-sm font-medium text-zinc-100">{c.name}</p>
                 <p className="text-xs text-zinc-500">{c.note}</p>
               </div>
-              <span className={c.likelihood === "high" ? "rounded-full bg-cyan-500/15 px-2.5 py-0.5 text-xs font-medium text-cyan-300" : "rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs text-zinc-400"}>
+              <span className={c.likelihood === "high" ? "rounded-full bg-cyan-500/15 px-2.5 py-0.5 text-xs font-medium text-cyan-300" : "rounded-full bg-pane2 px-2.5 py-0.5 text-xs text-zinc-400"}>
                 {c.likelihood}
               </span>
             </div>
@@ -138,7 +138,7 @@ export function PasswordStrength() {
             </div>
             <div className="flex gap-1" role="img" aria-label={`Strength: ${result.label}`}>
               {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i} className={`h-2 flex-1 rounded ${i <= result.score ? barColors[result.score] : "bg-zinc-800"}`} />
+                <div key={i} className={`h-2 flex-1 rounded ${i <= result.score ? barColors[result.score] : "bg-pane2"}`} />
               ))}
             </div>
           </div>
@@ -222,7 +222,7 @@ export function EmailHeaderAnalyzer() {
             {analysis.authResults.length ? (
               <div className="flex flex-wrap gap-2">
                 {analysis.authResults.map((a, i) => (
-                  <span key={i} className={`rounded-full px-3 py-1 font-mono text-xs ${a.result === "pass" ? "bg-emerald-500/15 text-emerald-300" : a.result === "fail" ? "bg-red-500/15 text-red-300" : "bg-zinc-800 text-zinc-300"}`}>
+                  <span key={i} className={`rounded-full px-3 py-1 font-mono text-xs ${a.result === "pass" ? "bg-emerald-500/15 text-emerald-300" : a.result === "fail" ? "bg-red-500/15 text-red-300" : "bg-pane2 text-zinc-300"}`}>
                     {a.mechanism}: {a.result}
                   </span>
                 ))}
@@ -235,7 +235,7 @@ export function EmailHeaderAnalyzer() {
             <h3 className="mb-2 text-sm font-semibold text-zinc-200">Delivery path (most recent first)</h3>
             <ol className="space-y-2">
               {analysis.hops.map((h, i) => (
-                <li key={i} className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm">
+                <li key={i} className="rounded-lg border border-line bg-void px-3 py-2 text-sm">
                   <span className="font-mono text-cyan-300">#{i + 1}</span>{" "}
                   <span className="text-zinc-300">from <span className="font-mono">{h.from ?? "?"}</span> by <span className="font-mono">{h.by ?? "?"}</span>{h.with ? <> via {h.with}</> : null}</span>
                   {h.date && <span className="block text-xs text-zinc-500">{h.date}</span>}
@@ -284,7 +284,7 @@ export function IocExtractor() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {sections.map(([label, values]) => (
-          <div key={label} className="rounded-lg border border-zinc-800 bg-zinc-950 p-3">
+          <div key={label} className="rounded-lg border border-line bg-void p-3">
             <div className="mb-2 flex items-center justify-between">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{label} ({values.length})</h3>
               {values.length > 0 && <CopyButton text={values.join("\n")} label="Copy" />}
@@ -357,7 +357,7 @@ export function CspGenerator() {
                 className={
                   (opts[key] as string[]).includes(src)
                     ? "rounded-full border border-cyan-500 bg-cyan-500/15 px-2.5 py-1 font-mono text-[11px] text-cyan-200"
-                    : "rounded-full border border-zinc-700 px-2.5 py-1 font-mono text-[11px] text-zinc-400 hover:bg-zinc-800"
+                    : "rounded-full border border-line px-2.5 py-1 font-mono text-[11px] text-zinc-400 hover:bg-pane2"
                 }
               >
                 {src}
@@ -381,7 +381,7 @@ export function CspGenerator() {
           <h3 className="text-sm font-semibold text-zinc-200">Your header</h3>
           <CopyButton text={`Content-Security-Policy: ${policy}`} />
         </div>
-        <code className="block break-all rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-xs leading-relaxed text-cyan-200">
+        <code className="block break-all rounded-lg border border-line bg-void px-3 py-2 font-mono text-xs leading-relaxed text-cyan-200">
           Content-Security-Policy: {policy}
         </code>
       </div>

@@ -145,7 +145,7 @@ export function RegexTester() {
           <p className="text-sm text-zinc-300">
             {result.matches.length} match{result.matches.length === 1 ? "" : "es"}
           </p>
-          <div className="whitespace-pre-wrap break-words rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-sm leading-relaxed">
+          <div className="whitespace-pre-wrap break-words rounded-lg border border-line bg-void p-3 font-mono text-sm leading-relaxed">
             {result.segments.map((s, i) =>
               s.hit ? (
                 <mark key={i} className="rounded bg-cyan-500/30 px-0.5 text-cyan-100">{s.text}</mark>
@@ -155,14 +155,14 @@ export function RegexTester() {
             )}
           </div>
           {result.matches.length > 0 && (
-            <div className="overflow-x-auto rounded-lg border border-zinc-800">
+            <div className="overflow-x-auto rounded-lg border border-line">
               <table className="w-full text-left font-mono text-xs">
-                <thead className="bg-zinc-900 text-zinc-400">
+                <thead className="bg-pane text-zinc-400">
                   <tr><th className="px-3 py-2">#</th><th className="px-3 py-2">Match</th><th className="px-3 py-2">Index</th><th className="px-3 py-2">Groups</th></tr>
                 </thead>
                 <tbody>
                   {result.matches.map((m, i) => (
-                    <tr key={i} className="border-t border-zinc-800">
+                    <tr key={i} className="border-t border-line">
                       <td className="px-3 py-1.5">{i + 1}</td>
                       <td className="px-3 py-1.5 text-cyan-200">{m.match}</td>
                       <td className="px-3 py-1.5">{m.index}</td>
@@ -216,7 +216,7 @@ export function TimestampConverter() {
           <Field label="Timestamp → date">
             <div className="flex gap-2">
               <input className={inputClass} value={tsInput} onChange={(e) => setTsInput(e.target.value)} placeholder="1700000000" inputMode="numeric" />
-              <select value={unit} onChange={(e) => setUnit(e.target.value as "s" | "ms")} className="rounded-lg border border-zinc-700 bg-zinc-900 px-2 text-sm" aria-label="Timestamp unit">
+              <select value={unit} onChange={(e) => setUnit(e.target.value as "s" | "ms")} className="rounded-lg border border-line bg-pane px-2 text-sm" aria-label="Timestamp unit">
                 <option value="s">seconds</option>
                 <option value="ms">milliseconds</option>
               </select>

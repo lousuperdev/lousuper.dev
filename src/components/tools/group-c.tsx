@@ -27,13 +27,13 @@ export function CronBuilder() {
           <Field label="Day of week"><input className={inputClass + " font-mono"} value={parts.dayOfWeek} onChange={set("dayOfWeek")} /></Field>
         </div>
         <div className="flex items-center gap-3">
-          <code className="rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-2 font-mono text-lg text-cyan-300">{built}</code>
+          <code className="rounded-lg border border-line bg-void px-4 py-2 font-mono text-lg text-cyan-300">{built}</code>
           <CopyButton text={built} />
         </div>
         <p className={explainedBuilt.ok ? "text-sm text-zinc-300" : "text-sm text-red-300"}>{explainedBuilt.description}</p>
         <div className="flex flex-wrap gap-2">
           {CRON_PRESETS.map((p) => (
-            <button key={p.expr + p.label} type="button" onClick={() => setExprInput(p.expr)} className="rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-300 hover:bg-zinc-800">
+            <button key={p.expr + p.label} type="button" onClick={() => setExprInput(p.expr)} className="rounded-full border border-line px-3 py-1 text-xs text-zinc-300 hover:bg-pane2">
               {p.label}: <span className="font-mono text-cyan-300">{p.expr}</span>
             </button>
           ))}
@@ -92,7 +92,7 @@ export function ColorConverter() {
       <div className="flex flex-wrap items-end gap-4">
         <div>
           <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-400">Pick a color</span>
-          <input type="color" value={rgb ? rgbToHex(rgb) : "#000000"} onChange={(e) => setHex(e.target.value)} className="h-14 w-24 cursor-pointer rounded-lg border border-zinc-700 bg-zinc-900" aria-label="Color picker" />
+          <input type="color" value={rgb ? rgbToHex(rgb) : "#000000"} onChange={(e) => setHex(e.target.value)} className="h-14 w-24 cursor-pointer rounded-lg border border-line bg-pane" aria-label="Color picker" />
         </div>
         <Field label="HEX">
           <input className={inputClass + " w-36 font-mono"} value={hex} onChange={(e) => setHex(e.target.value)} spellCheck={false} />
@@ -136,7 +136,7 @@ export function ColorConverter() {
             const c = hslToRgb(hsl!.h, hsl!.s, Math.max(4, Math.round(hsl!.l * f)));
             const hx = rgbToHex(c);
             return (
-              <button key={f} type="button" onClick={() => setHex(hx)} className="h-12 rounded-lg border border-zinc-800" style={{ backgroundColor: hx }} title={hx} aria-label={`Shade ${hx}`} />
+              <button key={f} type="button" onClick={() => setHex(hx)} className="h-12 rounded-lg border border-line" style={{ backgroundColor: hx }} title={hx} aria-label={`Shade ${hx}`} />
             );
           })}
         </div>

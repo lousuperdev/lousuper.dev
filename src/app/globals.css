@@ -2,7 +2,27 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-jetbrains-mono);
+  --font-display: var(--font-jetbrains-mono);
+}
+
+@theme {
+  /* Neon Arcade palette — deep indigo-midnight + neon accents */
+  --color-void: #0b0620;
+  --color-abyss: #0d0a26;
+  --color-field: #120b2e;
+  --color-pane: #171233;
+  --color-pane2: #1f1850;
+  --color-pane3: #2a2060;
+  --color-line: #2b2154;
+  --color-neon-magenta: #ff00ff;
+
+  --animate-blink: blink 1.1s step-end infinite;
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
 }
 
 html {
@@ -11,10 +31,18 @@ html {
 }
 
 body {
-  background: #09090b;
   color: #f4f4f5;
+  background-color: #0d0a26;
+  /* Faint blueprint grid + a soft violet nebula glow at the top of the page */
+  background-image:
+    radial-gradient(ellipse 80% 32rem at 50% -8rem, rgba(139, 92, 246, 0.16), transparent 70%),
+    linear-gradient(rgba(139, 92, 246, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
+  background-attachment: fixed;
 }
 
 ::selection {
-  background: rgba(34, 211, 238, 0.35);
+  background: rgba(255, 0, 255, 0.4);
+  color: #ffffff;
 }

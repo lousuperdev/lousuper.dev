@@ -7,7 +7,7 @@ import { calculateSubnet, parseCidrNotation, cidrToMask, maskToCidr, ipToInt, in
 import { formatSql } from "@/lib/tools/sql";
 import { buildGitignore } from "@/lib/tools/gitignore";
 import { analyzeEmailHeaders, extractIocs, iocCount, buildCsp, cspWarnings } from "@/lib/tools/security";
-import { TOOLS } from "@/lib/registry";
+import { TOOLS, CATEGORIES } from "@/lib/registry";
 import { TOOL_COMPONENTS } from "@/components/tools";
 
 describe("json", () => {
@@ -235,5 +235,17 @@ describe("catalog integrity", () => {
   });
   it("slugs are unique", () => {
     expect(new Set(TOOLS.map((t) => t.slug)).size).toBe(TOOLS.length);
+  });
+  it("every tool has a unique, non-empty codename", () => {
+    for (const t of TOOLS) {
+      expect(t.codename, `missing codename for ${t.slug}`).toBeTruthy();
+      expect(t.codename).toBe(t.codename.toUpperCase());
+    }
+    expect(new Set(TOOLS.map((t) => t.codename)).size).toBe(TOOLS.length);
+  });
+  it("every category has a Neon Arcade color", () => {
+    for (const c of CATEGORIES) {
+      expect(c.color, `missing color for ${c.id}`).toMatch(/^#[0-9a-f]{6}$/i);
+    }
   });
 });

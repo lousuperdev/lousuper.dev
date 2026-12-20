@@ -49,7 +49,7 @@ export default function RequestPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-white">Request a tool</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-white">Request a tool</h1>
         <p className="mt-2 text-sm leading-relaxed text-zinc-400">
           The catalog grows from requests. In this first release, requests and votes are saved in your own
           browser; the shared request board with accounts and site-wide voting arrives with the community
@@ -57,7 +57,7 @@ export default function RequestPage() {
         </p>
       </div>
       <form
-        className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-5"
+        className="space-y-4 rounded-xl border border-line bg-pane/40 p-5"
         onSubmit={(e) => {
           e.preventDefault();
           submit();
@@ -72,19 +72,19 @@ export default function RequestPage() {
         <ActionButton primary onClick={submit}>Submit request</ActionButton>
       </form>
       <section aria-label="Your requests">
-        <h2 className="mb-3 text-lg font-semibold text-zinc-100">Your requests ({requests.length})</h2>
+        <h2 className="mb-3 font-display text-lg font-bold text-zinc-100">Your requests ({requests.length})</h2>
         {sorted.length === 0 ? (
           <p className="text-sm text-zinc-500">No requests yet — yours could be the first.</p>
         ) : (
           <ul className="space-y-2">
             {sorted.map((r) => (
-              <li key={r.id} className="flex items-start gap-3 rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3">
+              <li key={r.id} className="flex items-start gap-3 rounded-lg border border-line bg-void px-4 py-3">
                 <button
                   type="button"
                   onClick={() => vote(r.id)}
                   disabled={voted.includes(r.id)}
                   aria-label={`Vote for ${r.title}`}
-                  className={`flex w-14 shrink-0 flex-col items-center rounded-md border px-2 py-1 ${voted.includes(r.id) ? "border-cyan-500/50 bg-cyan-500/10 text-cyan-300" : "border-zinc-700 text-zinc-300 hover:bg-zinc-800"}`}
+                  className={`flex w-14 shrink-0 flex-col items-center rounded-md border px-2 py-1 ${voted.includes(r.id) ? "border-cyan-400/50 bg-cyan-400/10 text-cyan-300" : "border-line text-zinc-300 hover:bg-pane2"}`}
                 >
                   <span aria-hidden>▲</span>
                   <span className="font-mono text-sm">{r.votes}</span>

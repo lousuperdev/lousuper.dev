@@ -34,7 +34,7 @@ export function MarkdownEditor() {
         <div>
           <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-400">Preview</span>
           <div
-            className="prose-lousuper-dev min-h-[300px] rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-sm leading-relaxed text-zinc-200 [&_a]:text-cyan-400 [&_code]:rounded [&_code]:bg-zinc-800 [&_code]:px-1 [&_h1]:mb-2 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_p]:mb-3 [&_blockquote]:border-l-2 [&_blockquote]:border-zinc-600 [&_blockquote]:pl-3 [&_blockquote]:text-zinc-400"
+            className="prose-lousuper-dev min-h-[300px] rounded-lg border border-line bg-void p-4 text-sm leading-relaxed text-zinc-200 [&_a]:text-cyan-400 [&_code]:rounded [&_code]:bg-pane2 [&_code]:px-1 [&_h1]:mb-2 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_p]:mb-3 [&_blockquote]:border-l-2 [&_blockquote]:border-line [&_blockquote]:pl-3 [&_blockquote]:text-zinc-400"
             dangerouslySetInnerHTML={{ __html: html }}
           />
         </div>
@@ -62,7 +62,7 @@ export function TextDiff() {
       <p className="text-sm text-zinc-300">
         <span className="text-emerald-400">+{added} added</span> · <span className="text-red-400">−{removed} removed</span>
       </p>
-      <div className="overflow-hidden rounded-lg border border-zinc-800 font-mono text-sm" aria-label="Diff result">
+      <div className="overflow-hidden rounded-lg border border-line font-mono text-sm" aria-label="Diff result">
         {diff.map((line, i) => (
           <div
             key={i}
@@ -161,7 +161,7 @@ export function QrGenerator() {
         {dataUrl && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={dataUrl} alt="Generated QR code" width={size} height={size} className="max-w-full rounded-lg border border-zinc-800 bg-white" />
+            <img src={dataUrl} alt="Generated QR code" width={size} height={size} className="max-w-full rounded-lg border border-line bg-white" />
             <a href={dataUrl} download="qr-code.png" className="rounded-md bg-cyan-500 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-cyan-400">
               Download PNG
             </a>
@@ -189,7 +189,7 @@ export function GitignoreGenerator() {
             className={
               selected.includes(t.id)
                 ? "rounded-full border border-cyan-500 bg-cyan-500/15 px-3 py-1.5 text-xs font-medium text-cyan-200"
-                : "rounded-full border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800"
+                : "rounded-full border border-line px-3 py-1.5 text-xs text-zinc-300 hover:bg-pane2"
             }
           >
             {t.label}

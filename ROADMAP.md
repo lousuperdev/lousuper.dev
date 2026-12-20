@@ -21,36 +21,163 @@ Command-K launcher, favorites/recents, request board (browser-local) — plus
 reshaping it: the registry is plain data today and becomes a database-backed
 API in phase 2.
 
+## Design language — Neon Arcade
+
+The site's look is **Neon Arcade**: the neon editor aesthetic (Synthwave /
+Tokyo Night school) — a code editor that wandered into an arcade at midnight.
+It is defined in `src/app/globals.css` and the registry's category colors,
+and every new surface is built in this language:
+
+- **Palette:** deep indigo-midnight backgrounds (`#0b0620` void, `#0d0a26`
+  abyss, indigo panes and hairlines) lit by neon accents — cyan `#22d3ee`,
+  magenta `#ff00ff`, violet, green `#34d399`, amber `#fbbf24`. Text contrast
+  stays WCAG-safe; neon is for accents, badges, glows, and headers, never
+  for body copy.
+- **Type:** JetBrains Mono is the display voice — headings, labels, badges,
+  numbers — with a clean sans for body text. The interface speaks in code.
+- **Texture:** a faint blueprint grid over the page shell, cards built as
+  editor "panes" with soft neon glows on hover, gradient washes in section
+  headers.
+- **Workshop colors:** every workshop owns one neon color, used consistently
+  on its cards, badges, and headers — Developers cyan, IT Admins green,
+  DevOps & SRE orange, Web pink, Data blue, QA & Testing lime, Security Lab
+  magenta, AI & ML coral, Mobile/Game & IoT violet, Creators amber.
+- **Terminal touches:** `$` prompts on search, `~/tools/<slug>` breadcrumbs,
+  a blinking cursor in the header wordmark.
+- **Mobile-first:** the arcade fits in a pocket — fully responsive layouts,
+  sane touch targets, no horizontal scroll, verified at phone widths.
+
+## Codename registry
+
+Every app on lousuper.dev gets a fun codename at birth — punchy, playful,
+a little mischievous, never corporate. Codenames ship in the product: they
+appear as badges on tool cards and tool pages, they are searchable, and
+launch posts use them. The best names are saved for the quarterly
+flagships. Rule: **no tool ships without a codename, and codenames are
+never reused.** New tools are named when their registry entry is created.
+
+| Tool | Codename |
+| --- | --- |
+| JSON Formatter & Validator | NEAT FREAK |
+| JSON → TypeScript | SHAPE SHIFTER |
+| JWT Decoder | TOKEN TIGER |
+| Regex Tester | WILD CARD |
+| Base64 Encoder / Decoder | BASE JUMPER |
+| UUID Generator | SNOWFLAKE |
+| Timestamp Converter | EPOCH EXPRESS |
+| Text Diff Checker | DIFF DETECTIVE |
+| .gitignore Generator | THE BOUNCER |
+| Semver Checker | VERSION VERDICT |
+| Subnet Calculator | NET WEAVER |
+| Cron Builder & Explainer | TIME BANDIT |
+| URL Encoder / Decoder | ESCAPE ARTIST |
+| Color Converter | HUE JOKER |
+| Lorem Ipsum Generator | LATIN LOVER |
+| CSP Generator | GATEKEEPER |
+| JSON ↔ CSV Converter | TABLE TURNER |
+| SQL Formatter | CAPS LOCK |
+| Password Generator | VAULT VIPER |
+| Password Strength Analyzer | MUSCLE METER |
+| Hash Generator | HASH SLINGER |
+| Hash Identifier | THE LINEUP |
+| Email Header Analyzer | MAIL TRAIL |
+| IOC Extractor | NEEDLE FINDER |
+| Markdown Editor | ROUGH DRAFT |
+| Word & Character Counter | WORD HERDER |
+| QR Code Generator | QUICK FOX |
+
+Flagship codenames:
+
+| Flagship | Codename |
+| --- | --- |
+| Private chat builder kit | PARTY LINE |
+| Homelab-in-a-Box blueprint kit | BASE CAMP |
+| Roast My README | THE HOT SEAT |
+
+Named at birth — committed in the roadmap, shipping in Phase 2/3:
+
+| Tool / product | Workshop / line | Codename |
+| --- | --- | --- |
+| Error Decoder | Developers (first priority) | PANIC BUTTON |
+| API Client | Developers | KNOCK KNOCK |
+| CSV Explorer | Data | GRID RUNNER |
+| Internet Speed Test | IT Admins | FULL THROTTLE |
+| What's My IP | IT Admins | MIRROR MIRROR |
+| Palette Generator | Design Lab | RAINBOW FACTORY |
+| Contrast Checker | Design Lab | EYE EXAM |
+| Gradient Maker | Design Lab | SUNSET MACHINE |
+| Favicon Generator | Design Lab | SHRINK RAY |
+| Social-Card Maker | Design Lab | CARD SHARK |
+| Visual Git Simulator | Learning Arcade | BRANCH MANAGER |
+| Regex Adventure | Learning Arcade | PATTERN QUEST |
+| Linux Command Trainer | Learning Arcade | SHELL SCHOOL |
+| Code-Typing Race | Learning Arcade | KEYBOARD DERBY |
+| Browser extension | Distribution | POCKET KNIFE |
+| CLI (npm: `lousuper.dev`) | Distribution | COMMAND DECK |
+| Free public API | Distribution | OPEN KITCHEN |
+| Weekly Ship Log | Retention | CAPTAIN'S LOG |
+| MCP server | Distribution | OPEN SESAME |
+| Embeddable tools | Distribution | STICKER PACK |
+| Desktop app (Tauri) | Distribution | TOOLBELT |
+| Deploy-your-own kit | Distribution | SEED PACKET |
+| Public status page | Robustness | PULSE CHECK |
+| Off-box encrypted backups | Robustness | LIFEBOAT |
+| Guru Guides | Content engine | FIELD GUIDE |
+| Interactive role roadmaps | Content engine | QUEST MAP |
+| 24 Days of Tools | Events | THE COUNTDOWN |
+| Monthly build challenges | Events | THE GAUNTLET |
+
 ## Phase 2 — accounts + catalog growth to ~120 tools
 
 - Accounts (email + OAuth), synced favorites and workspaces.
 - Registry served from a database; tool pages generated from it.
 - Ratings per tool (feeds the Community Stage A board below).
-- New tools, by workshop:
+- New tools, by workshop. First build of the phase is the **Error Decoder**
+  (codename: PANIC BUTTON) — paste a stack trace or error message, get a
+  plain-English explanation of what broke, why, and the likely fix. It is
+  the single most-requested shape of help in developer life, so it jumps
+  the queue ahead of everything else in this phase.
 
-**Developers** — YAML↔JSON, TOML converter, HTML entity encoder, string case
+**Developers** — Error Decoder (first priority, above), in-browser API
+client, YAML↔JSON, TOML converter, HTML entity encoder, string case
 converter, line sorter/deduper, slug generator, code screenshot tool, HTTP
 status code reference, chmod calculator, environment variable linter,
 API mock server (ephemeral), WebSocket tester, GraphQL formatter.
 
-**IT Admins** — DNS lookup, WHOIS lookup, port reference, MAC address lookup,
-user-agent parser, SSL/TLS certificate checker, HTTP header checker, ping/traceroute
-visualizers (server-assisted), password policy generator, Active Directory
-timestamp converter, file permissions calculator, log tail/search.
+**IT Admins** — Internet speed test, What's My IP, DNS lookup, WHOIS lookup,
+port reference, MAC address lookup, user-agent parser, SSL/TLS certificate
+checker, HTTP header checker, ping/traceroute visualizers (server-assisted),
+password policy generator, Active Directory timestamp converter, file
+permissions calculator, log tail/search.
 
 **DevOps & SRE** — Docker Compose generator/validator, Kubernetes manifest
 snippets, systemd unit generator, nginx config generator, .env validator,
 uptime/SLA calculator, status page (self-hosted), Terraform snippet library,
 GitHub Actions workflow generator, backup retention calculator.
 
-**Web** — CSS gradient/shadow generators, flexbox/grid playgrounds, SVG
-optimizer, image compressor/converter, favicon generator, Open Graph preview,
-meta tag generator, robots.txt generator, sitemap generator, accessibility
-contrast checker, viewport/responsive tester, font pairing explorer.
+**Web** — Flexbox/grid playgrounds, SVG optimizer, image
+compressor/converter, Open Graph preview, meta tag generator, robots.txt
+generator, sitemap generator, viewport/responsive tester, font pairing
+explorer. (The design-flavored tools that used to sit here — gradients,
+favicons, contrast — moved to the Design Lab workshop below, where they
+belong.)
 
-**Data** — SQL query builder, CSV cleaner/deduper, Excel formula helper,
-JSON path tester, data anonymizer, chart builder, unit converter suite,
-number base converter, date calculator, statistics calculator.
+**Design Lab** — A workshop of its own for the visual side of shipping:
+palette generator, contrast checker, gradient maker, favicon generator,
+social-card maker. Every output is exportable (CSS variables, SVG, PNG)
+and every tool teaches the rule it is applying while you use it.
+
+**Learning Arcade** — Tools that teach by playing: a visual Git simulator
+(watch branches merge, rebase, and occasionally catch fire — safely),
+a regex adventure game, a Linux command trainer with progressive drills,
+and a code-typing race. Finishing a track earns a badge on your profile
+(Stage B) and, more importantly, the skill.
+
+**Data** — CSV Explorer (open a CSV like a spreadsheet: sort, filter,
+search, and chart it in place), SQL query builder, CSV cleaner/deduper,
+Excel formula helper, JSON path tester, data anonymizer, chart builder,
+unit converter suite, number base converter, date calculator, statistics
+calculator.
 
 **QA & Testing** — Test data generator (names, addresses, payments-safe test
 cards), test case template builder, bug report builder, screenshot diff,
@@ -112,6 +239,66 @@ user work — all three against the model. For pros who want it, the
 answer is a flagship blueprint: "run your own browser IDE" kit they
 deploy themselves.
 
+## Distribution — meet people where they already work
+
+The website is home base, but tools should live one keystroke from the
+work. Three more front doors, all free, all pointing back to the catalog:
+
+- **Browser extension** (codename: POCKET KNIFE) — the top tools in a
+  toolbar popup, plus right-click actions on any page or selection:
+  decode this JWT, format this JSON, hash this text, explain this error.
+  Chrome and Firefox, built from the same registry.
+- **The CLI** (codename: COMMAND DECK) — published on npm as the package
+  **`lousuper.dev`**, run as `npx lousuper.dev`. The name is the full
+  name everywhere, never a shortened form. The terminal crowd gets the
+  catalog without leaving the terminal: format, convert, hash, decode,
+  calculate — same tools, same codenames, scriptable.
+- **Free public API** (codename: OPEN KITCHEN) — the stateless tools as
+  simple HTTP endpoints (hash, encode/decode, convert, validate), free
+  with generous rate limits and an API key only for higher tiers of
+  traffic. Every endpoint response names the tool and its codename, so
+  the API advertises the site it came from.
+- **MCP server** (codename: OPEN SESAME) — the catalog exposed over the
+  Model Context Protocol, so AI assistants and agents can call the tools
+  directly: ask your assistant to decode a JWT or calculate a subnet and
+  it reaches for lousuper.dev. Same registry, same defensive-only rules
+  for the Security Lab tools.
+- **Embeddable tools** (codename: STICKER PACK) — every tool gets a
+  one-line embed snippet, so bloggers, docs sites, and READMEs can drop a
+  working subnet calculator or regex tester straight into a page. The
+  embed carries the tool's name and codename; every embedded tool is a
+  billboard that works for a living.
+- **Desktop app** (codename: TOOLBELT) — the toolbox as a Tauri app for
+  Windows, macOS, and Linux: tiny footprint, offline by default, the
+  whole catalog without opening a browser. Same code, same registry —
+  Tauri wraps the web app rather than forking it.
+- **Deploy your own** (codename: SEED PACKET) — a one-click path from
+  the public repo to your own running instance (Coolify template plus
+  the provider-neutral Compose file). lousuper.dev practices what the
+  Open Source Directory preaches: if you like it, you can run it.
+
+## Robustness — boring on purpose
+
+A free toolbox people rely on has to be *there*. Platform-grade plumbing,
+in place before the traffic that needs it:
+
+- **Public status page** at status.lousuper.dev (codename: PULSE CHECK) —
+  uptime, incidents, and maintenance notes in the open, run on the
+  self-hosted stack (Uptime Kuma) rather than a rented status service.
+- **Off-box encrypted backups** (codename: LIFEBOAT) — the database,
+  registry, and configuration backed up encrypted to storage *outside*
+  Vultr, so a provider-level disaster is an inconvenience, not an
+  ending. Restores are rehearsed, not assumed.
+- **security.txt + responsible disclosure** — a published
+  `/.well-known/security.txt`, a disclosure policy with a real human
+  on the other end, and credit for good-faith reporters. A site that
+  ships security tools takes security reports seriously.
+- **Accessibility commitment, in public** — full keyboard navigation,
+  screen-reader sanity passes on every tool, focus states you can
+  actually see, and contrast held to WCAG AA even inside the Neon
+  Arcade palette. The commitment is published on the site and treated
+  as a bug tracker category, not a slogan.
+
 ## Retention — reasons to come back daily
 
 A catalog alone is a directory; people return to a *workbench*. Built
@@ -122,7 +309,11 @@ into every phase, not bolted on:
   syncs across devices. Your stuff is here, so you come back here.
 - **A reason every week:** a visible shipping cadence — new tools and
   one flagship per quarter, a public changelog, and the request board
-  showing top-voted tools actually being built.
+  showing top-voted tools actually being built. This ships as the
+  **Ship Log** (codename: CAPTAIN'S LOG): a weekly changelog on the site
+  plus a newsletter edition, where every entry names the tool and its
+  codename and traces back to the request-board votes that caused it —
+  "you voted, we shipped" as a running public record.
 - **Daily-driver utilities:** tools people keep open in a tab — status
   monitors, log watchers, the AI assistant, a customizable start page
   for admins and devs (links, monitors, quick tools in one screen).
@@ -172,6 +363,26 @@ make it, in layers:
 - Learning paths and cheat-sheet library per workshop.
 - The Open Source Directory (below) with comparisons and setup guides.
 
+## Content engine — the guides feed the tools
+
+Tools answer questions; guides are how people find them. Every piece of
+content ends inside the matching tool, so reading turns into doing:
+
+- **Guru Guides** (codename: FIELD GUIDE) — search-first tutorials
+  written around real tasks ("read a JWT without a website you don't
+  trust", "subnet a /16 for three branch offices"), each one ending in
+  the tool that does the job, with the worked example already loaded.
+- **Comparison pages** in the Open Source Directory — dedicated
+  head-to-head pages (this vs. the category leader) with the honest
+  verdict, the migration path, and both deploy blueprints. Comparisons
+  are where self-hosters actually decide; the Directory intends to be
+  the page they decide on.
+- **Interactive role roadmaps** (codename: QUEST MAP) — pick a role
+  (IT admin, web developer, freelancer, aspiring pentester-defender)
+  and get a visual path through the workshops: skills in order, guides
+  to read, tools to master, challenges to pass — with progress tracked
+  in your workbench as you go.
+
 ## Open Source Directory & deploy blueprints
 
 A curated, ever-growing directory of open-source web applications and
@@ -220,8 +431,9 @@ write-up, demo, and community announcement. Flagships are products lousuper.dev
 gives away as starters, never services lousuper.dev operates on other
 people's data.
 
-First flagship candidate — **private chat builder kit**: a Matrix-based
-starter for launching your own private messaging server/app, with
+First flagship candidate — **private chat builder kit** (codename:
+**PARTY LINE**): a Matrix-based starter for launching your own private
+messaging server/app, with
 - a branded chat-app starter template (accounts, group chat, media),
 - self-hosting blueprints (single VPS → scaled deployment),
 - an honest cost calculator (100 / 10,000 / 1M users),
@@ -229,6 +441,19 @@ starter for launching your own private messaging server/app, with
 
 lousuper.dev does not operate a public messenger: no user messages ever flow
 through lousuper.dev's servers. The kit teaches and equips; the buyer runs it.
+
+Next in the flagship queue, after PARTY LINE:
+
+- **Homelab-in-a-Box** (codename: BASE CAMP) — a blueprint kit that takes
+  a spare machine or a cheap VPS from bare metal to a running homelab:
+  the Open Source Directory's greatest hits (media, files, photos,
+  password vault, monitoring) as tested, provider-neutral Compose stacks
+  with a setup wizard, a hardware picker, and honest running costs.
+- **Roast My README** (codename: THE HOT SEAT) — paste a GitHub profile
+  or README and get a shareable report card: graded sections, specific
+  fixes, and a before/after score worth bragging about. Playful on the
+  surface, genuinely useful underneath — and every shared report card
+  carries the lousuper.dev name into exactly the feeds we want to be in.
 
 ## Revenue — free forever, tip the dev (decided)
 
@@ -248,6 +473,18 @@ brings client work, sponsorships, and options to lousuper.dev's owner.
 Consequences already reflected above: the AI gateway's paid rung
 stays locked (no Pro tier to serve), and the liability posture needs
 no payment machinery.
+
+## Events — the calendar is a growth channel
+
+- **24 Days of Tools** (codename: THE COUNTDOWN) — a December advent
+  launch event: one new tool unwrapped every day for 24 days, each with
+  its codename, a mini guide, and the request-board thread it came from.
+  The year's shipping, turned into a season people subscribe to.
+- **Monthly build challenges** (codename: THE GAUNTLET) — a themed
+  challenge every month (cleanest subnet plan, fastest typing-race time,
+  best README glow-up), announced and judged in the Ship Log, with
+  winners earning profile badges (Stage B) and a permanent spot in the
+  challenge archive.
 
 ## Community (staged, moderation-first)
 

@@ -40,7 +40,7 @@ export function JsonFormatter() {
           <select
             value={indent}
             onChange={(e) => setIndent(+e.target.value)}
-            className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-sm text-zinc-100"
+            className="rounded-md border border-line bg-pane px-2 py-1.5 text-sm text-zinc-100"
             aria-label="Indent size"
           >
             <option value={2}>2 spaces</option>
