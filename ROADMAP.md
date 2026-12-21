@@ -502,6 +502,15 @@ Save Anywhere (built for the Code Lab) extends to every tool that produces a fil
 
 The architecture invariant does not bend: every transfer runs browser → the visitor's own destination directly; lousuper.dev's server never receives, relays, or stores the file or the credentials; keys live only in the visitor's browser with a one-click forget. Guided-everything standard applies — a CORS refusal gets the PANIC BUTTON treatment (likely cause, exact server setting, in plain English). This is also the honest answer to "how does a creator share what she compressed here": she shares it from her own infrastructure, and this makes that feel like one product instead of two errands. Phase: the pass after the Music workshop lands.
 
+## Flagship #4 — VELVET ROPE, the dating/social kit (Louis, 2026-12-20)
+
+Louis asked repeatedly for a dating/social app, Sniffies-class. Operating one is custody — accounts, photos, messages, live location — and stays OUT (it would be a separate venture or nothing). What ships instead is the lousuper.dev shape of the same ambition: **a complete dating/social app that operators deploy and run themselves.** The Sniffies lesson is built into the design: **web-first** (installable PWA, no app-store gatekeepers for any operator) — distribution freedom for everyone, custody for the operator alone.
+
+- **The kit:** profiles, discovery grid, matching, chat (riding the PARTY LINE/Matrix foundation), location features present but OFF by default (the operator makes that call, with the handbook spelling out what it means), theming/white-label so a venue, promoter, or community runs it under their own name and domain.
+- **Safety machinery is part of the product, not an extra:** 18+ gate, blocking, reporting, and moderation tooling ship IN the kit — an operator handbook (guided-everything format) teaches the duties that come with running it: age verification, moderation, data protection. We do not ship a kit that makes it easy to run an unsafe service.
+- **Demo:** a click-through demo with clearly synthetic profiles is allowed; lousuper.dev never operates a live instance or hosts a real user.
+- **Phasing:** (1) Stacks blueprint + reference starter; (2) guided installer + operator handbook; (3) niche packs (venue scenes, community networks, event socials). Flagship-class, sequenced after OPEN HOUSE phases begin.
+
 ## The search program — be the answer (decided 2026-12-20)
 
 North star (Louis): when anyone googles a how-to or a tool need, lousuper.dev is the site that comes up. The wedge against the incumbents (iLovePDF, Smallpdf, RapidTables) is structural: they upload your files and paywall the answer; we do neither, and they cannot copy that without breaking their own model. Every page leans on it: no uploads, no sign-up, no paywall, free forever.
