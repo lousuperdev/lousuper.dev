@@ -272,6 +272,18 @@ export function JarIcon(props: IconProps) {
   );
 }
 
+export function ArcadeIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 13.5v-6" />
+      <circle cx="12" cy="5.5" r="2.2" />
+      <path d="M5.5 21a6.5 6.5 0 0 1 13 0Z" />
+      <circle cx="9" cy="17" r="0.6" />
+      <circle cx="15" cy="17" r="0.6" />
+    </svg>
+  );
+}
+
 export const CATEGORY_ICONS: Record<CategoryId, (props: IconProps) => React.ReactNode> = {
   developers: DevelopersIcon,
   "it-admins": ItAdminsIcon,
@@ -297,6 +309,7 @@ export const CATEGORY_ICONS: Record<CategoryId, (props: IconProps) => React.Reac
   "red-tape": RedTapeIcon,
   sellers: SellersIcon,
   product: ProductIcon,
+  "the-arcade": ArcadeIcon,
 };
 
 /** The workshop's glyph in its neon color, on a tinted tile. */

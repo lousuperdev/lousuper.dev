@@ -47,6 +47,7 @@ body:
         - Red Tape
         - Sellers & Small Business
         - Product
+        - The Arcade
         - Not sure yet
     validations:
       required: true

@@ -55,6 +55,12 @@ import { MockDataGenerator, NameGenerator, FancyTextGenerator, TextTransformer }
 import { MarketplaceFeeCalculator, ProfitPricingCalculator, EtsyTitleTagBuilder, ListingCsvMapper, BreakEvenCalculator, QuoteEstimateBuilder, ReviewResponseComposer, PackingSlipGenerator } from "./group-sellers";
 import { TrackingDetective, UspsPriceLookup, DimWeightCalculator, FreightClassEstimator, CustomsHelper, TransitTimeEstimator } from "./group-shipping";
 import { MarginPanic, StockroomStacker } from "./group-sellers-games";
+import { KlondikeSolitaire, FreeCell, ThreePeaksSolitaire, PyramidSolitaire, Blackjack, VideoPoker } from "./group-arcade-cards";
+import { Checkers, Reversi, FourInARow, Mancala, PegSolitaire } from "./group-arcade-board";
+import { Sudoku, Minefield, DarkRoom, Codebreaker, MemoryMatch, TileMerge } from "./group-arcade-puzzles";
+import { Snake, BrickBreaker, PixelPaddle, Echo } from "./group-arcade-action";
+import { Hangman, AnagramScramble, WordSearch } from "./group-arcade-words";
+import TrophyShelf from "@/components/arcade/TrophyShelf";
 
 /** Maps registry slugs to their components. Every registry slug must appear here. */
 export const TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -78,6 +84,31 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "transit-time-estimator": TransitTimeEstimator,
   "margin-panic": MarginPanic,
   "stockroom-stacker": StockroomStacker,
+  "klondike-solitaire": KlondikeSolitaire,
+  "freecell": FreeCell,
+  "three-peaks-solitaire": ThreePeaksSolitaire,
+  "pyramid-solitaire": PyramidSolitaire,
+  "blackjack": Blackjack,
+  "video-poker": VideoPoker,
+  "checkers": Checkers,
+  "reversi": Reversi,
+  "four-in-a-row": FourInARow,
+  "mancala": Mancala,
+  "peg-solitaire": PegSolitaire,
+  "sudoku": Sudoku,
+  "minefield": Minefield,
+  "dark-room": DarkRoom,
+  "codebreaker": Codebreaker,
+  "memory-match": MemoryMatch,
+  "tile-merge": TileMerge,
+  "snake": Snake,
+  "brick-breaker": BrickBreaker,
+  "pixel-paddle": PixelPaddle,
+  "echo": Echo,
+  "hangman": Hangman,
+  "anagram-scramble": AnagramScramble,
+  "word-search": WordSearch,
+  "trophy-shelf": TrophyShelf,
 
   "batch-file-renamer": BatchRenamer,
   "file-checksum": FileChecksum,
