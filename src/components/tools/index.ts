@@ -31,6 +31,7 @@ import { MediaKitGenerator, InfluencerRateCalculator } from "./group-creators";
 import { ThumbnailPreviewer } from "./group-creators2";
 import { AudiogramMaker, SubtitleStudio } from "./group-studio3";
 import { AtsResumeChecker, EmailHealthCheck, GetPaidKit } from "./group-yesall";
+import { CottageFoodChecker, LicenseChecker, HaveYourSay } from "./group-redtape";
 
 /** Maps registry slugs to their components. Every registry slug must appear here. */
 export const TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -169,6 +170,9 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "internet-radio": MusicRadio,
   "music-vaults": MusicVaults,
   "your-shelf": MusicShelf,
+  "cottage-food-checker": CottageFoodChecker,
+  "license-checker": LicenseChecker,
+  "have-your-say": HaveYourSay,
   "media-kit-generator": MediaKitGenerator,
   "influencer-rate-calculator": InfluencerRateCalculator,
   "thumbnail-previewer": ThumbnailPreviewer,
