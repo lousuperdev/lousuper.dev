@@ -524,6 +524,16 @@ Louis's growth thesis: go viral for apps that help influencers and creators. Cre
 - **Spearhead tools:** the Media Kit Generator (PRESS KIT — the one-page stats-and-rates sheet creators send brands) and a mainstream influencer rate calculator beside RATE CARD. Pain tools lead the marketing: TAKEDOWN ARTIST and GHOST MODE solve problems creators post about publicly.
 - **Creators workshop is the marketing spearhead:** After Dark and Studio feed it; the daily scout sweeps creator-economy signals; FIELD GUIDE creator how-tos ("compress video for OnlyFans without losing quality") are the search front of the same program.
 
+## Louis's own BTCPay — live demo + tip rail (planned 2026-12-20)
+
+Louis approved planning his own BTCPay Server deployment: the flagship crypto recipe, dogfooded. Shape and sequence:
+
+- **Where:** his personal Vultr instance (the lousuper.dev box), as a separate Coolify deployment from the recipe itself — the recipe is only "verified" once this deployment stands up FROM the recipe's own steps, by the Stacks rule.
+- **Name/domain:** a subdomain (tips.lousuper.dev or pay.lousuper.dev — Louis picks at build time; the DNS record needs his per-record approval as always).
+- **The wallet step is Louis's alone:** he creates the wallet inside BTCPay's own UI and vaults the seed in 1Password himself. Muse never sees, holds, or types a seed or key — the same rule the whole shelf runs on.
+- **The rail:** the site's tip jar gains a Bitcoin option served by his BTCPay (alongside Ko-fi/GitHub Sponsors); the recipe page carries a "this stack runs our tip jar" live-demo note. Crypto received is business income at receipt value — records kept from day one (the Tax-Lot Helper dogfoods too).
+- **Sequence:** after the crypto build's BTCPay recipe verifies in the sandbox pass; deployment is its own approved step, not a rider on a site push.
+
 ## The search program — be the answer (decided 2026-12-20)
 
 North star (Louis): when anyone googles a how-to or a tool need, lousuper.dev is the site that comes up. The wedge against the incumbents (iLovePDF, Smallpdf, RapidTables) is structural: they upload your files and paywall the answer; we do neither, and they cannot copy that without breaking their own model. Every page leans on it: no uploads, no sign-up, no paywall, free forever.
