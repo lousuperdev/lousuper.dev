@@ -445,6 +445,407 @@ volumes:
       "The CORS setting in step 6 is a door you open deliberately: it lets web players in OTHER browsers tabs (like ours) call your server with the visitor's own login. It does not weaken your password — every call still needs valid credentials — but only add it if you actually use a web player.",
     ],
   },
+  {
+    slug: "mastodon",
+    name: "Mastodon — Your Own Fediverse Server",
+    codename: "THE TOWN SQUARE",
+    tagline: "The fediverse's flagship, on your server: a social network where you own the square.",
+    description:
+      "Mastodon is the best-known open social network server — the flagship of the fediverse, and one of four engines in this Social collection. The fediverse, in plain English: instead of one company running one giant website, thousands of independent servers (called instances) all speak the same open language, ActivityPub. Your people sign up on YOUR instance, and from there they can follow, reply to, and be followed by people on thousands of other instances — the way email works, except for social posts. You set the rules, you hold the data, and no algorithm or landlord sits in the middle. This is also the full-fat option: a web service, a streaming service, a background worker, a database, and a cache, all moving at once. It rewards a real server and a real admin — which the numbers below say out loud.",
+    category: "Social",
+    license: "AGPL-3.0 (Mastodon) — free to run and modify; if you offer a modified version to others over the network, the AGPL asks you to share your changes. PostgreSQL License (database)",
+    resources: {
+      ram: "4 GB RAM and 2 vCPUs is the honest floor for a small instance; 8 GB once you add search or federate widely",
+      disk: "25 GB to start; remote media is the growth curve — cache settings and object storage decide the ceiling",
+      monthly: "$20–40/mo VPS class for a small instance; the $6 tier need not apply — this is the heavy one of the four",
+    },
+    compose:
+`# THE TOWN SQUARE — Mastodon (web + streaming + sidekiq + Postgres + Redis)
+# Save as docker-compose.yml, replace every change-me value, and generate
+# the real secrets with the commands in step 2 of the guide BEFORE the
+# first full start. The three app services must share identical secrets.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mastodon
+      POSTGRES_USER: mastodon
+      POSTGRES_PASSWORD: change-me-use-a-long-random-password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mastodon -d mastodon"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    image: tootsuite/mastodon:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      LOCAL_DOMAIN: social.example.com
+      WEB_DOMAIN: social.example.com
+      RAILS_ENV: production
+      DB_HOST: db
+      DB_USER: mastodon
+      DB_PASS: change-me-use-a-long-random-password
+      DB_NAME: mastodon
+      REDIS_HOST: redis
+      SECRET_KEY_BASE: change-me-generate-in-step-2
+      OTP_SECRET: change-me-generate-in-step-2
+      VAPID_PRIVATE_KEY: change-me-generate-in-step-2
+      VAPID_PUBLIC_KEY: change-me-generate-in-step-2
+      ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: change-me-generate-in-step-2
+      ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: change-me-generate-in-step-2
+      ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: change-me-generate-in-step-2
+    command: bash -c "rm -f /mastodon/tmp/pids/server.pid; bundle exec rails s -p 3000"
+    ports:
+      - "3000:3000"
+    volumes:
+      - mastodon-public:/mastodon/public/system
+
+  streaming:
+    image: tootsuite/mastodon:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      LOCAL_DOMAIN: social.example.com
+      RAILS_ENV: production
+      DB_HOST: db
+      DB_USER: mastodon
+      DB_PASS: change-me-use-a-long-random-password
+      DB_NAME: mastodon
+      REDIS_HOST: redis
+      SECRET_KEY_BASE: change-me-generate-in-step-2
+      OTP_SECRET: change-me-generate-in-step-2
+      VAPID_PRIVATE_KEY: change-me-generate-in-step-2
+      VAPID_PUBLIC_KEY: change-me-generate-in-step-2
+      ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: change-me-generate-in-step-2
+      ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: change-me-generate-in-step-2
+      ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: change-me-generate-in-step-2
+    command: node ./streaming/index.js
+    ports:
+      - "4000:4000"
+    volumes:
+      - mastodon-public:/mastodon/public/system
+
+  sidekiq:
+    image: tootsuite/mastodon:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      LOCAL_DOMAIN: social.example.com
+      RAILS_ENV: production
+      DB_HOST: db
+      DB_USER: mastodon
+      DB_PASS: change-me-use-a-long-random-password
+      DB_NAME: mastodon
+      REDIS_HOST: redis
+      SECRET_KEY_BASE: change-me-generate-in-step-2
+      OTP_SECRET: change-me-generate-in-step-2
+      VAPID_PRIVATE_KEY: change-me-generate-in-step-2
+      VAPID_PUBLIC_KEY: change-me-generate-in-step-2
+      ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: change-me-generate-in-step-2
+      ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: change-me-generate-in-step-2
+      ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: change-me-generate-in-step-2
+    command: bundle exec sidekiq
+    volumes:
+      - mastodon-public:/mastodon/public/system
+
+  # OPTIONAL full-text search. Uncomment to add Elasticsearch, give the
+  # box roughly 1 GB more RAM, and set ES_ENABLED=true on the app services.
+  # es:
+  #   image: docker.elastic.co/elasticsearch/elasticsearch-oss:7.10.2
+  #   restart: unless-stopped
+  #   environment:
+  #     ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+  #     cluster.name: mastodon-cluster
+  #     discovery.type: single-node
+  #   volumes:
+  #     - es-data:/usr/share/elasticsearch/data
+
+volumes:
+  postgres-data:
+  redis-data:
+  mastodon-public:
+  # es-data:
+`,
+    coolify:
+      "In Coolify: deploy the Compose file as-is and attach your domain to the web service. The streaming service needs to answer on the same domain under /api/v1/streaming — add it as a second domain/path target on the streaming service in Coolify (Traefik labels), or give it a streaming subdomain and set STREAMING_API_BASE_URL to match. Put every secret in the Coolify environment UI rather than the file, and run the one-off rake and tootctl commands from the guide through Coolify's container terminal — they work exactly the same there.",
+    steps: [
+      "Pick the domain like it matters, because here it truly does: LOCAL_DOMAIN is minted into every account ID (@you@social.example.com) and cannot be changed later without starting over. Point DNS at the server and put HTTPS in front (Caddy, Traefik, or Coolify) — federation traffic is signed and expects it.",
+      "Generate the real secrets before the first full start. Bring up just the database and cache (docker compose up -d db redis), then: docker compose run --rm web bundle exec rake secret — run it TWICE, once for SECRET_KEY_BASE and once for OTP_SECRET. Then docker compose run --rm web bundle exec rake mastodon:webpush:generate_vapid_key for the two VAPID keys, and docker compose run --rm web bundle exec rake db:encryption:init for the three ACTIVE_RECORD_ENCRYPTION keys. Paste every value into all three app services, identically — mismatched secrets are the number-one first-boot failure.",
+      "Build the database: docker compose run --rm web bundle exec rails db:migrate. Then start the whole square: docker compose up -d, and watch docker compose logs -f web until it is listening on 3000.",
+      "Create your account and crown it: docker compose run --rm web bin/tootctl accounts create yourname --email you@example.com --confirmed --role Owner — it prints a password; vault it. This Owner account is the top of the org chart, because you ARE the org chart.",
+      "Decide who gets in BEFORE you share the address: in the admin panel (Preferences → Administration → Server settings), set registrations to Approval Required or Closed. Open registration with nobody watching is how instances become spam relays — and how they get defederated by everyone else.",
+      "Federate gently at first: your instance starts talking to the wider fediverse the moment your users follow people elsewhere. Skip the big public relays until you understand your media bill — a relay firehoses other people's images onto YOUR disk.",
+      "Set up mail if you want self-service signups and password resets: Mastodon needs an SMTP server for both (the SMTP_* environment settings). Without it, approval mode plus admin-created accounts is the sane configuration, and plenty of small instances run exactly that way.",
+      "Back it up like a town, not a toy: dump the database (docker compose exec db pg_dump -U mastodon mastodon) and copy the mastodon-public volume — that is every avatar and image. The SAFETY DEPOSIT stack automates both; the NIGHT WATCHMAN stack can watch the front door.",
+    ],
+    caveats: [
+      "You are the moderator. Reports from your users — and from other instances — land on you. There is no central trust-and-safety team and no appeal above you. Said kindly and clearly: an instance with no moderator is a liability, for its users and for its reputation. If nobody will do this job, pick THE CORNER BOOTH instead and keep the population at one.",
+      "Defederation is normal and it cuts both ways: you can silence or fully suspend entire instances (the standard cure for a spam farm), and the rest of the network can do the same to you. Being blocked by big instances is the fediverse's way of saying your corner needs sweeping.",
+      "Remote media is the silent disk-eater: every image and video your users view from other instances gets cached on YOUR server. Set a media cache retention (tootctl media remove) or move media to S3-compatible object storage before the disk teaches you this lesson personally.",
+      "Upgrades are events, not errands: releases ship with database migrations. Back up, read the release notes, pull, run migrations, restart — in that order, every time. The :latest tag means you choose the moment by pulling deliberately; never put this stack on an auto-updater.",
+      "The AGPL, in one breath: Mastodon is AGPL-3.0. Running it is unrestricted; modify it and serve the public, and the license asks you to publish your modified source. That is the whole deal, and it is why this software can be handed to you at all.",
+    ],
+  },
+  {
+    slug: "gotosocial",
+    name: "GoToSocial — A Fediverse Server for One",
+    codename: "THE CORNER BOOTH",
+    tagline: "A whole fediverse server that fits in a corner booth: one small program, one person, zero fuss.",
+    description:
+      "GoToSocial is the featherweight of this Social collection: a single small program (written in Go) that speaks ActivityPub — the fediverse's shared language — and the Mastodon app API, so the phone apps you already know just work. The idea is a personal instance: your handle lives at your own domain (@you@yoursite.example), you follow anyone across thousands of other instances, they follow you back, and there is no company, no algorithm, and no other users to argue with. By design it ships with no web interface of its own — your app IS the interface — and it sips resources so politely it runs on a Raspberry Pi. If Mastodon is the town square, this is the corner booth with your name on it.",
+    category: "Social",
+    license: "AGPL-3.0 (GoToSocial) — free to run and modify; if you offer a modified version to others over the network, the AGPL asks you to share your changes",
+    resources: {
+      ram: "256–512 MB — the lightest stack on this page by a mile; a Raspberry Pi does not break a sweat",
+      disk: "5 GB to start; the built-in media cache pruner keeps remote media on a leash",
+      monthly: "$6/mo VPS class — or $0 on a home server, NAS, or Pi you already own",
+    },
+    compose:
+`# THE CORNER BOOTH — GoToSocial, a one-person fediverse server
+# One service, one data folder, SQLite inside. Replace the example.com
+# values, start it, then create your account with the commands in step 3.
+services:
+  gotosocial:
+    image: superseriousbusiness/gotosocial:latest
+    restart: unless-stopped
+    environment:
+      GTS_HOST: social.example.com
+      GTS_ACCOUNT_DOMAIN: social.example.com
+      GTS_DB_TYPE: sqlite
+      GTS_DB_ADDRESS: /gotosocial/storage/sqlite.db
+      # A booth, not a bus station: registration closed, approvals on.
+      GTS_ACCOUNTS_REGISTRATION_OPEN: "false"
+      GTS_ACCOUNTS_APPROVAL_REQUIRED: "true"
+      # Sitting behind a reverse proxy on the same host? GoToSocial needs
+      # to know which proxies to trust for visitor IPs — the Docker bridge
+      # range below is the usual answer; tighten it to your proxy's range.
+      GTS_TRUSTED_PROXIES: "172.16.0.0/12"
+    ports:
+      - "8080:8080"
+    volumes:
+      # Everything — database, media, cache — lives in this one folder.
+      # Back up the folder and you have backed up the instance.
+      - ./data:/gotosocial/storage
+`,
+    coolify:
+      "In Coolify: deploy the Compose file, attach your domain (social.example.com) to the single gotosocial service, and keep the ./data folder on a persistent volume — it is the entire instance in one place. Set the GTS_* values in the Coolify environment UI. The account-creation commands in step 3 run through Coolify's container terminal exactly as written.",
+    steps: [
+      "Choose your names: GTS_HOST is where the server lives, GTS_ACCOUNT_DOMAIN is what appears in handles (@you@...). Keeping them the same is the simple, sane default. Pick carefully either way — once you federate, your domain is your identity, and changing it means starting over socially, not just technically.",
+      "Save the Compose file with your real domain in both places, start it (docker compose up -d), and put HTTPS in front (Caddy, Traefik, or Coolify). Federation expects an encrypted front door.",
+      "Create your account from the command line — there is no sign-up page to do it on: docker compose exec gotosocial /gotosocial/gotosocial admin account create --username yourname --email you@example.com --password 'a-long-generated-password', then make yourself the admin: docker compose exec gotosocial /gotosocial/gotosocial admin account promote --username yourname.",
+      "Pick your window seat: GoToSocial deliberately ships no web interface, so sign in with any Mastodon-compatible app on your phone or desktop (there are good free ones for every platform), or a third-party web client pointed at your domain. Post something small. The moment you follow someone on another instance — or they follow you — you are federated.",
+      "Keep the door as this recipe sets it: registration closed. This is a booth for one (or a few invited friends, added with the same account-create command, approvals still on). An open door on any fediverse server is an invitation to every spam bot on the network.",
+      "Back up the folder, win the game: stop the container for a clean copy (docker compose stop), copy ./data somewhere safe, restart. Database, media, and settings all live there — the SAFETY DEPOSIT stack can do it on a schedule.",
+    ],
+    caveats: [
+      "Beta, said plainly: GoToSocial flies a beta flag (it left alpha in late 2024). It is solid for personal instances — that is exactly its design brief — but read the release notes before upgrading and keep the folder backups current. Your blast radius is one person: you.",
+      "No built-in web UI is a feature with a cost: if you want to browse from a laptop browser, you will point a third-party web client at your instance. The apps are excellent; just know the server itself is engine, not showroom.",
+      "Small is not exempt: even a one-person instance federates, which means your server stores media from accounts you follow, and your posts travel to servers you have never heard of. You are still the moderator of your corner — for an audience of one that mostly means mute and block buttons, and they work fine.",
+      "Defederation still applies: you can block whole instances from your settings panel in your app, and large instances can block you — which, for a quiet personal instance with closed registration, is rare. Open the registration and that changes overnight; another reason the door stays shut.",
+      "SQLite is the right database at this size — it is not a compromise, it is the design. If a booth ever becomes a diner, GoToSocial also speaks Postgres, and that is a later, happier problem.",
+    ],
+  },
+  {
+    slug: "akkoma",
+    name: "Akkoma — A Lightweight Community Server",
+    codename: "THE BLOCK PARTY",
+    tagline: "Not a booth, not a city — a friendly fediverse server sized for a whole neighborhood.",
+    description:
+      "Akkoma is the middle path of this Social collection: a community-run fork of Pleroma that speaks ActivityPub and the Mastodon app API, built to host a real multi-user community on modest hardware. Where Mastodon wants a small data center's worth of services, Akkoma (written in Elixir, a runtime famous for doing a lot with a little) runs a whole neighborhood — custom emoji, emoji reactions, quote posts, and a 'bubble' timeline of friendly nearby instances — in about a gigabyte of RAM. Its signature tool is the MRF, a built-in set of filter policies that lets an admin shape what federation traffic is allowed through the gate. For a club, a fandom, a scene, or a street that wants its own social home without the flagship's appetite, this is the one.",
+    category: "Social",
+    license: "AGPL-3.0 (Akkoma) — free to run and modify; if you offer a modified version to others over the network, the AGPL asks you to share your changes. PostgreSQL License (database)",
+    resources: {
+      ram: "1–2 GB runs a small community comfortably; the Elixir/BEAM runtime is famously frugal",
+      disk: "10 GB to start; member uploads are the growth, and remote media can be pruned on a schedule",
+      monthly: "$6–12/mo VPS class for a small community — flagship features, corner-store bill",
+    },
+    compose:
+`# THE BLOCK PARTY — Akkoma community fediverse server
+# Akkoma's Docker path BUILDS the image from source — there is no official
+# prebuilt image. Clone the repo first:
+#   git clone https://akkoma.dev/AkkomaGang/akkoma.git -b stable
+#   cd akkoma && ./docker-resources/build.sh
+#   cp docker-resources/env.example .env   (set your domain in .env)
+# This compose file lives in the repo root next to the Dockerfile.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: akkoma
+      POSTGRES_USER: akkoma
+      POSTGRES_PASSWORD: change-me-use-a-long-random-password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U akkoma -d akkoma"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  akkoma:
+    image: akkoma
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./config:/opt/akkoma/config
+      - ./uploads:/opt/akkoma/uploads
+      - ./static:/opt/akkoma/instance/static
+
+volumes:
+  pgdata:
+`,
+    coolify:
+      "The honest note first: this is the one stack where Coolify is a partial fit. Coolify can build the Akkoma repo's Dockerfile (add the repo as a Dockerfile-based resource) and run this Compose for the pair, but the instance-generation step (step 2 of the guide) is a one-off interactive command that you run in the container terminal either way. Everything after that first evening behaves like any other stack — Coolify babysits it fine.",
+    steps: [
+      "Clone and build: git clone https://akkoma.dev/AkkomaGang/akkoma.git -b stable, step inside, run ./docker-resources/build.sh (this compiles your server image — it takes a while the first time; that is normal, not stuck), then cp docker-resources/env.example .env and set your domain in .env. The domain is your community's permanent address — accounts are minted from it.",
+      "Generate the instance: docker compose run --rm akkoma bin/pleroma_ctl instance gen --output config/prod.secret.exs --output-psql config/setup_db.sql. Answer its questions plainly: database hostname db, database name and user akkoma, the SAME password you set in the Compose file, listen IP 0.0.0.0, port 4000. This writes your instance's identity papers into ./config — guard that folder.",
+      "Create the database: start just the database (docker compose up -d db), then apply the generated script: docker compose run --rm akkoma psql -h db -U akkoma -f config/setup_db.sql. It creates the extensions and tables Akkoma needs.",
+      "Start the party: docker compose up -d, put HTTPS in front of port 4000 (Caddy, Traefik, or Coolify), and open your domain. A bare API page is expected at this point — the face comes next.",
+      "Install a face: Akkoma ships without a web frontend on purpose. Install the classic one with docker compose exec akkoma bin/pleroma_ctl frontend install pleroma-fe --ref stable (Soapbox is the other popular choice — same command, soapbox instead). Phone apps that speak the Mastodon API work with no frontend at all.",
+      "Create the admin: docker compose exec akkoma bin/pleroma_ctl user new yourname you@example.com --admin. Sign in, and before inviting anyone, set the house rules: registration mode (closed or approval-required) and your first MRF policies in the admin panel.",
+      "Back up the trio: a pg_dump of the database, the ./uploads folder (your members' media), and ./config (those identity papers again). The SAFETY DEPOSIT stack handles all three; a restore without config is a new instance wearing your domain, not your instance back.",
+    ],
+    caveats: [
+      "Building from source is the deal: no official prebuilt image exists, so updates mean git pull, ./docker-resources/build.sh again, and docker compose up -d. It is ten honest minutes on a schedule, not a click — the price of this one's lightness, stated up front.",
+      "You are the moderator, community edition: real members means real reports, real spam attempts, and real judgment calls. Akkoma hands you the MRF filters and an admin panel, but the judgment is yours and it is a recurring job, not a setup step. An instance with no moderator is a liability with a login page — if the job is nobody's, keep registration closed until it is somebody's.",
+      "Defederation is fence-building, and fences are normal here: you can reject or quarantine whole instances with MRF policies and domain blocks, and other instances will do the same to yours if your corner gets rowdy or unmoderated. A tidy block party keeps its invitations; a feral one loses them.",
+      "The bare-page moment: if your new domain shows a plain API response, nothing is broken — you have not installed a frontend yet (step 5). Every Akkoma admin has had this exact ten seconds of panic; yours are now pre-explained.",
+      "The AGPL, in one breath: Akkoma is AGPL-3.0. Running it is unrestricted; modify it and serve the public, and you owe the public your modified source. Fair trade for a whole social network in a gigabyte of RAM.",
+    ],
+  },
+  {
+    slug: "misskey",
+    name: "Misskey — The Playful Fediverse",
+    codename: "THE CARNIVAL",
+    tagline: "The fediverse with the lights on: reactions, widgets, a built-in drive — the feature-rich one.",
+    description:
+      "Misskey is the carnival of this Social collection: a feature-rich fediverse server from Japan that treats social software as a place to play. Beyond posts and follows it brings emoji reactions far past the like button, customizable dashboards with widgets, 'antennas' that catch posts by keyword across the network, and a built-in file Drive for every member — all of it federating over ActivityPub with Mastodon, Akkoma, GoToSocial, and the rest of the neighborhood. It is also honest about its appetite: a Node.js application plus Postgres plus Redis, idling higher than the other three here and proud of what the calories buy. If your community wants the full show — color, motion, toys — this is the ticket.",
+    category: "Social",
+    license: "AGPL-3.0 (Misskey) — free to run and modify; if you offer a modified version to others over the network, the AGPL asks you to share your changes. PostgreSQL License (database)",
+    resources: {
+      ram: "2–4 GB for the trio of services; budget roughly 1 GB more if you add Meilisearch for full-text search",
+      disk: "20 GB to start; the remote-media cache and members' Drive files are the growth — pruning settings are your friends",
+      monthly: "$12–24/mo VPS class for a small instance; mid-way between the booth and the town square",
+    },
+    compose:
+`# THE CARNIVAL — Misskey + Postgres + Redis
+# Misskey reads its real config from .config/default.yml (step 2 of the
+# guide) — the compose mounts that folder into the container. Replace the
+# change-me password, write the config, then start the show.
+services:
+  web:
+    image: misskey/misskey:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./files:/misskey/files
+      - ./.config:/misskey/.config
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: misskey
+      POSTGRES_USER: misskey
+      POSTGRES_PASSWORD: change-me-use-a-long-random-password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U misskey -d misskey"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # OPTIONAL full-text search. Uncomment to add Meilisearch, set
+  # MEILI_MASTER_KEY, and add the matching meilisearch block to
+  # .config/default.yml (host: http://meilisearch:7700, apiKey: same key).
+  # meilisearch:
+  #   image: getmeili/meilisearch:v1
+  #   restart: unless-stopped
+  #   environment:
+  #     MEILI_MASTER_KEY: change-me-a-long-random-string
+  #     MEILI_NO_ANALYTICS: "true"
+  #   volumes:
+  #     - meili-data:/meili_data
+
+volumes:
+  redis-data:
+  db-data:
+  # meili-data:
+`,
+    coolify:
+      "In Coolify: deploy the Compose file and attach your domain to the web service only — the database and Redis stay on the internal network where they belong. The .config folder must be a persistent file mount in Coolify (it holds default.yml, your instance's whole configuration), and ./files likewise, since that is where the Drive lives. Environment values can live in the Coolify UI, but default.yml still has to match them — the file is the source of truth here.",
+    steps: [
+      "Point DNS at the server and line up HTTPS (Caddy, Traefik, or Coolify). Your domain becomes your members' permanent addresses (@you@yourdomain) and federation signs traffic with it — it is chosen once, so choose it like a tattoo.",
+      "Write the config: create .config/default.yml next to the Compose file with the essentials — url: https://social.example.com/ (trailing slash, exactly like that), port: 3000, db: { host: db, port: 5432, db: misskey, user: misskey, pass: the same password as the Compose file }, redis: { host: redis, port: 6379 }. The Misskey repo's .config/example.yml shows every other knob when you want them.",
+      "Start the carnival: docker compose up -d and watch docker compose logs -f web — the first boot builds the database and takes a few minutes of noise before it settles. Patience here is a step, not a suggestion.",
+      "Open your domain: the very first screen is a setup wizard that creates the administrator account. Do it immediately, with a generated password — the first account through that door owns the carnival, and the door is briefly open to the whole internet.",
+      "Set the gates before the crowds: in the admin panel, set registration to invitation-only or approval-required, and set the Drive and remote-media cache limits while you are in there. A carnival that lets anyone in with nobody on staff stops being fun on a schedule measured in days.",
+      "Optional but delightful: turn on full-text search by uncommenting the Meilisearch service in the Compose file and adding its block to default.yml. Search across the federation is the feature members ask for second (after 'why is the disk full', which the cache limits from step 5 already answered).",
+      "Back up all three legs: a pg_dump of the database, the ./files folder (every member's Drive), and .config/default.yml. The SAFETY DEPOSIT stack does this on a schedule; the NIGHT WATCHMAN stack can watch the front gate.",
+    ],
+    caveats: [
+      "Heavier appetite, honestly: Node.js plus Postgres plus Redis idles well above Akkoma or GoToSocial, and a busy timeline keeps it that way. On a $6 box Misskey will let you know — this one wants the mid-tier VPS and earns it in features.",
+      "Not a Mastodon-API server: most Mastodon phone apps will not talk to Misskey. Its own web interface is the main event (and it is genuinely lovely), with Misskey-native apps as the supporting cast. Tell your members before they go app-shopping.",
+      "Playful is not unmoderated: reports land on you, Drive abuse is possible the moment uploads exist, and federation blocks work exactly like everywhere else — an unmoderated public Misskey gets defederated on the same schedule as any other instance. Somebody has to run the carnival; that somebody is you.",
+      "Federation translates imperfectly: your members see the full show, but some Misskey-only sparkle — the fancier reactions, for instance — arrives at Mastodon instances as a plain like or a line of text. The neighborhood still gets the message; it just gets it in a plainer envelope.",
+      "The AGPL, in one breath: Misskey is AGPL-3.0. Running it is unrestricted; modify it and serve the public, and you owe the public your modified source. And because releases are frequent: back up the database before every update, then update — never the other way around.",
+    ],
+  },
 ];
 
 export function getStack(slug: string): StackDef | undefined {
