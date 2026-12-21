@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ActionButton, ErrorBox, Field, StatGrid, inputClass } from "@/components/ui";
-import { mergePdfs, splitPdf, rotatePdf, imagesToPdf, pdfToImages, compressPdf, downloadBytes, pdfPageCount } from "@/lib/tools/pdftools";
+import { mergePdfs, splitPdf, rotatePdf, imagesToPdf, pdfToImages, compressPdf, downloadBytes, pdfPageCount, friendlyPdfError } from "@/lib/tools/pdftools";
 import { formatBytes, parsePageRanges, reactionStats } from "@/lib/tools/everyday";
 import { toneWav, sweepWav } from "@/lib/tools/tones";
 
@@ -12,26 +12,28 @@ function FileInput({ accept, multiple, onFiles }: { accept: string; multiple?: b
 
 export function MergePdf() {
   const [files, setFiles] = useState<File[]>([]); const [err, setErr] = useState(""); const [done, setDone] = useState("");
-  return <div className="space-y-4"><FileInput accept="application/pdf" multiple onFiles={setFiles} /><p className="text-sm text-zinc-400">{files.length} file(s) selected. Order is the order you picked them.</p><ErrorBox message={err} />
-    <ActionButton primary onClick={async () => { try { if (files.length < 2) throw new Error("Pick at least two PDFs."); const out = await mergePdfs(files); downloadBytes(out, "merged.pdf"); setDone(`Merged ${files.length} PDFs (${formatBytes(out.length)}).`); setErr(""); } catch (e) { setErr(e instanceof Error ? e.message : "Merge failed."); } }}>Merge PDFs</ActionButton>{done && <p className="text-sm text-emerald-300">{done}</p>}</div>;
+  return <div className="space-y-4"><FileInput accept="application/pdf" multiple onFiles={setFiles} /><p className="text-sm text-zinc-400">{files.length} file(s) selected. Pages merge in the order below — reorder before merging if the order is wrong.</p>
+    {files.length > 1 && <ul className="space-y-1.5">{files.map((f, i) => <li key={`${f.name}-${i}`} className="flex items-center gap-2 rounded-lg border border-line bg-pane px-3 py-2 text-sm text-zinc-300"><span className="min-w-0 flex-1 truncate">{i + 1}. {f.name}</span><button type="button" aria-label={`Move ${f.name} up`} disabled={i === 0} onClick={() => setFiles(fs => { const n = [...fs]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; return n; })} className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line bg-pane2 disabled:opacity-40">↑</button><button type="button" aria-label={`Move ${f.name} down`} disabled={i === files.length - 1} onClick={() => setFiles(fs => { const n = [...fs]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; return n; })} className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line bg-pane2 disabled:opacity-40">↓</button></li>)}</ul>}
+    <ErrorBox message={err} />
+    <ActionButton primary onClick={async () => { try { if (files.length < 2) throw new Error("Pick at least two PDFs."); const out = await mergePdfs(files); downloadBytes(out, "merged.pdf"); setDone(`Merged ${files.length} PDFs (${formatBytes(out.length)}).`); setErr(""); } catch (e) { setErr(friendlyPdfError(e)); } }}>Merge PDFs</ActionButton>{done && <p className="text-sm text-emerald-300">{done}</p>}</div>;
 }
 export function SplitPdf() {
   const [file, setFile] = useState<File | null>(null); const [ranges, setRanges] = useState("1"); const [count, setCount] = useState(0); const [err, setErr] = useState("");
-  return <div className="space-y-4"><FileInput accept="application/pdf" onFiles={async f => { setFile(f[0] || null); if (f[0]) setCount(await pdfPageCount(f[0])); }} />
+  return <div className="space-y-4"><FileInput accept="application/pdf" onFiles={async f => { setFile(f[0] || null); setErr(""); setCount(0); if (f[0]) { try { setCount(await pdfPageCount(f[0])); } catch (e) { setErr(friendlyPdfError(e)); } } }} />
     {count > 0 && <p className="text-sm text-zinc-400">{count} pages total.</p>}
     <Field label="Pages to keep (e.g. 1-3, 5)"><input className={inputClass} value={ranges} onChange={e => setRanges(e.target.value)} /></Field><ErrorBox message={err} />
-    <ActionButton primary onClick={async () => { try { if (!file) throw new Error("Pick a PDF first."); const idx = parsePageRanges(ranges, count); if (!idx.length) throw new Error("No valid pages."); downloadBytes(await splitPdf(file, idx), "split.pdf"); } catch (e) { setErr(e instanceof Error ? e.message : "Split failed."); } }}>Split PDF</ActionButton></div>;
+    <ActionButton primary onClick={async () => { try { if (!file) throw new Error("Pick a PDF first."); const idx = parsePageRanges(ranges, count); if (!idx.length) throw new Error("No valid pages."); downloadBytes(await splitPdf(file, idx), "split.pdf"); } catch (e) { setErr(friendlyPdfError(e)); } }}>Split PDF</ActionButton></div>;
 }
 export function RotatePdf() {
   const [file, setFile] = useState<File | null>(null); const [deg, setDeg] = useState(90); const [err, setErr] = useState("");
   return <div className="space-y-4"><FileInput accept="application/pdf" onFiles={f => setFile(f[0] || null)} />
     <Field label="Rotation"><select value={deg} onChange={e => setDeg(Number(e.target.value))} className={inputClass}><option value={90}>90° clockwise</option><option value={180}>180°</option><option value={270}>270° clockwise</option></select></Field><ErrorBox message={err} />
-    <ActionButton primary onClick={async () => { try { if (!file) throw new Error("Pick a PDF first."); downloadBytes(await rotatePdf(file, deg), "rotated.pdf"); } catch (e) { setErr(e instanceof Error ? e.message : "Rotate failed."); } }}>Rotate all pages</ActionButton></div>;
+    <ActionButton primary onClick={async () => { try { if (!file) throw new Error("Pick a PDF first."); downloadBytes(await rotatePdf(file, deg), "rotated.pdf"); } catch (e) { setErr(friendlyPdfError(e)); } }}>Rotate all pages</ActionButton></div>;
 }
 export function ImagesToPdf() {
   const [files, setFiles] = useState<File[]>([]); const [err, setErr] = useState("");
   return <div className="space-y-4"><FileInput accept="image/png,image/jpeg" multiple onFiles={setFiles} /><p className="text-sm text-zinc-400">{files.length} image(s) — PNG or JPEG, one per page.</p><ErrorBox message={err} />
-    <ActionButton primary onClick={async () => { try { if (!files.length) throw new Error("Pick at least one image."); downloadBytes(await imagesToPdf(files), "images.pdf"); } catch (e) { setErr(e instanceof Error ? e.message : "Failed."); } }}>Create PDF</ActionButton></div>;
+    <ActionButton primary onClick={async () => { try { if (!files.length) throw new Error("Pick at least one image."); downloadBytes(await imagesToPdf(files), "images.pdf"); } catch (e) { setErr(`One of those files couldn't be read as a PNG or JPEG image. (${e instanceof Error ? e.message : "unknown error"})`); } }}>Create PDF</ActionButton></div>;
 }
 export function PdfToImages() {
   const [file, setFile] = useState<File | null>(null); const [imgs, setImgs] = useState<string[]>([]); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
@@ -43,15 +45,16 @@ export function CompressPdf() {
   const [file, setFile] = useState<File | null>(null); const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
   return <div className="space-y-4"><p className="text-sm text-zinc-400">Honest note: browser recompression is limited. This re-saves the PDF structure with object streams — it helps some files and can make others slightly larger. We show you the real before/after and tell you if it grew.</p>
     <FileInput accept="application/pdf" onFiles={f => setFile(f[0] || null)} /><ErrorBox message={err} />
-    <ActionButton primary onClick={async () => { try { if (!file) throw new Error("Pick a PDF first."); const r = await compressPdf(file); downloadBytes(r.data, "compressed.pdf"); setMsg(r.after < r.before ? `Shrank: ${formatBytes(r.before)} → ${formatBytes(r.after)}` : `No win here: ${formatBytes(r.before)} → ${formatBytes(r.after)} (it grew — your original was already tight). The re-saved file was still downloaded.`); } catch (e) { setErr(e instanceof Error ? e.message : "Failed."); } }}>Re-save PDF</ActionButton>{msg && <p className="text-sm text-zinc-200">{msg}</p>}</div>;
+    <ActionButton primary onClick={async () => { try { if (!file) throw new Error("Pick a PDF first."); const r = await compressPdf(file); downloadBytes(r.data, "compressed.pdf"); setMsg(r.after < r.before ? `Shrank: ${formatBytes(r.before)} → ${formatBytes(r.after)}` : `No win here: ${formatBytes(r.before)} → ${formatBytes(r.after)} (it grew — your original was already tight). The re-saved file was still downloaded.`); } catch (e) { setErr(friendlyPdfError(e)); } }}>Re-save PDF</ActionButton>{msg && <p className="text-sm text-zinc-200">{msg}</p>}</div>;
 }
 export function ImageCompressor() {
-  const [src, setSrc] = useState<HTMLImageElement | null>(null); const [orig, setOrig] = useState(0); const [quality, setQuality] = useState(0.8); const [maxDim, setMaxDim] = useState(1920); const [out, setOut] = useState(""); const [outSize, setOutSize] = useState(0);
+  const [src, setSrc] = useState<HTMLImageElement | null>(null); const [orig, setOrig] = useState(0); const [quality, setQuality] = useState(0.8); const [maxDim, setMaxDim] = useState(1920); const [out, setOut] = useState(""); const [outSize, setOutSize] = useState(0); const [err, setErr] = useState("");
   function render(img: HTMLImageElement, q: number, md: number) { const scale = Math.min(1, md / Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale); c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => { if (b) { setOut(URL.createObjectURL(b)); setOutSize(b.size); } }, "image/jpeg", q); }
-  return <div className="space-y-4"><FileInput accept="image/*" onFiles={f => { const file = f[0]; if (!file) return; setOrig(file.size); const img = new Image(); img.onload = () => { setSrc(img); render(img, quality, maxDim); }; img.src = URL.createObjectURL(file); }} />
+  return <div className="space-y-4"><FileInput accept="image/*" onFiles={f => { const file = f[0]; if (!file) return; setErr(""); setOut(""); setOutSize(0); setOrig(file.size); const img = new Image(); img.onload = () => { setSrc(img); render(img, quality, maxDim); }; img.onerror = () => { setSrc(null); setOrig(0); setErr("That file couldn't be read as an image — it may be corrupt, or not an image at all. Nothing was compressed."); }; img.src = URL.createObjectURL(file); }} />
+    <ErrorBox message={err || null} />
     <div className="flex flex-wrap gap-4"><Field label={`Quality ${Math.round(quality * 100)}%`}><input type="range" min={0.1} max={1} step={0.05} value={quality} onChange={e => { const v = Number(e.target.value); setQuality(v); if (src) render(src, v, maxDim); }} /></Field>
     <Field label="Max dimension (px)"><input type="number" className={inputClass + " w-32"} value={maxDim} onChange={e => { const v = Number(e.target.value); setMaxDim(v); if (src) render(src, quality, v); }} /></Field></div>
-    {orig > 0 && <StatGrid stats={[{ label: "Before", value: formatBytes(orig) }, { label: "After (JPEG)", value: formatBytes(outSize) }, { label: "Saved", value: orig ? `${Math.max(0, Math.round((1 - outSize / orig) * 100))}%` : "—" }]} />}
+    {orig > 0 && outSize > 0 && <StatGrid stats={[{ label: "Before", value: formatBytes(orig) }, { label: "After (JPEG)", value: formatBytes(outSize) }, { label: "Saved", value: orig ? `${Math.max(0, Math.round((1 - outSize / orig) * 100))}%` : "—" }]} />}
     {out && <><img src={out} alt="Compressed preview" className="max-h-64 rounded border border-line" /><br /><ActionButton onClick={() => { const a = document.createElement("a"); a.href = out; a.download = "compressed.jpg"; a.click(); }}>Download compressed JPEG</ActionButton></>}</div>;
 }
 export function MemeMaker() {
@@ -74,10 +77,10 @@ export function WebcamTest() {
   return <div className="space-y-4"><ErrorBox message={err} /><video ref={videoRef} autoPlay playsInline className="w-full max-w-lg rounded border border-line bg-black" />{res && <p className="text-sm text-zinc-300">Resolution: {res}</p>}
     <div className="flex gap-2"><ActionButton primary onClick={start}>Start camera</ActionButton><ActionButton onClick={() => { const v = videoRef.current; if (!v) return; const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d")?.drawImage(v, 0, 0); setSnap(c.toDataURL("image/png")); }}>Snapshot</ActionButton></div>{snap && <a href={snap} download="snapshot.png" className="text-cyan-300 text-sm">Download snapshot</a>}</div>;
 }
-const KEYS = ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "A", "S", "D", "F", "G", "H", "J", "K", "L", "Z", "X", "C", "V", "B", "N", "M", "Space"];
+const KEYS = ["Esc", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "Backspace", "Tab", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]", "\\", "CapsLock", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'", "Enter", "Shift", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "Control", "Alt", "Space", "ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"];
 export function KeyboardTest() {
   const [pressed, setPressed] = useState<Set<string>>(new Set()); const [last, setLast] = useState("");
-  useEffect(() => { const h = (e: KeyboardEvent) => { const k = e.key === " " ? "Space" : e.key.toUpperCase(); setLast(e.key); setPressed(p => new Set(p).add(k)); }; window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, []);
+  useEffect(() => { const h = (e: KeyboardEvent) => { const k = e.key === " " ? "Space" : e.key === "Escape" ? "Esc" : e.key.length === 1 ? e.key.toUpperCase() : e.key; setLast(e.key); setPressed(p => new Set(p).add(k)); }; window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, []);
   return <div className="space-y-4"><p className="text-sm text-zinc-400">Click here focus isn&apos;t needed — just type. Tested: {pressed.size} / {KEYS.length}. Last key: {last || "—"}</p><div className="flex flex-wrap gap-1.5">{KEYS.map(k => <span key={k} className={`rounded border px-3 py-2 font-mono text-sm ${pressed.has(k) ? "bg-emerald-500/30 border-emerald-400 text-white" : "border-line bg-pane text-zinc-300"}`}>{k}</span>)}</div><ActionButton onClick={() => setPressed(new Set())}>Reset</ActionButton></div>;
 }
 export function SpeakerTest() {

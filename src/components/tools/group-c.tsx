@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { buildCron, explainCron, CRON_PRESETS, type CronParts } from "@/lib/tools/web";
+import { buildCron, explainCron, nextCronRuns, CRON_PRESETS, type CronParts } from "@/lib/tools/web";
 import { calculateSubnet, parseCidrNotation } from "@/lib/tools/network";
 import { hexToRgb, rgbToHex, rgbToHsl, hslToRgb, parseColorInput } from "@/lib/tools/web";
 import { formatSql, minifySql } from "@/lib/tools/sql";
@@ -13,6 +13,14 @@ export function CronBuilder() {
   const built = buildCron(parts);
   const explainedBuilt = useMemo(() => explainCron(built), [built]);
   const explainedInput = useMemo(() => explainCron(exprInput), [exprInput]);
+  const nextBuilt = useMemo(() => nextCronRuns(built, new Date()), [built]);
+  const nextInput = useMemo(() => nextCronRuns(exprInput, new Date()), [exprInput]);
+  const fmtRun = (d: Date) => d.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const applyPreset = (expr: string) => {
+    setExprInput(expr);
+    const f = expr.trim().split(/\s+/);
+    if (f.length === 5) setParts({ minute: f[0], hour: f[1], dayOfMonth: f[2], month: f[3], dayOfWeek: f[4] });
+  };
   const set = (k: keyof CronParts) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setParts((p) => ({ ...p, [k]: e.target.value }));
   return (
@@ -31,9 +39,15 @@ export function CronBuilder() {
           <CopyButton text={built} />
         </div>
         <p className={explainedBuilt.ok ? "text-sm text-zinc-300" : "text-sm text-red-300"}>{explainedBuilt.description}</p>
+        {nextBuilt.length > 0 && (
+          <p className="text-sm text-zinc-400">
+            <span className="font-display font-semibold text-zinc-200">Next runs:</span>{" "}
+            {nextBuilt.map(fmtRun).join(" · ")}
+          </p>
+        )}
         <div className="flex flex-wrap gap-2">
           {CRON_PRESETS.map((p) => (
-            <button key={p.expr + p.label} type="button" onClick={() => setExprInput(p.expr)} className="rounded-full border border-line px-3 py-1 text-xs text-zinc-300 hover:bg-pane2">
+            <button key={p.expr + p.label} type="button" onClick={() => applyPreset(p.expr)} className="rounded-full border border-line px-3 py-1 text-xs text-zinc-300 hover:bg-pane2">
               {p.label}: <span className="font-mono text-cyan-300">{p.expr}</span>
             </button>
           ))}
@@ -43,6 +57,12 @@ export function CronBuilder() {
         <h3 className="text-sm font-semibold text-zinc-200">Explain an expression</h3>
         <input className={inputClass + " font-mono"} value={exprInput} onChange={(e) => setExprInput(e.target.value)} spellCheck={false} aria-label="Cron expression to explain" />
         <p className={explainedInput.ok ? "text-sm text-zinc-300" : "text-sm text-red-300"}>{explainedInput.description}</p>
+        {nextInput.length > 0 && (
+          <p className="text-sm text-zinc-400">
+            <span className="font-display font-semibold text-zinc-200">Next runs:</span>{" "}
+            {nextInput.map(fmtRun).join(" · ")}
+          </p>
+        )}
       </section>
     </div>
   );

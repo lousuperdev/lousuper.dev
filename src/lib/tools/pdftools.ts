@@ -2,6 +2,16 @@
 import { PDFDocument, degrees } from "pdf-lib";
 
 async function load(file: File) { return PDFDocument.load(await file.arrayBuffer()); }
+
+/** Translate pdf-lib's raw parse failures into plain English. Anything
+ *  else passes through untouched. */
+export function friendlyPdfError(e: unknown): string {
+  const msg = e instanceof Error ? e.message : String(e);
+  if (/Failed to parse PDF document|No PDF header|Invalid PDF/i.test(msg)) {
+    return "That file couldn't be read as a PDF — it may be corrupt, empty, or not a PDF at all.";
+  }
+  return msg;
+}
 export async function mergePdfs(files: File[]): Promise<Uint8Array> {
   const out = await PDFDocument.create();
   for (const f of files) { const doc = await load(f); const pages = await out.copyPages(doc, doc.getPageIndices()); pages.forEach(p => out.addPage(p)); }

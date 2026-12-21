@@ -548,10 +548,18 @@ export function AddressValidator() {
           className={`rounded-lg border px-3 py-2 text-sm ${verdict.valid ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-200" : "border-red-500/40 bg-red-500/10 text-red-300"}`}
         >
           {verdict.valid ? (
-            <>
-              <strong>Valid.</strong> {verdict.kind}. The checksum verifies — this address is spelled exactly as its owner&apos;s
-              wallet wrote it.
-            </>
+            verdict.checksummed === false ? (
+              <>
+                <strong>Valid shape — but no typo protection.</strong> {verdict.kind}. Because it is typed all in one
+                case, there is no checksum embedded in it, so a typo would still look exactly like this. For real
+                typo protection, copy the mixed-case (checksummed) version from your wallet.
+              </>
+            ) : (
+              <>
+                <strong>Valid.</strong> {verdict.kind}. The checksum verifies — this address is spelled exactly as its owner&apos;s
+                wallet wrote it.
+              </>
+            )
           ) : (
             <>
               <strong>Do not send to this.</strong> {verdict.error}

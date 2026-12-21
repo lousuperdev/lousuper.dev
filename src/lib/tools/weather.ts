@@ -4,7 +4,7 @@
 
 export type WeatherState = "operational" | "degraded" | "partial" | "major" | "unknown";
 export interface ServiceDef { id: string; name: string; statusPageUrl: string; feedUrl?: string; kind: "statuspage" }
-export interface NormalizedStatus { state: WeatherState; label: string; activeIncidents: number }
+export interface NormalizedStatus { state: WeatherState; label: string; activeIncidents: number; incidentTitles: string[]; affectedComponents: string[] }
 
 // Feed URLs verified 2026-12-20: every feedUrl below answered HTTP 200 with
 // JSON at https://<host>/api/v2/summary.json. Slack's summary.json returned a
@@ -28,22 +28,41 @@ export const SERVICES: ServiceDef[] = [
 interface StatuspageSummary {
   status?: { indicator?: unknown; description?: unknown };
   incidents?: unknown;
+  components?: unknown;
 }
 
+const ACTIVE_INCIDENT = (i: unknown) => {
+  const st = (i as { status?: unknown })?.status;
+  return st !== "resolved" && st !== "postmortem" && st !== "completed";
+};
+
 export function normalizeStatus(summaryJson: unknown): NormalizedStatus {
-  if (!summaryJson || typeof summaryJson !== "object") return { state: "unknown", label: "Unknown", activeIncidents: 0 };
+  if (!summaryJson || typeof summaryJson !== "object") return { state: "unknown", label: "Unknown", activeIncidents: 0, incidentTitles: [], affectedComponents: [] };
   const s = summaryJson as StatuspageSummary;
   const indicator = typeof s.status?.indicator === "string" ? s.status.indicator : "";
   const description = typeof s.status?.description === "string" && s.status.description.trim() ? s.status.description.trim() : null;
-  const activeIncidents = Array.isArray(s.incidents)
-    ? s.incidents.filter((i) => { const st = (i as { status?: unknown })?.status; return st !== "resolved" && st !== "postmortem" && st !== "completed"; }).length
-    : 0;
+  const incidents = Array.isArray(s.incidents) ? s.incidents.filter(ACTIVE_INCIDENT) : [];
+  const activeIncidents = incidents.length;
+  // Surface what the feed already tells us: incident titles and the
+  // components they affect. A board that says "2 incidents" but not what's
+  // broken is withholding the useful half of the feed.
+  const incidentTitles = incidents
+    .map((i) => (i as { name?: unknown })?.name)
+    .filter((n): n is string => typeof n === "string" && n.trim().length > 0)
+    .slice(0, 4);
+  const affectedComponents = Array.isArray(s.components)
+    ? s.components
+        .filter((c) => { const st = (c as { status?: unknown })?.status; return typeof st === "string" && st !== "operational"; })
+        .map((c) => (c as { name?: unknown })?.name)
+        .filter((n): n is string => typeof n === "string" && n.trim().length > 0)
+        .slice(0, 6)
+    : [];
   switch (indicator) {
-    case "none": return { state: "operational", label: description ?? "All systems operational", activeIncidents };
-    case "minor": return { state: "degraded", label: description ?? "Minor issue / degraded performance", activeIncidents };
-    case "major": return { state: "partial", label: description ?? "Partial outage", activeIncidents };
-    case "critical": return { state: "major", label: description ?? "Major outage", activeIncidents };
-    case "maintenance": return { state: "degraded", label: description ?? "Under maintenance", activeIncidents };
-    default: return { state: "unknown", label: description ?? "Unknown", activeIncidents };
+    case "none": return { state: "operational", label: description ?? "All systems operational", activeIncidents, incidentTitles, affectedComponents };
+    case "minor": return { state: "degraded", label: description ?? "Minor issue / degraded performance", activeIncidents, incidentTitles, affectedComponents };
+    case "major": return { state: "partial", label: description ?? "Partial outage", activeIncidents, incidentTitles, affectedComponents };
+    case "critical": return { state: "major", label: description ?? "Major outage", activeIncidents, incidentTitles, affectedComponents };
+    case "maintenance": return { state: "degraded", label: description ?? "Under maintenance", activeIncidents, incidentTitles, affectedComponents };
+    default: return { state: "unknown", label: description ?? "Unknown", activeIncidents, incidentTitles, affectedComponents };
   }
 }

@@ -214,10 +214,21 @@ export function parseTradeCsv(text: string): ParsedTrades {
       price = Math.abs(parseLooseNumber(row[totalCol]) / signedAmount);
     }
     let side: "buy" | "sell" | null = null;
+    let sideContradiction = false;
     if (sideCol >= 0) {
       const s = (row[sideCol] ?? "").trim().toLowerCase();
       if (/(buy|bought|purchase|deposit)/.test(s)) side = "buy";
       else if (/(sell|sold|sale|withdraw)/.test(s)) side = "sell";
+      else if (s) {
+        // The file HAS a side column and this row names something we don't
+        // recognize ("hold", "transfer", …). Guessing buy from the amount's
+        // sign would silently invent a trade — refuse the row instead.
+        errors.push(`Line ${line}: unrecognized side "${row[sideCol]}" — row skipped. Use buy or sell.`);
+        return;
+      }
+      // A negative amount on a "buy" row contradicts itself; absolutizing
+      // it silently would fabricate the trade's direction.
+      if (side === "buy" && Number.isFinite(signedAmount) && signedAmount < 0) sideContradiction = true;
     }
     if (!side && Number.isFinite(signedAmount)) side = signedAmount < 0 ? "sell" : "buy";
 
@@ -226,6 +237,7 @@ export function parseTradeCsv(text: string): ParsedTrades {
     else if (!Number.isFinite(signedAmount) || signedAmount === 0) errors.push(`Line ${line}: no usable amount — row skipped.`);
     else if (!Number.isFinite(price) || price < 0) errors.push(`Line ${line}: no usable price — row skipped.`);
     else if (!side) errors.push(`Line ${line}: couldn't tell buy from sell — row skipped.`);
+    else if (sideContradiction) errors.push(`Line ${line}: negative amount on a buy row — row skipped. Give buys a positive amount (or mark the row a sell).`);
     else {
       trades.push({
         date: toIsoDay(new Date(when)),

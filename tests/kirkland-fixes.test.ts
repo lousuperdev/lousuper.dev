@@ -4,6 +4,9 @@ import { formatSql } from "@/lib/tools/sql";
 import { jsonToTypeScript } from "@/lib/tools/json";
 import { mortgagePayment, formatMoney } from "@/lib/tools/everyday";
 import { generatePassword } from "@/lib/tools/generators";
+import { nextCronRuns, decodeJwt } from "@/lib/tools/web";
+import { normalizeStatus } from "@/lib/tools/weather";
+import { parseTradeCsv } from "@/lib/tools/crypto";
 
 describe("Kirkland/robustness fixes", () => {
   it("URL encoder: full-URL mode keeps URL structure intact", () => {
@@ -63,5 +66,43 @@ describe("Kirkland/robustness fixes", () => {
     // lowercase letter. Sixty samples must show variety in character class.
     const classes = new Set([...firstChars].map((c) => (/[a-z]/.test(c) ? "l" : /[A-Z]/.test(c) ? "u" : /[0-9]/.test(c) ? "d" : "s")));
     expect(classes.size).toBeGreaterThan(1);
+  });
+
+  it("cron builder computes real next-run dates", () => {
+    const from = new Date("2026-12-21T10:00:00"); // a Monday
+    const weekdays = nextCronRuns("30 8 * * 1-5", from);
+    expect(weekdays.length).toBe(5);
+    expect(weekdays[0].getDay()).toBe(2); // Tue Dec 22 (Mon 08:30 already passed)
+    expect(weekdays[0].getHours()).toBe(8);
+    expect(weekdays[0].getMinutes()).toBe(30);
+    const hourly = nextCronRuns("0 * * * *", from);
+    expect(hourly[0].getHours()).toBe(11);
+    expect(nextCronRuns("not a cron", from)).toEqual([]);
+  });
+
+  it("JWT decoder never leaks a raw browser exception", () => {
+    expect(() => decodeJwt("a.b.c")).toThrow(/doesn't decode as a JWT/);
+  });
+
+  it("internet weather surfaces incident titles and affected components from the feed", () => {
+    const s = normalizeStatus({
+      status: { indicator: "minor", description: "Partially degraded" },
+      incidents: [{ name: "API latency", status: "investigating" }, { name: "Old", status: "resolved" }],
+      components: [{ name: "API", status: "degraded_performance" }, { name: "Web", status: "operational" }],
+    });
+    expect(s.activeIncidents).toBe(1);
+    expect(s.incidentTitles).toEqual(["API latency"]);
+    expect(s.affectedComponents).toEqual(["API"]);
+  });
+
+  it("tax-lot helper refuses silent inventions: unknown sides and negative buys", () => {
+    const unknown = parseTradeCsv("date,asset,side,amount,price\n2024-01-01,BTC,hold,1,100");
+    expect(unknown.trades.length).toBe(0);
+    expect(unknown.errors.join(" ")).toMatch(/unrecognized side/);
+    const negBuy = parseTradeCsv("date,asset,side,amount,price\n2024-01-01,BTC,buy,-1,100");
+    expect(negBuy.trades.length).toBe(0);
+    expect(negBuy.errors.join(" ")).toMatch(/negative amount on a buy/);
+    const good = parseTradeCsv("date,asset,side,amount,price\n2024-01-01,BTC,buy,1,100\n2024-02-01,BTC,sell,1,150");
+    expect(good.trades.length).toBe(2);
   });
 });

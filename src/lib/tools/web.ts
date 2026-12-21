@@ -14,8 +14,14 @@ export interface JwtDecoded {
 export function decodeJwt(token: string): JwtDecoded {
   const parts = token.trim().split(".");
   if (parts.length !== 3) throw new Error("A JWT must have three dot-separated parts.");
-  const header = JSON.parse(base64UrlDecode(parts[0])) as Record<string, unknown>;
-  const payload = JSON.parse(base64UrlDecode(parts[1])) as Record<string, unknown>;
+  let header: Record<string, unknown>;
+  let payload: Record<string, unknown>;
+  try {
+    header = JSON.parse(base64UrlDecode(parts[0])) as Record<string, unknown>;
+    payload = JSON.parse(base64UrlDecode(parts[1])) as Record<string, unknown>;
+  } catch {
+    throw new Error("That doesn't decode as a JWT — the header and payload must be base64url-encoded JSON. Check for missing or extra characters.");
+  }
   const result: JwtDecoded = { header, payload, signature: parts[2] };
   if (typeof payload.exp === "number") {
     result.expiresAt = new Date(payload.exp * 1000);
@@ -98,6 +104,74 @@ export const CRON_PRESETS: { label: string; expr: string }[] = [
   { label: "Quarterly", expr: "0 0 1 1,4,7,10 *" },
   { label: "Yearly on Jan 1", expr: "0 0 1 1 *" },
 ];
+
+/** Expand one cron field into the set of values it matches. Supports
+ *  wildcards, steps (every-15 style, and ranged steps), ranges, lists,
+ *  and month/day names. Returns null for anything it can't understand. */
+function cronFieldValues(field: string, idx: number): Set<number> | null {
+  const [min, max] = RANGES[idx];
+  const named = (tok: string): number | null => {
+    if (/^\d+$/.test(tok)) return parseInt(tok, 10);
+    const lower = tok.toLowerCase();
+    if (idx === 3) {
+      const m = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(lower.slice(0, 3));
+      return m >= 0 ? m + 1 : null;
+    }
+    if (idx === 4) {
+      const d = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(lower.slice(0, 3));
+      return d >= 0 ? d : null;
+    }
+    return null;
+  };
+  const out = new Set<number>();
+  for (const part of field.split(",")) {
+    const [rangePart, stepPart] = part.split("/");
+    const step = stepPart ? parseInt(stepPart, 10) : 1;
+    if (!Number.isFinite(step) || step < 1) return null;
+    let lo: number | null;
+    let hi: number | null;
+    if (rangePart === "*") { lo = min; hi = max; }
+    else if (rangePart.includes("-")) {
+      const [a, b] = rangePart.split("-");
+      lo = named(a); hi = named(b);
+    } else { lo = hi = named(rangePart); }
+    if (lo === null || hi === null) return null;
+    for (let v = lo; v <= hi; v += step) {
+      if (v < min || v > max) return null;
+      out.add(idx === 4 && v === 7 ? 0 : v); // cron allows 0 and 7 for Sunday
+    }
+  }
+  return out;
+}
+
+/** The next `count` times a standard 5-field expression fires, strictly
+ *  after `from`. Returns [] for an expression it can't evaluate. Standard
+ *  cron semantics: when BOTH day-of-month and day-of-week are restricted,
+ *  a day matches if EITHER does. */
+export function nextCronRuns(expr: string, from: Date, count = 5): Date[] {
+  const fields = expr.trim().split(/\s+/);
+  if (fields.length !== 5) return [];
+  const sets = fields.map((f, i) => cronFieldValues(f, i));
+  if (sets.some((s) => s === null)) return [];
+  const [minutes, hours, doms, months, dows] = sets as Set<number>[];
+  const domRestricted = fields[2] !== "*";
+  const dowRestricted = fields[4] !== "*";
+  const out: Date[] = [];
+  const cursor = new Date(from);
+  cursor.setSeconds(0, 0);
+  cursor.setMinutes(cursor.getMinutes() + 1);
+  const limit = 366 * 24 * 60 * 2; // scan at most ~2 years of minutes
+  for (let scanned = 0; scanned < limit && out.length < count; scanned++) {
+    const dayOk = domRestricted && dowRestricted
+      ? doms.has(cursor.getDate()) || dows.has(cursor.getDay())
+      : doms.has(cursor.getDate()) && dows.has(cursor.getDay());
+    if (minutes.has(cursor.getMinutes()) && hours.has(cursor.getHours()) && months.has(cursor.getMonth() + 1) && dayOk) {
+      out.push(new Date(cursor));
+    }
+    cursor.setMinutes(cursor.getMinutes() + 1);
+  }
+  return out;
+}
 
 // ---------- Semver ----------
 

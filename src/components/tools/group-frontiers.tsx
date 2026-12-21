@@ -182,6 +182,8 @@ export function InternetWeather() {
                 <>
                   <p className="mt-2 text-sm text-zinc-200">{t.status.label}</p>
                   <p className="mt-1 text-xs text-zinc-500">{t.status.activeIncidents} active incident{t.status.activeIncidents === 1 ? "" : "s"} reported by their feed</p>
+                  {t.status.incidentTitles.length > 0 && (<ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-zinc-300">{t.status.incidentTitles.map((title) => <li key={title}>{title}</li>)}</ul>)}
+                  {t.status.affectedComponents.length > 0 && (<p className="mt-2 text-xs text-zinc-400">Affected: {t.status.affectedComponents.join(", ")}</p>)}
                 </>
               )}
               {t.phase === "error" && <p className="mt-2 text-sm text-amber-300">Couldn&apos;t read the feed from your browser — open their status page.</p>}

@@ -222,7 +222,8 @@ export function BatchImageResizer() {
   const [files, setFiles] = useState<File[]>([]); const [w, setW] = useState(1080); const [fmt, setFmt] = useState("image/jpeg"); const [q, setQ] = useState(0.85);
   async function run() {
     const data: Record<string, Uint8Array> = {};
-    for (const f of files) { const img = await loadImg(f); const c = document.createElement("canvas"); const scale = w / img.naturalWidth; c.width = w; c.height = Math.round(img.naturalHeight * scale); c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height); const b = await new Promise<Blob | null>((r) => c.toBlob(r, fmt, q)); if (b) data[`${sanitizeFileName(f.name.replace(/\.[^.]+$/, ""))}.${fmt.split("/")[1]}`] = new Uint8Array(await b.arrayBuffer()); }
+    const usedNames = new Set<string>();
+    for (const f of files) { const img = await loadImg(f); const c = document.createElement("canvas"); const scale = Math.min(1, w / img.naturalWidth); c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale); c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height); const b = await new Promise<Blob | null>((r) => c.toBlob(r, fmt, q)); if (b) { let name = `${sanitizeFileName(f.name.replace(/\.[^.]+$/, ""))}.${fmt.split("/")[1]}`; let n = 2; while (usedNames.has(name)) { name = `${sanitizeFileName(f.name.replace(/\.[^.]+$/, ""))}-${n++}.${fmt.split("/")[1]}`; } usedNames.add(name); data[name] = new Uint8Array(await b.arrayBuffer()); } }
     dl(new Blob([zipSync(data) as BlobPart], { type: "application/zip" }), "quick-change.zip");
   }
   return (<div className="space-y-4">
@@ -233,6 +234,7 @@ export function BatchImageResizer() {
       <Field label={`Quality ${q}`}><input type="range" min={0.3} max={1} step={0.05} value={q} onChange={(e) => setQ(+e.target.value)} style={{ accentColor: ACCENT }} /></Field>
       <ActionButton primary onClick={run}>Resize all &amp; download zip</ActionButton>
     </div>
+    <p className="text-sm text-zinc-500">Images narrower than the target width keep their original size — this tool never upscales.</p>
   </div>);
 }
 
