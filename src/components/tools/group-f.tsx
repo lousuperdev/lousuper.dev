@@ -117,6 +117,41 @@ interface ApiResponse {
 
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
 
+// Saved request collections — localStorage only, this browser only.
+interface SavedApiRequest {
+  name: string;
+  method: string;
+  url: string;
+  headers: HeaderRow[];
+  body: string;
+}
+
+interface ApiCollection {
+  name: string;
+  requests: SavedApiRequest[];
+}
+
+const API_COLLECTIONS_KEY = "lousuper:api-collections";
+
+function loadApiCollections(): ApiCollection[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(API_COLLECTIONS_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (c): c is ApiCollection =>
+        typeof c === "object" &&
+        c !== null &&
+        typeof (c as ApiCollection).name === "string" &&
+        Array.isArray((c as ApiCollection).requests),
+    );
+  } catch {
+    return [];
+  }
+}
+
 export function ApiClient() {
   const [method, setMethod] = useState("GET");
   const [url, setUrl] = useState("https://lousuper.dev/api/whoami");
@@ -128,6 +163,56 @@ export function ApiClient() {
   const [sending, setSending] = useState(false);
   const [response, setResponse] = useState<ApiResponse | null>(null);
   const [failure, setFailure] = useState<"cors" | "other" | null>(null);
+  const [collections, setCollections] = useState<ApiCollection[]>(loadApiCollections);
+  const [collectionName, setCollectionName] = useState("My collection");
+  const [saveName, setSaveName] = useState("");
+  const [showSave, setShowSave] = useState(false);
+
+  function persistCollections(next: ApiCollection[]) {
+    setCollections(next);
+    try {
+      localStorage.setItem(API_COLLECTIONS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore — collections still work for this session
+    }
+  }
+
+  function saveCurrentRequest() {
+    const name = saveName.trim();
+    const target = collectionName.trim() || "My collection";
+    if (!name) return;
+    const request: SavedApiRequest = {
+      name,
+      method,
+      url,
+      headers: rows.map((r) => ({ ...r })),
+      body,
+    };
+    const existing = collections.find((c) => c.name === target);
+    const next = existing
+      ? collections.map((c) => (c.name === target ? { ...c, requests: [...c.requests, request] } : c))
+      : [...collections, { name: target, requests: [request] }];
+    persistCollections(next);
+    setSaveName("");
+    setShowSave(false);
+  }
+
+  function loadSavedRequest(request: SavedApiRequest) {
+    setMethod(request.method);
+    setUrl(request.url);
+    setRows(request.headers.length > 0 ? request.headers.map((r) => ({ ...r })) : [{ key: "", value: "", enabled: true }]);
+    setBody(request.body);
+    setResponse(null);
+    setFailure(null);
+  }
+
+  function deleteSavedRequest(collection: string, index: number) {
+    persistCollections(
+      collections
+        .map((c) => (c.name === collection ? { ...c, requests: c.requests.filter((_, i) => i !== index) } : c))
+        .filter((c) => c.requests.length > 0),
+    );
+  }
 
   const setRow = (i: number, patch: Partial<HeaderRow>) =>
     setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
@@ -267,6 +352,77 @@ export function ApiClient() {
           </div>
         </section>
       )}
+      <section className="space-y-3 border-t border-line pt-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="font-display text-xs font-semibold uppercase tracking-widest text-zinc-400">
+            Saved collections
+          </h3>
+          <span className="text-xs text-zinc-500">Stored in this browser only (localStorage).</span>
+          <span className="ml-auto flex items-center gap-2">
+            <input
+              className={inputClass + " w-44 py-1.5 text-sm"}
+              value={collectionName}
+              onChange={(e) => setCollectionName(e.target.value)}
+              placeholder="Collection name"
+              aria-label="Collection to save into"
+            />
+            {showSave ? (
+              <>
+                <input
+                  autoFocus
+                  className={inputClass + " w-44 py-1.5 text-sm"}
+                  value={saveName}
+                  onChange={(e) => setSaveName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") saveCurrentRequest();
+                    if (e.key === "Escape") setShowSave(false);
+                  }}
+                  placeholder="Request name"
+                  aria-label="Name for this saved request"
+                />
+                <ActionButton primary onClick={saveCurrentRequest}>Save</ActionButton>
+                <ActionButton onClick={() => setShowSave(false)}>Cancel</ActionButton>
+              </>
+            ) : (
+              <ActionButton onClick={() => setShowSave(true)}>Save current request</ActionButton>
+            )}
+          </span>
+        </div>
+        {collections.length === 0 ? (
+          <p className="text-sm italic text-zinc-500">
+            No saved requests yet — build a request above and save it into a collection to reuse it later.
+          </p>
+        ) : (
+          collections.map((collection) => (
+            <div key={collection.name} className="space-y-1.5">
+              <h4 className="font-display text-sm font-semibold text-zinc-200">{collection.name}</h4>
+              {collection.requests.map((request, i) => (
+                <div key={i} className="flex items-center gap-2 rounded-md border border-line bg-field px-2.5 py-1.5">
+                  <span className="rounded bg-cyan-400/10 px-1.5 py-0.5 font-display text-[11px] font-bold text-cyan-300">
+                    {request.method}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => loadSavedRequest(request)}
+                    className="min-w-0 flex-1 truncate text-left font-mono text-xs text-zinc-200 hover:text-cyan-200"
+                    title={`Load ${request.name}`}
+                  >
+                    {request.name} <span className="text-zinc-500">— {request.url}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteSavedRequest(collection.name, i)}
+                    className="px-1 text-zinc-500 transition hover:text-red-300"
+                    aria-label={`Delete saved request ${request.name}`}
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          ))
+        )}
+      </section>
     </div>
   );
 }
