@@ -78,7 +78,7 @@ export function CheatSheetTable({ sheet, accent }: { sheet: CheatSheet; accent: 
 
       {visible.length === 0 && (
         <p className="rounded-lg border border-line bg-pane/60 p-4 text-sm text-zinc-400">
-          Nothing on this sheet matches that search. Try fewer words, or the action's plain name — “save”, “find”, “undo”.
+          Nothing on this sheet matches that search. Try fewer words, or the action&rsquo;s plain name — “save”, “find”, “undo”.
         </p>
       )}
 

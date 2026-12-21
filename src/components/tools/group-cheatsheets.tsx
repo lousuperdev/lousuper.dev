@@ -11,7 +11,7 @@ export function CheatSheetsHub() {
   return (
     <div className="space-y-5">
       <p className="text-sm leading-relaxed text-zinc-300">
-        Ten living sheets, every shortcut verified against the maker's own documentation, every sheet stamped with
+        Ten living sheets, every shortcut verified against the maker&rsquo;s own documentation, every sheet stamped with
         the version it covers and the date it was checked. Pick a sheet to open the full, printable version:
       </p>
       <ul className="grid gap-2 sm:grid-cols-2">

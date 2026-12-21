@@ -103,7 +103,7 @@ export default async function CheatSheetRoute({ params }: { params: Promise<{ sl
             <dt className="uppercase tracking-wider text-zinc-500">Source</dt>
             <dd>
               <a href={sheet.source} target="_blank" rel="noreferrer" className="text-cyan-300 underline decoration-cyan-400/40 underline-offset-2 transition hover:text-cyan-200">
-                {sheet.vendor}'s official documentation
+                {sheet.vendor}&rsquo;s official documentation
               </a>
             </dd>
           </div>
@@ -142,7 +142,7 @@ export default async function CheatSheetRoute({ params }: { params: Promise<{ sl
           <Link href="/feedback" className="text-cyan-300 underline decoration-cyan-400/40 underline-offset-2 transition hover:text-cyan-200">
             Tell us on the feedback page
           </Link>{" "}
-          — corrections get verified against the vendor's docs and the stamp moves.
+          — corrections get verified against the vendor&rsquo;s docs and the stamp moves.
         </p>
       </section>
 

@@ -45,7 +45,7 @@ export default function CheatSheetsIndex() {
         </h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-zinc-400">
           Keyboard shortcuts for the software people actually live in — {CHEAT_SHEETS.length} sheets, {total} shortcuts,
-          every one verified against the maker's own documentation and stamped with the version it covers and the date
+          every one verified against the maker&rsquo;s own documentation and stamped with the version it covers and the date
           it was checked. These are <em className="text-zinc-200 not-italic">living documents</em>: when a new version of
           an app ships, the sheet gets a small update and a fresh stamp, not a rewrite. Search them, filter them by
           platform, print them for the wall above your desk.
@@ -92,8 +92,8 @@ export default function CheatSheetsIndex() {
         <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-zinc-300">
           <li>A new version of the software ships; we read its release notes and its official shortcut documentation.</li>
           <li>We diff them against the sheet: new shortcuts in, changed ones corrected, dead ones removed.</li>
-          <li>The sheet's version stamp and verified date move to match — the change is small enough to review at a glance.</li>
-          <li>If a sheet hasn't been re-checked lately, its stamp says so. A stale sheet admits it.</li>
+          <li>The sheet&rsquo;s version stamp and verified date move to match — the change is small enough to review at a glance.</li>
+          <li>If a sheet hasn&rsquo;t been re-checked lately, its stamp says so. A stale sheet admits it.</li>
         </ol>
       </section>
 
