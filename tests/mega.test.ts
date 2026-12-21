@@ -420,7 +420,7 @@ describe("error codes + internet weather (workstream M)", () => {
   it("weather normalization maps Statuspage indicators honestly", async () => {
     const { normalizeStatus, SERVICES } = await import("@/lib/tools/weather");
     expect(normalizeStatus({ status: { indicator: "none", description: "All Systems Operational" }, incidents: [] }).state).toBe("operational");
-    expect(normalizeStatus({ status: { indicator: "critical", description: "Major outage" }, incidents: [{ status: "investigating" }, { status: "resolved" }] })).toEqual({ state: "major", label: "Major outage", activeIncidents: 1 });
+    expect(normalizeStatus({ status: { indicator: "critical", description: "Major outage" }, incidents: [{ status: "investigating" }, { status: "resolved" }] })).toEqual({ state: "major", label: "Major outage", activeIncidents: 1, incidentTitles: [], affectedComponents: [] });
     expect(normalizeStatus(null).state).toBe("unknown");
     expect(normalizeStatus({ garbage: true }).state).toBe("unknown");
     expect(SERVICES.filter((s) => s.feedUrl)).toHaveLength(9);
