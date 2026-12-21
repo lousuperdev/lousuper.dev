@@ -286,6 +286,6 @@ describe("practice terminal registration", () => {
     expect(stack!.compose).toContain("--writable");
     expect(stack!.compose).toContain("--check-origin");
     expect(stack!.caveats.join(" ")).toContain("NAKED PUBLIC WEB TERMINAL");
-    expect(STACKS).toHaveLength(20);
+    expect(STACKS).toHaveLength(22);
   });
 });
