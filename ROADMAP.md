@@ -455,6 +455,15 @@ Next in the flagship queue, after PARTY LINE:
   surface, genuinely useful underneath — and every shared report card
   carries the lousuper.dev name into exactly the feeds we want to be in.
 
+## Flagship #2 — SQUEEZE PLAY, the compression moonshot (decided 2026-12-20)
+
+Flagship #1 is PARTY LINE (private chat kit). Flagship #2 is compression — pursued honestly: no fictional algorithms, no cherry-picked numbers. Two acts:
+
+1. **The Compression Lab arena.** An in-browser benchmarking workshop: zstd, Brotli, LZ4 and peers (WASM) compete on the standard public corpora and on files visitors drop in, scored by a playful house metric (an unofficial homage, never HBO branding) with public leaderboards. Ship this first — it makes lousuper.dev the referee of the sport.
+2. **The research bet.** An open-source niche neural compressor: a small predictor model driving an arithmetic coder, tuned for one domain where specialists beat generalists — text and log data. Runs in the browser and as a CLI. Benchmarks are public and reproducible, published win or lose; the claim, if it ever earns one, is "beats zstd's best on this domain, verify it yourself."
+
+Guardrails: no Pied Piper name, marks, or branding anywhere; homage stays a wink. Benchmark integrity is the whole asset — the day the numbers are massaged, the story and the project die together.
+
 ## Stacks — the recipe collection (Model 3, decided 2026-12-20)
 
 lousuper.dev does not host other people's apps. Three models were considered: (1) a bring-your-own-server managed-Coolify concierge, (2) true multi-tenant hosting, (3) recipes only. **Model 3 was chosen.** The others are not adopted; Model 2 stays shelved unless it is ever reopened as its own separate venture.
