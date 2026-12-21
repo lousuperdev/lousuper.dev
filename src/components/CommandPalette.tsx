@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { searchTools, getCategory, TOOLS } from "@/lib/registry";
 import { makeSearchRecorder } from "@/lib/searchStats";
+import { STACKS } from "@/lib/stacks";
+import { STACK_ALIASES, aliasMatches } from "@/lib/aliases";
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -13,6 +15,20 @@ export function CommandPalette() {
   const router = useRouter();
   const results = useMemo(() => searchTools(query).slice(0, 10), [query]);
   const fullCount = useMemo(() => searchTools(query).length, [query]);
+  // Stacks are apps too: matched on name/tagline + the alias dictionary
+  // ("zoom" → the Party Line blueprint). Shown under the tools, in our
+  // names only — aliases are match keywords, never display text.
+  const stackResults = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return STACKS.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        s.codename.toLowerCase().includes(q) ||
+        s.tagline.toLowerCase().includes(q) ||
+        aliasMatches(STACK_ALIASES[s.slug], q)
+    ).slice(0, 4);
+  }, [query]);
 
   // Search intelligence: record the settled query + its full result count
   // (aggregate only — see lib/searchStats.ts).
@@ -87,7 +103,7 @@ export function CommandPalette() {
             />
             </div>
             <ul className="max-h-80 overflow-y-auto py-2" role="listbox">
-              {results.length === 0 && <li className="px-4 py-3 text-sm text-zinc-500">No tools match.</li>}
+              {results.length === 0 && stackResults.length === 0 && <li className="px-4 py-3 text-sm text-zinc-500">No tools match.</li>}
               {results.map((t, i) => (
                 <li key={t.slug}>
                   <button
@@ -103,6 +119,21 @@ export function CommandPalette() {
                       <span className="block text-xs text-zinc-500">{t.description}</span>
                     </span>
                     <span className="ml-3 shrink-0 rounded-full bg-pane2 px-2 py-0.5 font-display text-xs text-zinc-400">{getCategory(t.category).name}</span>
+                  </button>
+                </li>
+              ))}
+              {stackResults.map((s) => (
+                <li key={s.slug}>
+                  <button
+                    type="button"
+                    onClick={() => { closePalette(); router.push(`/stacks/${s.slug}`); }}
+                    className="flex w-full items-center justify-between px-4 py-2.5 text-left"
+                  >
+                    <span>
+                      <span className="block font-display text-sm font-semibold text-zinc-100">{s.name} <span className="ml-1 text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">{s.codename}</span></span>
+                      <span className="block text-xs text-zinc-500">{s.tagline}</span>
+                    </span>
+                    <span className="ml-3 shrink-0 rounded-full bg-violet-400/10 px-2 py-0.5 font-display text-xs text-violet-300">Stack</span>
                   </button>
                 </li>
               ))}

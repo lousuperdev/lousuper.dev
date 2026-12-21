@@ -3,6 +3,7 @@ import { Geist, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { CommandPalette } from "@/components/CommandPalette";
+import { AppDrawer } from "@/components/AppDrawer";
 import { JarIcon } from "@/components/icons";
 import { Logo } from "@/components/Logo";
 
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/request" className="transition hover:text-cyan-300">Request a tool</Link>
             </nav>
             <div className="ml-auto flex items-center gap-2">
+              <AppDrawer />
               {/* Mobile nav: the desktop nav is hidden below md, so phones get
                   a 44px menu button with the same five destinations. A plain
                   <details> keeps it working without client JS. */}

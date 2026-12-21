@@ -4,6 +4,8 @@
 // The registry is plain serializable data on purpose: in phase 2 it moves
 // behind a database/API (accounts, ratings, submissions) without reshaping.
 
+import { TOOL_ALIASES, aliasMatches } from "./aliases";
+
 export type CategoryId =
   | "developers"
   | "it-admins"
@@ -387,6 +389,9 @@ export function searchTools(query: string): ToolDef[] {
       t.name.toLowerCase().includes(q) ||
       t.codename.toLowerCase().includes(q) ||
       t.description.toLowerCase().includes(q) ||
-      t.keywords.some((k) => k.includes(q))
+      t.keywords.some((k) => k.includes(q)) ||
+      // Keyword intelligence: generic terms and the names of products
+      // people are replacing also match — invisibly (see lib/aliases.ts).
+      aliasMatches(TOOL_ALIASES[t.slug], q)
   );
 }
