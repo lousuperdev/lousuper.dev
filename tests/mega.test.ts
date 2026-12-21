@@ -438,6 +438,119 @@ describe("museum, collections, kits (workstream M)", () => {
     expect(reversed.alive).toBe(true);
     expect(reversed.snake[0].x).toBe(moved.snake[0].x + 1); // reversal ignored
   });
+  it("the museum now holds five exhibits, two of them chat-shaped", async () => {
+    const { MUSEUM_EXHIBITS, ICQ_CONTACTS } = await import("@/lib/museum");
+    expect(MUSEUM_EXHIBITS.map((e) => e.id)).toEqual(["snake", "pet", "homepage", "icq", "irc"]);
+    for (const e of MUSEUM_EXHIBITS) {
+      expect(e.placard.length).toBeGreaterThan(100);
+      expect(e.epitaph.length).toBeGreaterThan(50);
+    }
+    // The roster's joke is also its history: the lowest UIN was there first.
+    const uins = ICQ_CONTACTS.map((c) => c.uin);
+    expect(Math.min(...uins)).toBe(100214);
+    expect(ICQ_CONTACTS.find((c) => c.uin === 100214)?.nick).toBe("LowUinLarry");
+  });
+  it("icq chat: she answers, goes Away mid-conversation, and comes back", async () => {
+    const { initialIcqState, icqUserSend, icqPartnerRespond } = await import("@/lib/museum");
+    let s = initialIcqState();
+    expect(s.messages.some((m) => m.from === "them")).toBe(true);
+    expect(s.partnerStatus).toBe("online");
+    // Empty sends are a no-op — same object back.
+    expect(icqUserSend(s, "   ")).toBe(s);
+    // The scripted beats play in order; the fourth exchange is the Away interlude.
+    for (let i = 0; i < 4; i++) {
+      s = icqPartnerRespond(icqUserSend(s, `plain message ${i}`));
+    }
+    expect(s.partnerStatus).toBe("away");
+    expect(s.messages.some((m) => m.from === "system" && m.text.includes("Away"))).toBe(true);
+    // And the next exchange brings her back.
+    s = icqPartnerRespond(icqUserSend(s, "you there?"));
+    expect(s.partnerStatus).toBe("online");
+    expect(s.messages[s.messages.length - 1].text).toContain("BACK");
+    // Keyword lines answer the moment without consuming the script.
+    const before = s.step;
+    const kw = icqPartnerRespond(icqUserSend(s, "ok so... a/s/l?"));
+    expect(kw.step).toBe(before);
+    expect(kw.messages[kw.messages.length - 1].text).toContain("door that locks");
+    // When the script runs out, fallback small talk keeps her talking forever.
+    let drained = kw;
+    for (let i = 0; i < 12; i++) drained = icqPartnerRespond(icqUserSend(drained, "still here"));
+    expect(drained.messages[drained.messages.length - 1].from).toBe("them");
+    expect(drained.step).toBeGreaterThan(12); // beats + fallbacks all consumed steps
+  });
+  it("the uh-oh is a synthesized WAV: valid header, two tones, the first higher", async () => {
+    const { uhOhWavBytes, UHOH_TONES, UHOH_SAMPLE_RATE } = await import("@/lib/museum");
+    const bytes = uhOhWavBytes();
+    const ascii = (from: number, to: number) => String.fromCharCode(...bytes.slice(from, to));
+    expect(ascii(0, 4)).toBe("RIFF");
+    expect(ascii(8, 12)).toBe("WAVE");
+    const totalSec = Math.max(...UHOH_TONES.map((t) => t.start + t.dur));
+    const frames = Math.ceil(totalSec * UHOH_SAMPLE_RATE);
+    expect(bytes.length).toBe(44 + frames * 2);
+    expect(UHOH_TONES[0].freq).toBeGreaterThan(UHOH_TONES[1].freq);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const crossingsPerFrame = (fromFrame: number, toFrame: number) => {
+      let crossings = 0;
+      let prev = 0;
+      for (let f = fromFrame; f < toFrame; f++) {
+        const v = view.getInt16(44 + f * 2, true);
+        if ((prev < 0 && v >= 0) || (prev >= 0 && v < 0)) crossings++;
+        if (v !== 0) prev = v;
+      }
+      return crossings / (toFrame - fromFrame);
+    };
+    const first = crossingsPerFrame(0, Math.floor(UHOH_TONES[0].dur * UHOH_SAMPLE_RATE));
+    const secondStart = Math.ceil(UHOH_TONES[1].start * UHOH_SAMPLE_RATE);
+    const second = crossingsPerFrame(secondStart, frames);
+    expect(first).toBeGreaterThan(0.03); // the first tone is really sounding
+    expect(first).toBeGreaterThan(second); // ...and pitched above the second
+  });
+  it("irc: the netsplit empties half the room and the rejoin heals it", async () => {
+    const { initialIrcState, ircAmbientStep } = await import("@/lib/museum");
+    let s = initialIrcState();
+    expect(s.nicks.find((x) => x.name === "ChanKeeper")?.mode).toBe("@");
+    const fullCount = s.nicks.length;
+    for (let i = 0; i < 7; i++) s = ircAmbientStep(s); // step 7 is the netsplit
+    expect(s.nicks.some((x) => x.name === "NetsplitNina")).toBe(false);
+    expect(s.nicks.length).toBeLessThan(fullCount);
+    expect(s.lines.some((l) => l.kind === "quit" && l.text.includes("irc.north.net irc.south.net"))).toBe(true);
+    s = ircAmbientStep(ircAmbientStep(s)); // hold… heal
+    expect(s.nicks.some((x) => x.name === "NetsplitNina")).toBe(true);
+    expect(s.lines.some((l) => l.text.includes("Netsplit healed"))).toBe(true);
+  });
+  it("irc: the visitor can talk, /me acts, and the room answers", async () => {
+    const { initialIrcState, ircUserSay, IRC_YOU } = await import("@/lib/museum");
+    const s0 = initialIrcState();
+    expect(ircUserSay(s0, "  ")).toBe(s0);
+    const acted = ircUserSay(s0, "/me waves at the fossils");
+    const actionLine = acted.lines.find((l) => l.kind === "action" && l.nick === IRC_YOU);
+    expect(actionLine?.text).toBe("waves at the fossils");
+    const greeted = ircUserSay(s0, "hello everyone");
+    expect(greeted.lines.some((l) => l.nick === "NetsplitNina" && l.text.includes("load-bearing"))).toBe(true);
+    const listed = ircUserSay(s0, "!list");
+    expect(listed.lines.some((l) => l.kind === "notice" && l.nick === "FileFerret")).toBe(true);
+    expect(listed.lines.some((l) => l.text.includes("do NOT take files"))).toBe(true);
+    const groaned = ircUserSay(s0, "a/s/l");
+    expect(groaned.lines.some((l) => l.text.includes("groaned in unison"))).toBe(true);
+  });
+  it("irc: mIRC color codes parse into styled segments", async () => {
+    const { ircColorSegments, ircNickColor, ircLagLabel } = await import("@/lib/museum");
+    expect(ircColorSegments("plain text")).toEqual([{ text: "plain text" }]);
+    const free = ircColorSegments("\x034FREE\x03 now");
+    expect(free[0]).toEqual({ text: "FREE", color: "#ff0000" });
+    expect(free[1].text).toBe(" now");
+    expect(free[1].color).toBeUndefined();
+    const bold = ircColorSegments("\x02hey\x02 ho");
+    expect(bold[0]).toMatchObject({ text: "hey", bold: true });
+    expect(bold[1]).toMatchObject({ text: " ho" });
+    expect(bold[1].bold).toBeFalsy();
+    const rainbow = ircColorSegments("\x034r\x037a\x038i\x039n\x0311b\x0312o\x036w\x03");
+    expect(rainbow.map((s) => s.text).join("")).toBe("rainbow");
+    expect(new Set(rainbow.map((s) => s.color)).size).toBe(7);
+    expect(ircNickColor("ModemMaggie")).toBe(ircNickColor("ModemMaggie"));
+    expect(ircLagLabel(0)).toContain("ms");
+    expect(ircLagLabel(3)).toBe(ircLagLabel(3));
+  });
   it("collections encode and decode through the fragment payload", async () => {
     const { encodeCollection, decodeCollection } = await import("@/lib/collections");
     const frag = encodeCollection("My Shelf", ["hash-generator", "qr-generator"]);
