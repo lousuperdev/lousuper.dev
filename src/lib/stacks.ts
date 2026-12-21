@@ -972,6 +972,309 @@ volumes:
       "Not end-to-end encrypted, by design: files sit readable on your server's disk, which is what makes browser editing, sharing links, and search work. Root on the box can read the office — the same model Google Drive runs, minus Google. If one folder needs stronger medicine than that, encrypt it before it arrives; the AMNESIA vault in the toolbox exists for exactly that job.",
     ],
   },
+  {
+    slug: "sovereign-node",
+    name: "Sovereign Node — Bitcoin Core + Electrum Server",
+    codename: "THE VAULT",
+    tagline: "Your wallet asks YOUR node. Nobody else hears the question.",
+    description:
+      "The foundation of the Crypto server collection: a full Bitcoin Core node plus electrs, a fast Electrum server, on a box you own. Every wallet in THE SHORTLIST that can point at its own server points at this one — and that changes what the world can learn about you. Ask a stranger's node about your addresses and the stranger learns your balance, your history, and your IP. Ask your own and the question never leaves the house. The honest price of that privacy is storage and patience: a full archival node is roughly 700 GB of blockchain (late 2025) and grows by tens of gigabytes a year, and the first sync takes days, not minutes. This stack is the base layer — THE TILL (payments), THE LOOKOUT (explorer), and EXPRESS LANE (Lightning) all build on it.",
+    category: "Crypto",
+    license: "MIT (Bitcoin Core and electrs — both verified in their repos)",
+    resources: {
+      ram: "4 GB minimum, 8 GB comfortable (electrs indexing is the hungry phase)",
+      disk: "≈700 GB for the full chain and counting, plus on the order of 100 GB for the electrs index — SSD strongly recommended",
+      monthly: "A home server or a storage-heavy VPS: roughly $40–80/mo hosted, or electricity at home",
+    },
+    compose:
+`# THE VAULT — Bitcoin Core + electrs (your own Electrum server)
+# electrs needs a NON-pruned Core with txindex on. There is no small
+# version of this stack; the disk line in the guide is the real one.
+services:
+  bitcoind:
+    image: lncm/bitcoind:v28.0
+    restart: unless-stopped
+    command:
+      - -server=1
+      - -txindex=1
+      - -rpcbind=0.0.0.0
+      - -rpcallowip=172.16.0.0/12
+      - -rpcuser=change-me-user
+      - -rpcpassword=change-me-password
+      - -zmqpubrawblock=tcp://0.0.0.0:28332
+      - -zmqpubrawtx=tcp://0.0.0.0:28333
+    volumes:
+      - bitcoin-data:/data/.bitcoin
+    ports:
+      - "8333:8333"
+
+  electrs:
+    image: blockstream/electrs:latest
+    restart: unless-stopped
+    depends_on:
+      - bitcoind
+    command:
+      - --network=bitcoin
+      - --daemon-rpc-addr=bitcoind:8332
+      - --daemon-p2p-addr=bitcoind:8333
+      - --electrum-rpc-addr=0.0.0.0:50001
+      - --db-dir=/data
+      - --cookie=change-me-user:change-me-password
+    volumes:
+      - electrs-data:/data
+    ports:
+      - "50001:50001"
+
+volumes:
+  bitcoin-data:
+  electrs-data:
+`,
+    coolify:
+      "In Coolify: deploy the Compose file as-is on the biggest-storage server you have, set the RPC credentials in the environment tab, and do NOT give electrs a public domain until you've read the TLS caveat below — wallets connect over your LAN or a VPN by default in this recipe, and that is a deliberate choice, not a missing step.",
+    steps: [
+      "Before anything: read the disk number out loud. A full archival node is ≈700 GB and growing, electrs adds on the order of 100 GB of index, and a pruned node cannot feed an Electrum server. If the box can't hold it, the honest options are a bigger disk or a pruned Core alone (about 15 GB) with no Electrum layer — this stack is the full build.",
+      "Save the Compose file, replace both change-me credentials with generated ones (the same pair in both services — electrs authenticates to Core with them), and start with docker compose up -d. Port 8333 stays open: your node is a citizen of the network, talking to other nodes.",
+      "Wait for the sync — really wait. Initial block download verifies every block since 2009: figure one to three days on a modern SSD and a decent connection, longer on spinning disks. Watch with docker compose exec bitcoind bitcoin-cli -rpcuser=… -rpcpassword=… getblockchaininfo and compare blocks to headers; when they meet, you're synced. electrs then builds its index, which takes hours more and is why the RAM line says what it says.",
+      "Point a wallet at it: in Electrum, set the server to your box's address, port 50001; in Sparrow, choose the Electrum-server connection and do the same. Load a watch-only wallet first and confirm the balance and history match what a public explorer shows for that address — same numbers, except now no explorer saw you ask.",
+      "Decide who may reach electrs. On your LAN or over your own VPN (the pattern this recipe assumes), plain port 50001 is fine. Exposing it to the internet means adding TLS (port 50002 behind a proxy with a real certificate) — do that deliberately, later, or not at all.",
+      "Back up the boring parts: the Compose file and credentials go in your password manager. The chain data itself needs no backup — it's the most-copied database on Earth; a rebuild is just another sync.",
+    ],
+    caveats: [
+      "Sync time is real: days of downloading and verifying before the stack is useful, and electrs indexing after that. Anyone selling you a 'ten-minute full node' is selling you trust in their copy of the chain — which defeats the purpose.",
+      "Your node still sees the network and the network sees your node's IP when you broadcast. Running your own node removes the wallet-server leak (the big one); Tor is the further step for the broadcast leak, and Core supports it when you're ready.",
+      "Storage grows forever, by design. Budget the disk the way you'd budget a subscription: the chain adds tens of gigabytes a year and electrs grows with it.",
+      "Keep the RPC port (8332) off the public internet, always. The allowlist in the Compose file limits it to the Docker network; the RPC credentials are the keys to the node's own wallet functions, and this recipe never has a reason to expose them.",
+    ],
+  },
+  {
+    slug: "btcpay-server",
+    name: "BTCPay Server — Your Own Payment Processor",
+    codename: "THE TILL",
+    tagline: "Take card-free Bitcoin payments with no middleman percentage — because there's no middleman.",
+    description:
+      "BTCPay Server is a free, open-source (MIT) payment processor you run yourself: it issues invoices, watches the chain, and credits your store — and the money settles to a wallet only you control. No processor takes a percentage, no platform can freeze your payouts or deplatform your store, and no customer's payment data ever touches a third party. It rides on a Bitcoin node: run THE VAULT first (or point it at any Core node you trust — yours is the point), and its wallet setup happens entirely inside BTCPay's own UI, deriving addresses from a public key or a hardware wallet. This recipe never sees, asks for, or touches a private key or seed phrase — and neither should anything else you ever paste a payment through.",
+    category: "Crypto",
+    license: "MIT (verified in the btcpayserver/btcpayserver repo)",
+    resources: {
+      ram: "2 GB for BTCPay + NBXplorer + Postgres, on top of the node's own appetite",
+      disk: "≈25 GB for BTCPay's services — the node's chain lives in THE VAULT's budget",
+      monthly: "Usually $0 extra: it rides the same box as THE VAULT",
+    },
+    compose:
+`# THE TILL — BTCPay Server + NBXplorer + Postgres
+# Needs a Bitcoin Core node with txindex (THE VAULT stack provides one).
+# The node is reached at host.docker.internal by default; adjust the
+# NBXPLORER_BTCRPCURL / cookie values if your node lives elsewhere.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: btcpay
+      POSTGRES_USER: btcpay
+      POSTGRES_PASSWORD: change-me-db-password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  nbxplorer:
+    image: nicolasdorier/nbxplorer:latest
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    environment:
+      NBXPLORER_POSTGRES: Host=postgres;Database=nbxplorer;Username=btcpay;Password=<MASKED_SECRET_001>
+      NBXPLORER_CHAINS: btc
+      NBXPLORER_BTCRPCURL: http://host.docker.internal:8332/
+      NBXPLORER_BTCNODEENDPOINT: host.docker.internal:8333
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - nbxplorer-data:/datadir
+
+  btcpayserver:
+    image: btcpayserver/btcpayserver:latest
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - nbxplorer
+    environment:
+      BTCPAY_POSTGRES: Host=postgres;Database=btcpay;Username=btcpay;Password=<MASKED_SECRET_001>
+      BTCPAY_HOST: https://pay.example.com
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "23000:8080"
+    volumes:
+      - btcpay-data:/datadir
+
+volumes:
+  postgres-data:
+  nbxplorer-data:
+  btcpay-data:
+`,
+    coolify:
+      "In Coolify: deploy the Compose file, give the btcpayserver service the domain pay.example.com (Coolify's proxy terminates HTTPS and forwards to its 8080), and set BTCPAY_HOST to that exact https address. If your node runs on the same host (THE VAULT via Coolify), host.docker.internal still reaches it; if the node is another machine, replace the NBXplorer RPC values with that machine's LAN address and credentials.",
+    steps: [
+      "Stand up the node first: THE VAULT in this collection, fully synced, with its RPC credentials handy. BTCPay without a node is a car without an engine — NBXplorer needs Core's transaction index to watch for your payments.",
+      "Save the Compose file and replace the change-me database password (it appears twice — both services must agree). Point DNS for pay.example.com at this server and let your reverse proxy (Coolify, Caddy, Traefik) terminate HTTPS for it; the invoice pages your customers see must be HTTPS.",
+      "Start the stack: docker compose up -d, then open https://pay.example.com and register the first account — it becomes the server administrator. Do it promptly and then disable public registration in Server Settings → Policies; a payment server is not a social network.",
+      "Create your store (Stores → Create Store) and give it your branding and your currency. Then connect the wallet — inside BTCPay's own UI, and only there: either connect a hardware wallet and let BTCPay read its public key, or paste an extended PUBLIC key (xpub) from your existing wallet. BTCPay derives a fresh receive address per invoice from the public key. Your seed phrase never leaves your wallet, is never typed anywhere, and this guide will never ask for it — a setup flow that does is not BTCPay.",
+      "Set the invoice rules like an adult: how many confirmations before an invoice counts as settled (1 is common for small sales, more for large), the payment tolerance, and an expiration that matches what you sell. Then run a real end-to-end test with a tiny amount from a phone wallet and watch the invoice flip to settled.",
+      "Wire the store to your shop: BTCPay publishes plugins and API keys for the common storefronts (WooCommerce among them) under Greenfield API in your store settings. Generate a key scoped to that store only — the Greenfield screen shows exactly what each key can do; pick the smallest set that works.",
+      "Back up the Postgres volume and the Compose file (the SAFETY DEPOSIT stack does this on a schedule). Your money is never in BTCPay — it settles to your wallet — but your invoice history and store config are only here.",
+    ],
+    caveats: [
+      "You are the payment processor now: uptime, updates, and invoice support are yours. If the box sleeps, invoices aren't issued and payments aren't watched (payments still land in your wallet — BTCPay reconciles when it wakes — but customers see a dead page).",
+      "Hot-wallet warning, in bold: BTCPay can optionally hold a seed to automate payouts and refunds. Don't. Connect it watch-only (public key / hardware wallet) and keep spending keys in your actual wallet — the whole architecture of this stack exists so the server never needs them.",
+      "Lightning is optional and separate: BTCPay can take Lightning payments through your own node — that's the EXPRESS LANE stack's job, and its channel-liquidity caveats apply there.",
+      "Taxes and bookkeeping don't automate themselves: every settled invoice is a sale with a date and a dollar value — export them into the same records habit the PAPER TRAIL tool in the Crypto workshop is built around.",
+    ],
+  },
+  {
+    slug: "mempool-explorer",
+    name: "Mempool Explorer — Your Own Block Explorer",
+    codename: "THE LOOKOUT",
+    tagline: "The mempool.space experience, on your infrastructure, watching your node.",
+    description:
+      "A self-hosted instance of the Mempool open-source explorer — the same software behind mempool.space — reading from your own node and Electrum server (THE VAULT). Check fees, watch transactions confirm, and look up addresses without a public explorer logging the query. It is the natural window on the whole Crypto server collection: THE VAULT provides the data, THE TILL's invoices can be watched landing, and EXPRESS LANE's channels are visible on its Lightning pages. License honesty up front: Mempool is AGPL-3.0 — running it for yourself is unrestricted; modify it and serve the public and you owe the public your modified source. This recipe runs it unmodified, which is the posture the license is happiest with.",
+    category: "Crypto",
+    license: "AGPL-3.0 (verified in the mempool/mempool repo — deploy-it-yourself, unmodified)",
+    resources: {
+      ram: "2–4 GB (the backend caches fee and mempool data in memory)",
+      disk: "≈10 GB for its database, on top of THE VAULT's chain and index",
+      monthly: "Usually $0 extra: it rides the same box as THE VAULT",
+    },
+    compose:
+`# THE LOOKOUT — Mempool explorer (frontend + backend + MariaDB)
+# Reads from THE VAULT: Core RPC for blocks, electrs for addresses.
+# Mirrors the upstream mempool/mempool docker setup in one file.
+services:
+  db:
+    image: mariadb:10.5
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: mempool
+      MYSQL_USER: mempool
+      MYSQL_PASSWORD: change-me-db-password
+      MYSQL_ROOT_PASSWORD: change-me-root-password
+    volumes:
+      - db-data:/var/lib/mysql
+
+  backend:
+    image: mempool/backend:latest
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      MEMPOOL_BACKEND: electrum
+      CORE_RPC_HOST: host.docker.internal
+      CORE_RPC_PORT: 8332
+      CORE_RPC_USERNAME: change-me-user
+      CORE_RPC_PASSWORD: change-me-password
+      ELECTRUM_HOST: host.docker.internal
+      ELECTRUM_PORT: 50001
+      ELECTRUM_TLS_ENABLED: "false"
+      DATABASE_HOST: db
+      DATABASE_DATABASE: mempool
+      DATABASE_USERNAME: mempool
+      DATABASE_PASSWORD: change-me-db-password
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - backend-data:/backend/cache
+
+  frontend:
+    image: mempool/frontend:latest
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      FRONTEND_HTTP_PORT: 8080
+      BACKEND_MAINNET_HTTP_HOST: backend
+    ports:
+      - "8080:8080"
+
+volumes:
+  db-data:
+  backend-data:
+`,
+    coolify:
+      "In Coolify: deploy the Compose file, give the frontend service a domain (lookout.example.com), and leave the backend unpublished — the frontend proxies to it internally. Set the Core RPC credentials to match THE VAULT's, in the environment tab.",
+    steps: [
+      "Prerequisite, non-negotiable: THE VAULT, synced, with electrs answering. The explorer is a window, not a data source — without the node behind it there is nothing to look at.",
+      "Save the Compose file and replace the change-me values: the two database passwords, and the Core RPC pair (they must match THE VAULT's bitcoind credentials exactly).",
+      "Start it: docker compose up -d. The backend's first pass indexes recent blocks and builds its fee estimates — give it a few minutes before judging the fee page. Open the frontend and compare a transaction you know against a public explorer: same data, except this time the query stayed home.",
+      "Decide its audience. On your LAN or VPN it can stay exactly as-is. Putting it on a public domain makes you the operator of a public explorer — a fine thing to do deliberately (the AGPL note in the caveats is the whole legal story), and a silly thing to do by accident.",
+      "Bookmark the fee page before you next send from any wallet: the sat/vbyte estimates here come from your own node's mempool — the same view PLAY MONEY's fee selector teaches, with live numbers.",
+    ],
+    caveats: [
+      "The AGPL, plainly: Mempool is AGPL-3.0. Running it unmodified — this recipe — carries no source obligation. Modify it and offer it to the public over a network, and you must offer your modified source under the same license. That's the deal; it's printed here so nobody discovers it later.",
+      "Fee estimates are only as good as the mempool your node can see, which is excellent — but they are estimates of a live auction, and a sudden block-time gap makes every estimator briefly wrong. Treat the numbers as weather, not timetable.",
+      "The explorer shows your node the same public data everyone has. The privacy win is about your queries, not the data: looking up your own addresses here doesn't phone them home to a third party's logs.",
+    ],
+  },
+  {
+    slug: "lightning-node",
+    name: "Lightning Node — LND on Your Own Node",
+    codename: "EXPRESS LANE",
+    tagline: "Instant, tiny Bitcoin payments — with the grown-up caveats printed on the ticket.",
+    description:
+      "The optional express lane of the Crypto server collection: an LND Lightning node backed by THE VAULT's Bitcoin Core, so payments that settle in seconds ride on a node you fully control. It plugs straight into THE TILL (BTCPay can offer Lightning checkout through it) and THE LOOKOUT can show its channels. Lightning is the one stack in this collection that holds spendable money on the server by design — channels are live contracts, not cold storage — so its guide treats wallet creation, backups, and channel liquidity with the seriousness that deserves. Start it after the rest of the collection is boring.",
+    category: "Crypto",
+    license: "MIT (LND — verified in the lightningnetwork/lnd repo)",
+    resources: {
+      ram: "1–2 GB on top of THE VAULT",
+      disk: "≈5 GB plus channel data — the chain still lives in THE VAULT",
+      monthly: "Usually $0 extra on the same box; your real cost is the capital sitting in channels",
+    },
+    compose:
+`# EXPRESS LANE — LND backed by THE VAULT's Bitcoin Core
+# The node needs ZMQ enabled (THE VAULT's compose already sets it).
+# LND creates its own wallet on first run — see step 2, and read the
+# caveats before funding anything.
+services:
+  lnd:
+    image: lightningnetwork/lnd:latest
+    restart: unless-stopped
+    command:
+      - --bitcoin.active
+      - --bitcoin.mainnet
+      - --bitcoin.node=bitcoind
+      - --bitcoind.rpchost=host.docker.internal:8332
+      - --bitcoind.rpcuser=change-me-user
+      - --bitcoind.rpcpass=change-me-password
+      - --bitcoind.zmqpubrawblock=tcp://host.docker.internal:28332
+      - --bitcoind.zmqpubrawtx=tcp://host.docker.internal:28333
+      - --tlsextradomain=lightning.example.com
+      - --externalip=lightning.example.com
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - lnd-data:/root/.lnd
+    ports:
+      - "9735:9735"
+      - "10009:10009"
+
+volumes:
+  lnd-data:
+`,
+    coolify:
+      "In Coolify: deploy the Compose file, set the RPC credentials to match THE VAULT's node, and publish ports 9735 (peer connections) — 10009 (the RPC your other tools use) stays on the LAN/VPN; Coolify domains are for HTTP, so Lightning peering uses the raw port, not a domain.",
+    steps: [
+      "Prerequisites: THE VAULT fully synced (LND verifies against it), ZMQ enabled in the node config (THE VAULT's Compose already sets both ZMQ endpoints), and the rest of the collection running boringly. Lightning last, on purpose.",
+      "Start LND once (docker compose up -d) and create its wallet with docker compose exec lnd lncli create — inside LND's own command line, on your own server. It shows a seed phrase for the Lightning wallet: write it on paper, offline, exactly like the KEY POINTS guide teaches. This seed guards the node's on-chain funds; it never goes in a website, a ticket, or a chat.",
+      "Restart and unlock (lncli unlock — LND asks at every restart; auto-unlock exists and trades safety for convenience, and the default here is: don't). Send a SMALL amount of BTC to the node's deposit address (lncli newaddress p2wkh) and let it confirm. This is working capital, not savings — size it like a cash register's float, not a vault.",
+      "Open two or three channels to well-connected, reliable peers (the 1ML and Amboss directories list the big routing nodes; their operators publish connection details). A channel is a two-way street funded from your side: your outbound capacity is what you funded, and inbound capacity — what others can pay you — only appears once you've spent or arranged it. That asymmetry surprises everyone exactly once.",
+      "Connect BTCPay (optional): in THE TILL's store settings, add a Lightning connection pointing at this LND (BTCPay's setup screen walks it; the macaroon it asks for is a permission token — use the invoice-only macaroon it offers, never the admin one). Test with a tiny Lightning invoice paid from a phone wallet.",
+      "Set up channel backups before you need them: LND writes a channel.backup file inside the lnd-data volume whenever channels change. Copy it off the box on a schedule (the SAFETY DEPOSIT stack's restic pattern fits) — together with the seed phrase, it's the difference between a dead server and a recoverable one.",
+    ],
+    caveats: [
+      "A Lightning node is a hot wallet by design: its keys live on a connected server because signing channel updates is its job. Keep the float sized to what you'd keep in a till, and keep savings in the cold setups from THE SHORTLIST. This is not a defect to engineer around; it's the shape of the thing.",
+      "Backups are different here and unforgiving: restoring an old full data directory can broadcast stale channel states and cost you the channel funds (the protocol punishes it automatically). The supported recovery is seed phrase + latest channel.backup. Anything else is gambling.",
+      "Inbound liquidity is the hidden curriculum: opening channels gives you the ability to pay, not to be paid. Receiving meaningfully means someone opens a channel to you, you spend first, or you buy inbound from a liquidity provider — budget the lesson cheap by learning it with small amounts.",
+      "Uptime is money: a node that's offline can't route, can't receive, and (past a few days) risks peers force-closing channels. If the box naps, leave Lightning for later — the rest of the collection doesn't mind a nap nearly as much.",
+    ],
+  },
 ];
 
 export function getStack(slug: string): StackDef | undefined {

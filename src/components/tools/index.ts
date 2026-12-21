@@ -31,6 +31,10 @@ import { MediaKitGenerator, InfluencerRateCalculator } from "./group-creators";
 import { ThumbnailPreviewer } from "./group-creators2";
 import { AudiogramMaker, SubtitleStudio } from "./group-studio3";
 import { AtsResumeChecker, EmailHealthCheck, GetPaidKit } from "./group-yesall";
+import { TaxLotHelper, DcaBacktester, PortfolioTracker, AddressValidator, SatsConverter } from "./group-crypto";
+import { PracticeWallet, TransactionInspector, SignatureVerifier, WalletDirectory } from "./group-crypto2";
+import { GuideWhatACoinIs, GuideWhatAWalletDoes, GuideTheTenScams, GuideHowPeopleLoseMoney } from "./group-cryptoguides";
+import { CoinLab, TokenomicsWorksheet } from "./group-crypto3";
 import { CottageFoodChecker, LicenseChecker, HaveYourSay } from "./group-redtape";
 
 /** Maps registry slugs to their components. Every registry slug must appear here. */
@@ -170,6 +174,21 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "internet-radio": MusicRadio,
   "music-vaults": MusicVaults,
   "your-shelf": MusicShelf,
+  "tax-lot-helper": TaxLotHelper,
+  "dca-backtester": DcaBacktester,
+  "portfolio-tracker": PortfolioTracker,
+  "address-validator": AddressValidator,
+  "sats-converter": SatsConverter,
+  "practice-wallet": PracticeWallet,
+  "transaction-inspector": TransactionInspector,
+  "signature-verifier": SignatureVerifier,
+  "wallet-directory": WalletDirectory,
+  "what-a-coin-is": GuideWhatACoinIs,
+  "what-a-wallet-does": GuideWhatAWalletDoes,
+  "the-ten-scams": GuideTheTenScams,
+  "how-people-lose-money": GuideHowPeopleLoseMoney,
+  "coin-lab": CoinLab,
+  "tokenomics-worksheet": TokenomicsWorksheet,
   "cottage-food-checker": CottageFoodChecker,
   "license-checker": LicenseChecker,
   "have-your-say": HaveYourSay,

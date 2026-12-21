@@ -263,7 +263,7 @@ describe("code lab starters", () => {
 
 describe("stacks registry", () => {
   it("every stack compose parses as YAML with services", () => {
-    expect(STACKS).toHaveLength(12);
+    expect(STACKS).toHaveLength(16);
     for (const s of STACKS) {
       const parsed = loadYaml(s.compose) as { services?: Record<string, unknown> };
       expect(parsed, `compose for ${s.slug}`).toBeTruthy();
