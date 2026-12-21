@@ -516,6 +516,14 @@ Louis asked repeatedly for a dating/social app, Sniffies-class. Operating one is
 
 Every destination platform has its own appetite — file-size ceilings, dimensions, formats, clip lengths — and creators currently have to know them by heart. **Platform Prep** closes that: inside VELVET CRUSH, ENCORE, and QUICK CHANGE, the creator picks the destination (Redgifs, Pornhub, OnlyFans, X, Reddit, and the mainstream set for the non-adult tools) and the tool dials in that platform's current constraints automatically — target size, dimensions, format, duration — with a pre-export check that flags anything still out of spec. The spec table is maintained data, verified against each platform's published uploader rules the way Error Code Universe entries are verified, and dated — a stale spec says when it was last checked. The boundary stands: we prep files; creators post them through the platforms' own uploaders. No posting automation, no account credentials, ever.
 
+## The creator wedge — virality by design (Louis, 2026-12-20)
+
+Louis's growth thesis: go viral for apps that help influencers and creators. Creator tools are the one category whose output advertises the tool — a tip menu, media kit, comp card, or link hub is PUBLISHED by its user in front of exactly the audience that needs the same tools. The wedge, as standing design:
+
+- **Brand-credit system:** every export surface (tip menus, media kits, comp cards, packaged sets, link hubs) carries a tasteful "made with lousuper.dev" credit — on by default, one tap to remove, styled to be worth keeping. Credit spreads because it's classy, never because it's forced (the Canva/Linktree lesson). No hostage watermarks on anyone's work, ever.
+- **Spearhead tools:** the Media Kit Generator (PRESS KIT — the one-page stats-and-rates sheet creators send brands) and a mainstream influencer rate calculator beside RATE CARD. Pain tools lead the marketing: TAKEDOWN ARTIST and GHOST MODE solve problems creators post about publicly.
+- **Creators workshop is the marketing spearhead:** After Dark and Studio feed it; the daily scout sweeps creator-economy signals; FIELD GUIDE creator how-tos ("compress video for OnlyFans without losing quality") are the search front of the same program.
+
 ## The search program — be the answer (decided 2026-12-20)
 
 North star (Louis): when anyone googles a how-to or a tool need, lousuper.dev is the site that comes up. The wedge against the incumbents (iLovePDF, Smallpdf, RapidTables) is structural: they upload your files and paywall the answer; we do neither, and they cannot copy that without breaking their own model. Every page leans on it: no uploads, no sign-up, no paywall, free forever.
