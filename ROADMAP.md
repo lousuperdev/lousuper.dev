@@ -679,3 +679,28 @@ Discussion belongs in a forum built for it, not bolted onto tool pages.
 post anything; report/queue tooling ships *before* open posting does;
 rate limits on new accounts; no public file uploads; a published
 code of conduct and a named human review path for appeals.
+
+## The Recreation Map — famous tools, rebuilt without the landlord (decided 2026-12-20)
+
+The doctrine: a famous tool company is three things — **the tool** (recreate it in the browser), **the suite** (recreate it as a deploy-it-yourself recipe), and **the platform** (recreate it as a kit the user operates). Two of the three never required hosting anyone. lousuper.dev recreates the tool and skips the landlord business entirely: no custody of other people's accounts, content, money, or data — ever. This map is the hunting list the daily scout and the builders work from; every entry is built to the Kirkland standard against the named incumbent.
+
+**Already raided:** Google/Microsoft office (Nextcloud + OnlyOffice — THE OFFICE), Slack (Matrix — PARTY LINE), GitHub (Forgejo — THE MIRROR), WeTransfer (THE HANDOFF + SPECIAL DELIVERY), Spotify/Netflix-for-your-own-files (Navidrome/THE JUKEBOX, Jellyfin), Linktree (NAME IN LIGHTS), ChatGPT (the Concierge, BELLHOP), Pogo (THE ARCADE).
+
+**The hunting list:**
+- **Adobe** — PDF shelf (owned); document signing (DocuSeal recipe); Express-class quick design in the Studio
+- **Canva** — design-lite in the browser: social graphics, layouts, templates
+- **Notion** — notes/workspace recipes (AppFlowy/AFFiNE class) + light in-browser docs
+- **Airtable** — spreadsheet-database recipes (NocoDB/Baserow) + a lite grid tool
+- **Zapier** — automation recipe (n8n, labeled honestly as source-available, not OSI open source)
+- **HubSpot/Salesforce** — CRM recipes (Twenty, ERPNext) + pipeline tools
+- **Mailchimp** — Listmonk/Mautic recipes + email design and health tools (POSTMASTER is the beachhead)
+- **Calendly** — Cal.com recipe + availability tools
+- **Typeform/SurveyMonkey** — Formbricks recipe + a form builder in the OPEN HOUSE family
+- **Trello/Asana** — Plane/Vikunja recipes + kanban tools
+- **QuickBooks** — Firefly III/Akaunting recipes + the invoicing shelf
+- **LastPass/1Password** — Vaultwarden recipe (keys live in the app, always — the seed-phrase rule applies)
+- **Grammarly** — LanguageTool recipe + writing tools
+- **Shopify/Wix/Webflow** — OPEN HOUSE and its store engines (flagship #3)
+- **Substack/Patreon** — Ghost recipe + the creator shelf
+
+**The boundary of the map (never recreated, because they cannot exist without custody):** true social networks, marketplaces, payment processing itself, hosted email as a service, anyone's cloud storage. Those stay on the far side of the line, permanently — they are Model 2 ventures or nothing.
