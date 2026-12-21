@@ -7,6 +7,7 @@ import { getCategory } from "@/lib/registry";
 import { TOOL_COMPONENTS } from "@/components/tools";
 import { CodenameBadge } from "@/components/CodenameBadge";
 import { AgeGate } from "@/components/AgeGate";
+import { MusicPlayerBar } from "@/components/MusicPlayer";
 import { useFavorites, useRecent } from "@/lib/useLocalTools";
 
 function jsonLd(tool: ToolDef): Record<string, unknown>[] {
@@ -106,6 +107,9 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
       <p className="font-display text-xs text-zinc-600">
         {tool.privacyNote ?? "Runs entirely in your browser — nothing you enter is uploaded or stored."}
       </p>
+      {/* The Music workshop's player bar: the engine lives outside React,
+          so playback continues while the visitor browses the workshop. */}
+      {tool.category === "music" && <MusicPlayerBar />}
       {tool.howTo && tool.howTo.length > 0 && (
         <section aria-label={`How to use the ${tool.name}`} className="rounded-xl border border-line bg-pane/50 p-4 sm:p-6">
           <h2 className="font-display text-base font-bold text-white">How to use it</h2>

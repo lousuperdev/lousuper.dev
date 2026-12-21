@@ -25,6 +25,7 @@ import { ZeroKnowledgeVault } from "./group-vault";
 import { ErrorCodeUniverse, InternetWeather } from "./group-frontiers";
 import { DeadToolsMuseum } from "./group-museum";
 import { CollectionsBuilder } from "./group-collections";
+import { MusicRadio, MusicVaults, MusicShelf } from "./group-music";
 
 /** Maps registry slugs to their components. Every registry slug must appear here. */
 export const TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -155,4 +156,7 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "internet-weather": InternetWeather,
   "dead-tools-museum": DeadToolsMuseum,
   "collections": CollectionsBuilder,
+  "internet-radio": MusicRadio,
+  "music-vaults": MusicVaults,
+  "your-shelf": MusicShelf,
 };
