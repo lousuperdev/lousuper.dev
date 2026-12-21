@@ -4,6 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 import { CommandPalette } from "@/components/CommandPalette";
 import { JarIcon } from "@/components/icons";
+import { Logo } from "@/components/Logo";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const jetbrainsMono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
@@ -20,11 +21,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-screen font-sans text-zinc-100 antialiased">
         <header className="sticky top-0 z-40 border-b border-line bg-abyss/85 backdrop-blur">
           <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
-            <Link href="/" className="flex items-baseline gap-2" aria-label="lousuper.dev home">
-              <span className="whitespace-nowrap font-display text-lg font-bold tracking-tight text-white sm:text-xl">
-                lousuper<span className="text-cyan-400">.dev</span>
-                <span aria-hidden className="animate-blink ml-1 inline-block h-4 w-[9px] translate-y-[2px] bg-fuchsia-500 shadow-[0_0_8px_rgba(255,0,255,0.8)]" />
-              </span>
+            <Link href="/" className="flex items-baseline gap-2 whitespace-nowrap" aria-label="lousuper.dev home">
+              <Logo />
             </Link>
             <nav className="ml-2 hidden items-center gap-4 font-display text-sm text-zinc-400 md:flex" aria-label="Main">
               <Link href="/workshops" className="transition hover:text-cyan-300">Workshops</Link>
@@ -72,7 +70,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">{children}</main>
         <footer className="border-t border-line py-8">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-display text-xs text-zinc-500 sm:px-6">
-            <p>lousuper.dev — tools for developers, IT admins, and everyone who builds.</p>
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <Logo size="sm" />
+              <span>— tools for developers, IT admins, and everyone who builds.</span>
+            </p>
             <nav className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Footer">
               <Link href="/workshops" className="inline-block py-2 transition hover:text-cyan-300">Workshops</Link>
               <Link href="/catalog" className="inline-block py-2 transition hover:text-cyan-300">Catalog</Link>

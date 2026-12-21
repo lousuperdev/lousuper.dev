@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 
 /**
  * The tip jar as a designed object: an original neon-glass jar with coins,
@@ -62,6 +63,9 @@ export function TipJarModule() {
       <div className="relative flex flex-col items-center gap-6 sm:flex-row">
         <TipJarVisual className="h-32 w-32 shrink-0" />
         <div className="text-center sm:text-left">
+          <p className="mb-2 flex justify-center sm:justify-start">
+            <Logo size="sm" />
+          </p>
           <h2 className="font-display text-xl font-bold text-white sm:text-2xl">
             Free forever. <span className="text-amber-300">The jar is just there.</span>
           </h2>
