@@ -67,9 +67,11 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
           <span aria-hidden className="mx-1.5 text-zinc-600">/</span>
           <span className="text-zinc-300">{tool.slug}</span>
         </nav>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
+        <div className="mt-3 flex items-center gap-3.5">
           <CategoryIconTile categoryId={tool.category} color={category.color} size="lg" />
           <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">{tool.name}</h1>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
           <span
             className="rounded-full px-2.5 py-0.5 font-display text-xs font-semibold"
             style={{ color: category.color, backgroundColor: `${category.color}1f`, boxShadow: `inset 0 0 0 1px ${category.color}66` }}

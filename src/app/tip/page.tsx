@@ -75,7 +75,7 @@ function RailCard({ rail }: { rail: Rail }) {
 export default function TipPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <div className="flex items-center gap-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
         <TipJarVisual className="h-24 w-24 shrink-0 sm:h-28 sm:w-28" />
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-white">The tip jar</h1>
