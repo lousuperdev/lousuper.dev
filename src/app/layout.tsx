@@ -26,8 +26,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               </span>
             </Link>
             <nav className="ml-2 hidden items-center gap-4 font-display text-sm text-zinc-400 md:flex" aria-label="Main">
-              <Link href="/#workshops" className="transition hover:text-cyan-300">Workshops</Link>
-              <Link href="/#all-tools" className="transition hover:text-cyan-300">All tools</Link>
+              <Link href="/workshops" className="transition hover:text-cyan-300">Workshops</Link>
+              <Link href="/catalog" className="transition hover:text-cyan-300">Catalog</Link>
               <Link href="/stacks" className="transition hover:text-cyan-300">Stacks</Link>
               <Link href="/kits" className="transition hover:text-cyan-300">Kits</Link>
               <Link href="/request" className="transition hover:text-cyan-300">Request a tool</Link>
@@ -42,6 +42,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-display text-xs text-zinc-500 sm:px-6">
             <p>lousuper.dev — tools for developers, IT admins, and everyone who builds.</p>
             <nav className="flex flex-wrap gap-4" aria-label="Footer">
+              <Link href="/workshops" className="transition hover:text-cyan-300">Workshops</Link>
+              <Link href="/catalog" className="transition hover:text-cyan-300">Catalog</Link>
               <Link href="/feedback" className="transition hover:text-cyan-300">Report a bug · Share an idea</Link>
               <Link href="/terms" className="transition hover:text-cyan-300">Terms</Link>
               <Link href="/privacy" className="transition hover:text-cyan-300">Privacy</Link>

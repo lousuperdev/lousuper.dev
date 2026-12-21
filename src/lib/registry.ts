@@ -287,8 +287,45 @@ export function getCategory(id: CategoryId): Category {
   return CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0];
 }
 
+/** Category ids double as the workshop page slugs (/workshops/<id>).
+    Returns undefined for an unknown slug so the route can 404. */
+export function getCategoryBySlug(slug: string): Category | undefined {
+  return CATEGORIES.find((c) => c.id === slug);
+}
+
+/** Categories that actually hold tools — the live workshops. */
+export function liveCategories(): Category[] {
+  return CATEGORIES.filter((c) => TOOLS.some((t) => t.category === c.id));
+}
+
 export function toolsByCategory(id: CategoryId): ToolDef[] {
   return TOOLS.filter((t) => t.category === id);
+}
+
+/** Slugs of the most recently shipped tools, newest first. Registry order
+    is grouped by workshop, not by ship date, so recency is kept as its own
+    list — prepend a slug here when a tool launches. */
+const RECENT_SLUGS: string[] = [
+  "media-kit-generator",
+  "influencer-rate-calculator",
+  "boundaries-checklist",
+  "tip-menu-builder",
+  "records-2257",
+  "after-hours-dice",
+  "age-gate-kit",
+  "internet-radio",
+  "music-vaults",
+  "your-shelf",
+  "collections",
+  "dead-tools-museum",
+];
+
+/** The most recently added tools, newest first — the homepage
+    "New & featured" row reads from here. */
+export function newestTools(count: number): ToolDef[] {
+  return RECENT_SLUGS.map((s) => TOOLS.find((t) => t.slug === s)).filter(
+    (t): t is ToolDef => Boolean(t)
+  ).slice(0, count);
 }
 
 export function searchTools(query: string): ToolDef[] {
