@@ -474,7 +474,11 @@ First collections: creator stacks (see After Dark), homelab stacks (BASE CAMP te
 
 ## After Dark — the creator workshop (decided 2026-12-20)
 
-One house, many niches: the adult-creator toolkit lives inside lousuper.dev as its own workshop — no separate brand, no second domain. An 18+ acknowledgment gate guards that workshop's door only; the rest of the site is ungated. Nothing explicit is hosted, ever: every tool is client-side and non-explicit by design (privacy and business tooling for adult-industry professionals), and files processed by these tools never leave the visitor's device — the operator cannot see them, which is the point.
+One house, many niches: the adult-creator toolkit lives inside lousuper.dev as its own workshop — no separate brand, no second domain. An 18+ acknowledgment gate guards that workshop's door only; the rest of the site is ungated.
+
+**Art direction (Louis, 2026-12-20):** deliberately risqué — a soft-glamour, boudoir-neon edge (Vegas lounge / perfume-ad register: suggestive styling, innuendo-laced copy and codenames) that signals "built for adult entertainers" on sight. Artwork is generated in-house with clearly adult, fictional models — no stock-licensing traps, no real people's likenesses. The hard line: the *look* is risqué, the *content* is never explicit — no nudity or erotic material is hosted or displayed. That keeps the section outside age-verification-law territory and Vultr-safe, at the accepted cost of a higher tip-jar adjacency risk and throttled social promotion for that section.
+
+Nothing explicit is hosted, ever: every tool is client-side and non-explicit by design (privacy and business tooling for adult-industry professionals), and files processed by these tools never leave the visitor's device — the operator cannot see them, which is the point.
 
 - Safety & privacy cluster: metadata scrubber (EXIF/location), watermarker, blur & redact studio
 - Business cluster: pricing calculator, content calendar, DMCA takedown generator
