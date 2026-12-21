@@ -388,6 +388,63 @@ volumes:
       "Ping and port monitors prove a machine answered, not that the app works. Prefer HTTP keyword monitors for anything a user touches.",
     ],
   },
+  {
+    slug: "navidrome",
+    name: "Navidrome — Your Own Music Server",
+    codename: "THE JUKEBOX",
+    tagline: "Your music library, on your server, streamed to everything you own.",
+    description:
+      "Navidrome is the open-source answer to the streaming services: it takes the music files you already own — the ripped CDs, the Bandcamp downloads, the public-domain archives — and streams them to your phone, your browser, and your car, with playlists, favorites, and cover art, from a server you control. No catalog that shrinks when a licensing deal lapses, no algorithm, no monthly fee to a platform: your files, your server, your rules. It speaks the Subsonic API, which means a whole ecosystem of apps can connect to it — including YOUR SHELF, the player in our Music workshop, which turns this stack into a web player the moment it's running. Navidrome is famously light: it sips memory and happily runs on a Raspberry Pi or the cheapest VPS on the menu.",
+    category: "Music",
+    license: "GPL-3.0 (Navidrome) — free to run and modify; the GPL asks that distributed modifications stay open",
+    resources: {
+      ram: "256–512 MB; it sips. Brief spikes while transcoding for a phone on a weak connection",
+      disk: "Your library is the disk — the database and cache stay small (a few hundred MB for most libraries)",
+      monthly: "$6/mo VPS class — or $0 on a home server, NAS, or Raspberry Pi you already own",
+    },
+    compose:
+`# THE JUKEBOX — Navidrome personal music server
+# Point the ./music folder at your library (read-only on purpose),
+# then follow the deploy guide to create the first account.
+services:
+  navidrome:
+    image: deluan/navidrome:latest
+    restart: unless-stopped
+    environment:
+      # How often Navidrome re-scans the library for new files.
+      ND_SCANSCHEDULE: "1h"
+      ND_LOGLEVEL: "info"
+      # Sessions last a day; raise it if your apps keep asking you to sign in.
+      ND_SESSIONTIMEOUT: "24h"
+    ports:
+      - "4533:4533"
+    volumes:
+      - navidrome-data:/data
+      # Your music. Read-only: Navidrome never writes to your library.
+      - ./music:/music:ro
+
+volumes:
+  navidrome-data:
+`,
+    coolify:
+      "In Coolify: deploy the Compose file, attach a subdomain (for example music.example.com) to the navidrome service, and keep both volumes persistent — navidrome-data holds your users, playlists, and play history, and the music folder should be a host bind mount of wherever your library actually lives. If you plan to use the YOUR SHELF web player, add the CORS headers as Traefik custom labels on the service (step 6 of the guide) — Coolify's proxy is exactly where that setting belongs.",
+    steps: [
+      "Put your music in the ./music folder next to the Compose file (or edit the bind mount to point at the library you already have — a NAS share, an external drive, wherever it lives). Files stay exactly where they are; Navidrome reads, never moves.",
+      "Start it: docker compose up -d. Give it a few seconds, then open http://your-server:4533 — in production, put HTTPS and your domain in front first (Caddy, Traefik, or Coolify) so passwords and streams travel encrypted.",
+      "Create the first account on the welcome screen. The FIRST user to register becomes the administrator — do this immediately, with a generated password, before you share the address with anyone.",
+      "Watch the first scan: Navidrome reads your tags and builds the library (the log shows progress: docker compose logs -f navidrome). Messy tags make a messy library — Navidrome shows your files the way their metadata describes them, which is occasionally a mirror nobody asked for.",
+      "Connect a player: any Subsonic-compatible app (there are good free ones for every phone) takes the server address, your username, and your password. Or skip the app entirely — see the next step.",
+      "Use it from the web, custody-free: open YOUR SHELF in the lousuper.dev Music workshop, choose “Your server”, and enter this server's address and your login. If the player says it can't reach the server, that's CORS: your reverse proxy must tell browsers that other sites may call the API. In Caddy it's three lines on the Navidrome site block — header Access-Control-Allow-Origin *, Access-Control-Allow-Headers *, Access-Control-Allow-Methods * — and in Coolify/Traefik it's the same headers as middleware labels. Add them, reload the proxy, reconnect.",
+      "Back up the navidrome-data volume (SAFETY DEPOSIT does this) — your music files are replaceable in a way your playlists, favorites, and play counts are not. The NIGHT WATCHMAN stack can watch port 4533 while it's at it.",
+    ],
+    caveats: [
+      "You bring the music. Navidrome streams what you own — rips of your CDs, Bandcamp and store downloads, public-domain recordings. It is not a source of music and this recipe will not help it become one; a streaming service's catalog is a licensing arrangement, not a feature.",
+      "Your tags are your library. Navidrome organizes by the metadata inside your files, so a folder of untagged rips shows up as a folder of mysteries. A pass with a tag editor (MusicBrainz Picard is the free standard) pays for itself immediately.",
+      "The GPL, in one breath: Navidrome is GPL-3.0. Running it — for yourself, your family, your whole street — is unrestricted. The license only speaks up if you distribute modified versions, and then it asks you to share your changes the same way.",
+      "Transcoding is a kindness, not a default: Navidrome can shrink FLAC to MP3 on the fly for a phone on hotel Wi-Fi, which costs a little CPU per stream. A Pi handles a couple of listeners fine; a household of streamers wants the $6 VPS.",
+      "The CORS setting in step 6 is a door you open deliberately: it lets web players in OTHER browsers tabs (like ours) call your server with the visitor's own login. It does not weaken your password — every call still needs valid credentials — but only add it if you actually use a web player.",
+    ],
+  },
 ];
 
 export function getStack(slug: string): StackDef | undefined {
