@@ -3,7 +3,7 @@
 import { Suspense, useEffect } from "react";
 import Link from "next/link";
 import type { ToolDef } from "@/lib/registry";
-import { getCategory } from "@/lib/registry";
+import { getCategory, toolsByCategory } from "@/lib/registry";
 import { TOOL_COMPONENTS } from "@/components/tools";
 import { CodenameBadge } from "@/components/CodenameBadge";
 import { TipJarPrompt } from "@/components/TipJar";
@@ -144,6 +144,38 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
           </dl>
         </section>
       )}
+      {/* Related-tools rail: no tool page is a dead end. Same-workshop
+          neighbors first, then the workshop and catalog doors. */}
+      <section aria-label="Related tools" className="rounded-xl border border-line bg-pane/50 p-4 sm:p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 className="font-display text-base font-bold text-white">Keep going</h2>
+          <Link href={`/workshops/${category.id}`} className="font-display text-sm text-cyan-300 transition hover:text-cyan-200">
+            All of {category.name} →
+          </Link>
+        </div>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {toolsByCategory(tool.category)
+            .filter((t) => t.slug !== tool.slug)
+            .slice(0, 6)
+            .map((t) => (
+              <li key={t.slug}>
+                <Link
+                  href={`/tools/${t.slug}`}
+                  className="flex items-center gap-2.5 rounded-lg border border-line bg-pane px-3 py-2.5 transition hover:border-cyan-400/50"
+                >
+                  <CategoryIconTile categoryId={t.category} color={category.color} size="sm" />
+                  <span className="min-w-0">
+                    <span className="block truncate font-display text-sm font-medium text-zinc-100">{t.name}</span>
+                    <span className="block text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: category.color }}>{t.codename}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+        </ul>
+        <p className="mt-3 text-sm text-zinc-500">
+          Or browse the <Link href="/catalog" className="text-cyan-300 underline">full catalog</Link> — every tool, one page.
+        </p>
+      </section>
       {jsonLd(tool).map((block, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(block) }} />
       ))}
