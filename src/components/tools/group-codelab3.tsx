@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Editor, { loader } from "@monaco-editor/react";
 import { ActionButton, CopyButton, ErrorBox, Field, inputClass, labelClass, textareaClass } from "@/components/ui";
-import { encodeSnippet, snippetFromHash, SNIPPET_LANGUAGES, type DecodedSnippet } from "@/lib/tools/codelab3";
+import { encodeSnippet, snippetFromHash, SNIPPET_LANGUAGES } from "@/lib/tools/codelab3";
+
+function subscribeHash(cb: () => void) {
+  window.addEventListener("hashchange", cb);
+  return () => window.removeEventListener("hashchange", cb);
+}
 
 // Monaco's runtime assets are self-hosted (copied to public/monaco/vs by the
 // build setup) so the editor never phones home to a CDN.
@@ -968,28 +973,24 @@ function greet(name) {
 console.log(greet("world"));`;
 
 export function SnippetSharer() {
-  // The URL fragment is read in a mount effect, NOT in a lazy initializer:
-  // an initializer runs during hydration's first render, where the server
-  // (which never sees the fragment) rendered different text — React error
-  // #418. First render must be identical on both sides; the link's snippet
-  // is applied immediately after mount instead.
-  const [hasHashSnippet, setHasHashSnippet] = useState(false);
-  const [origin, setOrigin] = useState("");
-  const [code, setCode] = useState(SNIPPET_DEFAULT);
-  const [language, setLanguage] = useState("javascript");
+  // Everything link-derived is computed from the URL fragment through
+  // useSyncExternalStore (server snapshot: no fragment, no origin), so the
+  // server render and the client's first render always agree — no React
+  // #418, and no set-state-in-effect. The editor content is DERIVED from
+  // the fragment until the visitor actually edits, at which point their
+  // edit wins.
+  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
+  const origin = useSyncExternalStore(subscribeHash, () => window.location.origin, () => "");
+  const decoded = useMemo(() => snippetFromHash(hash), [hash]);
+  const hasHashSnippet = /(?:^#|[&#])s=/.test(hash);
+  const [edit, setEdit] = useState<{ code: string; language: string } | null>(null);
+  const code = edit?.code ?? decoded?.code ?? SNIPPET_DEFAULT;
+  const language = edit?.language ?? decoded?.language ?? "javascript";
+  const setCode = (next: string) => setEdit({ code: next, language });
+  const setLanguage = (next: string) => setEdit({ code, language: next });
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  useEffect(() => {
-    setOrigin(window.location.origin);
-    const decoded = snippetFromHash(window.location.hash);
-    setHasHashSnippet(/(?:^#|[&#])s=/.test(window.location.hash));
-    if (decoded) {
-      setCode(decoded.code);
-      setLanguage(decoded.language);
-      setNotice("Loaded the snippet carried by this link.");
-    }
-  }, []);
+  const [noticeState, setNotice] = useState<string | null>(null);
+  const notice = noticeState ?? (decoded && !edit ? "Loaded the snippet carried by this link." : null);
 
   let encoded = "";
   let encodeError: string | null = null;
@@ -1001,14 +1002,13 @@ export function SnippetSharer() {
   const shareUrl = encoded ? `${origin}/tools/snippet-sharer#s=${encoded}` : "";
 
   function loadFromLink() {
-    const decoded = snippetFromHash(window.location.hash);
-    if (!decoded) {
+    const decodedNow = snippetFromHash(window.location.hash);
+    if (!decodedNow) {
       setError("This link does not carry a readable snippet — the #s= part is missing or corrupted.");
       setNotice(null);
       return;
     }
-    setCode(decoded.code);
-    setLanguage(decoded.language);
+    setEdit({ code: decodedNow.code, language: decodedNow.language });
     setError(null);
     setNotice("Loaded the snippet carried by this link.");
   }

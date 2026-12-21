@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useStoredState } from "@/lib/useLocalTools";
 import {
   NEGOTIATION_CATEGORIES, NEGOTIATION_ITEMS, encodeNegotiation, decodeNegotiation, negotiationFromHash, compareNegotiation,
   type NegAnswer, type NegAnswers, type NegProfile,
@@ -19,20 +20,14 @@ function dl(blob: Blob, name: string) { const u = URL.createObjectURL(blob); con
 // 1. THE NEGOTIATION (THE OVERLAP) — boundaries checklist
 // ======================================================================
 const NEG_KEY = "lousuper:negotiation-v1";
+const DEFAULT_NEG_STORE: NegStore = { profiles: [{ id: "p1", name: "Me", answers: {} }], activeId: "p1" };
+function subscribeHash(cb: () => void) {
+  window.addEventListener("hashchange", cb);
+  return () => window.removeEventListener("hashchange", cb);
+}
 
 interface NegStore { profiles: NegProfile[]; activeId: string }
 
-function loadNegStore(): NegStore {
-  try {
-    const raw = localStorage.getItem(NEG_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as NegStore;
-      if (Array.isArray(parsed.profiles) && parsed.profiles.length) return parsed;
-    }
-  } catch { /* fall through to a fresh store */ }
-  const id = "p1";
-  return { profiles: [{ id, name: "Me", answers: {} }], activeId: id };
-}
 
 const ANSWER_STYLE: Record<NegAnswer, { label: string; color: string }> = {
   y: { label: "Yes", color: ACCENT },
@@ -41,22 +36,27 @@ const ANSWER_STYLE: Record<NegAnswer, { label: string; color: string }> = {
 };
 
 export function NegotiationChecklist() {
-  // Default first render on BOTH server and client (see the #418 note in
-  // group-afterdark.tsx); the saved store replaces it right after mount.
-  const [store, setStore] = useState<NegStore>(() => ({ profiles: [{ id: "p1", name: "Me", answers: {} }], activeId: "p1" }));
-  const storeLoaded = useRef(false);
-  useEffect(() => { setStore(loadNegStore()); storeLoaded.current = true; }, []);
+  const [storedStore, setStoredStore] = useStoredState<NegStore>(NEG_KEY, DEFAULT_NEG_STORE);
+  const store: NegStore = storedStore && Array.isArray(storedStore.profiles) && storedStore.profiles.length ? storedStore : DEFAULT_NEG_STORE;
+  const setStore = (next: NegStore | ((s: NegStore) => NegStore)) =>
+    setStoredStore(typeof next === "function" ? (next as (s: NegStore) => NegStore)(store) : next);
   const [newName, setNewName] = useState("");
   const [paste, setPaste] = useState("");
   const [pasteErr, setPasteErr] = useState("");
-  const [partner, setPartner] = useState<{ name: string; answers: NegAnswers } | null>(null);
-  useEffect(() => {
+  // A partner arriving via the link fragment is DERIVED from the hash
+  // (useSyncExternalStore: server snapshot is empty, so first renders
+  // agree — no #418, no set-state-in-effect). Pasting a link or clearing
+  // sets an explicit override that wins over the fragment.
+  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
+  const partnerFromHash = useMemo(() => {
     try {
-      const frag = negotiationFromHash(window.location.hash);
-      if (frag) setPartner(decodeNegotiation(frag));
-    } catch { /* no partner link — nothing to load */ }
-  }, []);
-  useEffect(() => { if (!storeLoaded.current) return; try { localStorage.setItem(NEG_KEY, JSON.stringify(store)); } catch { /* storage full/blocked */ } }, [store]);
+      const frag = negotiationFromHash(hash);
+      return frag ? decodeNegotiation(frag) : null;
+    } catch { return null; }
+  }, [hash]);
+  const [partnerOverride, setPartnerOverride] = useState<{ name: string; answers: NegAnswers } | null | undefined>(undefined);
+  const partner = partnerOverride !== undefined ? partnerOverride : partnerFromHash;
+  const setPartner = (next: { name: string; answers: NegAnswers } | null) => setPartnerOverride(next);
 
   const active = store.profiles.find((p) => p.id === store.activeId) ?? store.profiles[0];
   const answered = Object.keys(active.answers).length;
@@ -186,19 +186,13 @@ export function NegotiationChecklist() {
 // 2. TIP MENU BUILDER (TOKEN GESTURE)
 // ======================================================================
 const MENU_KEY = "lousuper:tip-menu-v1";
+const DEFAULT_MENU: TipMenu = {
+  performer: "Your Name Here",
+  tagline: "tips make the show — thank you, loves",
+  themeId: "velvet",
+  items: TIP_MENU_TEMPLATES[0].items.map((it, i) => ({ id: `seed-${i}`, label: it.label, price: it.price })),
+};
 
-function loadMenu(): TipMenu {
-  try {
-    const raw = localStorage.getItem(MENU_KEY);
-    if (raw) { const m = JSON.parse(raw) as TipMenu; if (Array.isArray(m.items)) return m; }
-  } catch { /* fresh menu below */ }
-  return {
-    performer: "Your Name Here",
-    tagline: "tips make the show — thank you, loves",
-    themeId: "velvet",
-    items: TIP_MENU_TEMPLATES[0].items.map((it, i) => ({ id: `seed-${i}`, label: it.label, price: it.price })),
-  };
-}
 
 function drawMenu(canvas: HTMLCanvasElement, menu: TipMenu) {
   const theme = tipMenuTheme(menu.themeId);
@@ -233,20 +227,14 @@ function drawMenu(canvas: HTMLCanvasElement, menu: TipMenu) {
 }
 
 export function TipMenuBuilder() {
-  // Default first render on both sides; saved menu loads after mount (#418).
-  const [menu, setMenu] = useState<TipMenu>(() => ({
-    performer: "Your Name Here",
-    tagline: "tips make the show — thank you, loves",
-    themeId: "velvet",
-    items: TIP_MENU_TEMPLATES[0].items.map((it, i) => ({ id: `seed-${i}`, label: it.label, price: it.price })),
-  }));
-  const menuLoaded = useRef(false);
-  useEffect(() => { setMenu(loadMenu()); menuLoaded.current = true; }, []);
+  const [storedMenu, setStoredMenu] = useStoredState<TipMenu>(MENU_KEY, DEFAULT_MENU);
+  const menu: TipMenu = storedMenu && Array.isArray(storedMenu.items) ? storedMenu : DEFAULT_MENU;
+  const setMenu = (next: TipMenu | ((m: TipMenu) => TipMenu)) =>
+    setStoredMenu(typeof next === "function" ? (next as (m: TipMenu) => TipMenu)(menu) : next);
   const [draftLabel, setDraftLabel] = useState("");
   const [draftPrice, setDraftPrice] = useState("");
   const [templateName, setTemplateName] = useState(TIP_MENU_TEMPLATES[0].name);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { if (!menuLoaded.current) return; try { localStorage.setItem(MENU_KEY, JSON.stringify(menu)); } catch { /* ignore */ } }, [menu]);
   useEffect(() => { if (canvasRef.current) drawMenu(canvasRef.current, menu); }, [menu]);
   const theme = tipMenuTheme(menu.themeId);
 

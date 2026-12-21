@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useStoredState } from "@/lib/useLocalTools";
 import { ActionButton, CopyButton, Field, StatGrid, inputClass, textareaClass } from "@/components/ui";
 import { mortgagePayment, tipCalc, salaryConvert, compoundInterest, gpaCalc, ageCalc, sleepCycles, invoiceTotals, makeTeams, rollDice, flipCoins, formatMoney, shuffle, type InvoiceItem, type SalaryUnit } from "@/lib/tools/everyday";
 
@@ -54,10 +55,9 @@ function DocShell({ title, children, html }: { title: string; children: React.Re
   return <div className="space-y-4"><div className="rounded-xl bg-white p-6 text-zinc-900 print:shadow-none" id="print-doc"><h2 className="mb-4 font-display text-2xl font-bold">{title}</h2>{children}</div><div className="flex gap-2"><ActionButton primary onClick={() => window.print()}>Print / Save as PDF</ActionButton><ActionButton onClick={() => downloadHtml(`<!doctype html><title>${title}</title><body style="font-family:sans-serif;padding:24px">${html}</body>`, title.toLowerCase().replace(/\s+/g, "-") + ".html")}>Download as HTML</ActionButton></div><style>{`@media print { body * { visibility: hidden; } #print-doc, #print-doc * { visibility: visible; } #print-doc { position: absolute; inset: 0; } }`}</style></div>;
 }
 export function InvoiceGenerator() {
-  const [from, setFrom] = useState("");
-  const fromLoaded = useRef(false);
-  useEffect(() => { try { setFrom(localStorage.getItem("lsd-invoice-from") || ""); } catch { /* no storage */ } fromLoaded.current = true; }, []); const [to, setTo] = useState(""); const [tax, setTax] = useState(0); const [items, setItems] = useState<InvoiceItem[]>([{ description: "Service", quantity: 1, unitPrice: 100 }]);
-  useEffect(() => { if (fromLoaded.current) try { localStorage.setItem("lsd-invoice-from", from); } catch { /* noop */ } }, [from]);
+  // Stored as JSON by useStoredState; the pre-migration raw-string value
+  // (if any) fails to parse and falls back to "" — retype it once.
+  const [from, setFrom] = useStoredState<string>("lsd-invoice-from", ""); const [to, setTo] = useState(""); const [tax, setTax] = useState(0); const [items, setItems] = useState<InvoiceItem[]>([{ description: "Service", quantity: 1, unitPrice: 100 }]);
   const t = invoiceTotals(items, tax);
   const html = `<h1>Invoice</h1><p>From: ${from}</p><p>Bill to: ${to}</p>` + items.map(i => `<p>${i.description} — ${i.quantity} × ${formatMoney(i.unitPrice)}</p>`).join("") + `<p><b>Total: ${formatMoney(t.total)}</b></p>`;
   return <div className="space-y-4"><div className="grid gap-3 sm:grid-cols-2"><Field label="From (your business — saved on this device)"><textarea className={textareaClass} rows={3} value={from} onChange={e => setFrom(e.target.value)} /></Field><Field label="Bill to"><textarea className={textareaClass} rows={3} value={to} onChange={e => setTo(e.target.value)} /></Field></div>

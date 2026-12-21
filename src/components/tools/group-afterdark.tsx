@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useStoredState } from "@/lib/useLocalTools";
 import { zipSync } from "fflate";
 import { detectExif, pricingProjection, buildDmcaLetter, calendarToCsv, calendarToIcs, logToCsv, sanitizeFileName, zipFileName, uniqueMarkText, type CalendarPost, type BuyerLogEntry } from "@/lib/tools/afterdark";
 import { ActionButton, CopyButton, DownloadButton, ErrorBox, Field, OutputBox, StatGrid, inputClass, textareaClass } from "@/components/ui";
@@ -127,15 +128,13 @@ export function CreatorPricing() {
 
 // ---------- 5. Content Calendar ----------
 const KEY = "lousuper:content-calendar";
+const EMPTY_POSTS: CalendarPost[] = [];
 export function ContentCalendar() {
-  // Stored posts load AFTER first render (mount effect): reading
-  // localStorage in the initializer makes the client's first render
-  // differ from the server's — React error #418 on every return visit.
-  const [posts, setPosts] = useState<CalendarPost[]>([]);
-  const postsLoaded = useRef(false);
-  useEffect(() => { try { setPosts(JSON.parse(localStorage.getItem(KEY) ?? "[]")); } catch { /* fresh start */ } postsLoaded.current = true; }, []);
+  // useStoredState (useSyncExternalStore): the server render and the
+  // client's first render agree on the fallback, then the saved value is
+  // picked up — no hydration mismatch (#418), no set-state-in-effect.
+  const [posts, setPosts] = useStoredState<CalendarPost[]>(KEY, EMPTY_POSTS);
   const [title, setTitle] = useState(""); const [platform, setPlatform] = useState("OnlyFans"); const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  useEffect(() => { if (postsLoaded.current) localStorage.setItem(KEY, JSON.stringify(posts)); }, [posts]);
   const csv = calendarToCsv(posts);
   return (<div className="space-y-4">
     <div className="grid gap-4 sm:grid-cols-4">
@@ -264,13 +263,10 @@ export function SetPackager() {
 
 // ---------- 11. Buyer Watermarks ----------
 const LOGKEY = "lousuper:buyer-log";
+const EMPTY_LOG: BuyerLogEntry[] = [];
 export function BuyerWatermarks() {
   const [file, setFile] = useState<File | null>(null); const [buyers, setBuyers] = useState("");
-  // Same #418 guard as ContentCalendar: load after mount, save after load.
-  const [log, setLog] = useState<BuyerLogEntry[]>([]);
-  const logLoaded = useRef(false);
-  useEffect(() => { try { setLog(JSON.parse(localStorage.getItem(LOGKEY) ?? "[]")); } catch { /* fresh start */ } logLoaded.current = true; }, []);
-  useEffect(() => { if (logLoaded.current) localStorage.setItem(LOGKEY, JSON.stringify(log)); }, [log]);
+  const [log, setLog] = useStoredState<BuyerLogEntry[]>(LOGKEY, EMPTY_LOG);
   async function run() {
     if (!file) return; const img = await loadImg(file); const list = buyers.split("\n").map((s) => s.trim()).filter(Boolean); const data: Record<string, Uint8Array> = {}; const entries: BuyerLogEntry[] = [];
     for (let i = 0; i < list.length; i++) {
@@ -278,7 +274,7 @@ export function BuyerWatermarks() {
       x.globalAlpha = 0.55; x.fillStyle = "#fff"; x.font = `700 ${Math.max(20, c.width / 28)}px sans-serif`; const t = uniqueMarkText(list[i], i); x.fillText(t, c.width - x.measureText(t).width - 24, c.height - 24);
       const name = `${sanitizeFileName(list[i])}-copy.png`; const b = await new Promise<Blob | null>((r) => c.toBlob(r, "image/png")); if (b) { data[name] = new Uint8Array(await b.arrayBuffer()); entries.push({ buyer: list[i], timestamp: new Date().toISOString(), filename: name }); }
     }
-    setLog((p) => [...p, ...entries]); dl(new Blob([zipSync(data) as BlobPart], { type: "application/zip" }), "buyer-copies.zip");
+    setLog([...log, ...entries]); dl(new Blob([zipSync(data) as BlobPart], { type: "application/zip" }), "buyer-copies.zip");
   }
   return (<div className="space-y-4">
     <Field label="Master image"><input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full text-sm text-zinc-300" /></Field>
