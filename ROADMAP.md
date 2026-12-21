@@ -455,6 +455,25 @@ Next in the flagship queue, after PARTY LINE:
   surface, genuinely useful underneath — and every shared report card
   carries the lousuper.dev name into exactly the feeds we want to be in.
 
+## Stacks — the recipe collection (Model 3, decided 2026-12-20)
+
+lousuper.dev does not host other people's apps. Three models were considered: (1) a bring-your-own-server managed-Coolify concierge, (2) true multi-tenant hosting, (3) recipes only. **Model 3 was chosen.** The others are not adopted; Model 2 stays shelved unless it is ever reopened as its own separate venture.
+
+The Stacks section is SEED PACKET grown up: a catalog of one-click, tested deployment recipes (Docker Compose first, Coolify one-click template on top) that people run on their OWN infrastructure. Provider-neutral by rule — Vultr is our worked example, never a requirement. Every recipe is deployed fresh and verified before listing, and its page carries honest resource numbers (RAM, disk, typical monthly cost on any VPS). We publish recipes; we never hold custody of anyone's server, content, or data.
+
+First collections: creator stacks (see After Dark), homelab stacks (BASE CAMP territory), indie/dev stacks. A recipe that stops working gets fixed or delisted — the catalog's trust is the product.
+
+## After Dark — the creator workshop (decided 2026-12-20)
+
+One house, many niches: the adult-creator toolkit lives inside lousuper.dev as its own workshop — no separate brand, no second domain. An 18+ acknowledgment gate guards that workshop's door only; the rest of the site is ungated. Nothing explicit is hosted, ever: every tool is client-side and non-explicit by design (privacy and business tooling for adult-industry professionals), and files processed by these tools never leave the visitor's device — the operator cannot see them, which is the point.
+
+- Safety & privacy cluster: metadata scrubber (EXIF/location), watermarker, blur & redact studio
+- Business cluster: pricing calculator, content calendar, DMCA takedown generator
+- File cluster: in-browser video compressor/converter (FFmpeg in WASM), GIF maker, batch image resizer/converter, set packager (zip + cover sheet), per-buyer unique-watermark variants with a private, browser-local recipient log
+- Stacks collection: private file delivery with expiring links; creator backup stack (3-2-1)
+
+Codenames are assigned at build time, like every workshop.
+
 ## Revenue — free forever, tip the dev (decided)
 
 Everything on lousuper.dev is free, permanently: every tool, every flagship,
