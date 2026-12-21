@@ -1385,6 +1385,70 @@ volumes:
       "Storage math is the friendliest kind: your mirrors weigh what your repos weigh (git packs are compact), and the forge itself is a rounding error next to them. The disk question is never 'can Forgejo hold my GitHub' — it is only ever 'how big is my GitHub', and for most people the honest answer is: smaller than their photo library.",
     ],
   },
+  {
+    slug: "umami",
+    name: "Umami — Analytics That Mind Their Own Business",
+    codename: "THE SCOREBOARD",
+    tagline: "Know your numbers — visitors, pages, referrers — without cookies, tracking pixels, or a data broker in the middle.",
+    description:
+      "Umami is self-hosted web analytics with a privacy spine: it counts what a site owner legitimately needs — pageviews, unique visitors, top pages, referrers, countries, devices, time on page — and nothing else. No cookies are set, no personal data is collected, no visitor is followed across the web, and there is no third party in the loop at all: the numbers live in a database on your server, visible to you and to nobody else. A visitor is recognized by a salted hash that rotates daily, which is a deliberately short memory — enough to count honestly, never enough to build a profile. The dashboard is a single clean page that answers the questions you actually ask ('what did people read this week, and where did they come from?') without a certification course. This is the analytics lousuper.dev runs on itself, and the honest comparison is the pitch: the mainstream alternative is free too, and you pay for it with your visitors' data instead of money.",
+    category: "Indie & Dev",
+    license: "MIT (Umami)",
+    resources: {
+      ram: "A few hundred MB total — the app runs in ~200 MB and its Postgres in ~50 MB at small-site scale",
+      disk: "A few hundred MB to install; the database grows with your traffic (one small row per visit) — single-digit GB even for a busy small site",
+      monthly: "$0 of room on a server you already have, or a $6/mo VPS class if it stands alone",
+    },
+    compose:
+`# THE SCOREBOARD — Umami analytics + Postgres
+# Save as docker-compose.yml, replace every change-me value and the
+# stats.example.com name BEFORE the first start, then follow the guide.
+# Generate HASH_SALT with: openssl rand -hex 32 — it seasons the daily
+# visitor hash. Pick a strong one and never change it afterward.
+services:
+  umami:
+    image: ghcr.io/umami-software/umami:postgresql-latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://umami:change-me-db-password@db:5432/umami
+      DATABASE_TYPE: postgresql
+      HASH_SALT: change-me-generate-a-long-random-string
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: change-me-db-password
+    volumes:
+      - umami-db:/var/lib/postgresql/data
+
+volumes:
+  umami-db:
+`,
+    coolify:
+      "In Coolify: create a resource from this same Compose file and give the umami service the domain stats.example.com; Coolify's proxy terminates HTTPS and only the app port is exposed — the database stays internal, exactly as it should. Set the three environment values (database password twice, HASH_SALT once) in the resource's environment instead of the file if you prefer them out of the Compose text.",
+    steps: [
+      "Stand it up: point DNS at your server (an A record for stats.example.com), save the Compose file, replace every change-me value — generate the HASH_SALT with openssl rand -hex 32 and use a real database password — then docker compose up -d. Put HTTPS in front (Caddy, Traefik, or Coolify). The app answers on port 3000; the database is never published, and that is deliberate.",
+      "FIRST LOGIN — do this before anything else, out loud: Umami ships with a factory login, username admin, password umami, printed in its own public documentation, which means every scanner on the internet knows it too. Log in at https://stats.example.com with it exactly once, go straight to your profile, and set a real password (a generated phrase, vaulted). An Umami left on its factory password is not an analytics install; it is a public dashboard of your traffic wearing your name. This step is the whole security model of the first five minutes.",
+      "Register your website: in the dashboard, Settings → Websites → Add website. Give it your site's name and domain. Umami issues a tracking script with your site's unique website ID baked in — it looks like a script tag pointing at https://stats.example.com/script.js with a data-website-id attribute. That ID is not a secret (it prints in your page source for the world to see); it is a label, not a key.",
+      "Wire the script into your site: paste the tracking tag into your site's <head>, on every page (in a framework site, that's the root layout; in a static site, the shared template). Deploy. That one tag is the entire integration — no SDK, no event plumbing, no consent banner required by Umami itself, because it sets no cookies and collects no personal data. (Your own jurisdiction and other tools on your page may still have opinions; Umami's part is clean.)",
+      "Prove it counts: visit your own site in a fresh tab, click a couple of pages, then open the dashboard's Realtime view — you should see your own visit land within seconds, with your country, browser, and the pages you touched. If the Realtime view stays silent, the checklist is short: is the script on the page (view source), does the script URL load (open it directly), and is an ad blocker eating it in your test browser (some blockers block any analytics-shaped script, including honest ones — test in a clean profile).",
+      "Read the numbers like an owner, not a gambler: the dashboard answers which pages earn their keep, where visitors arrive from, and what they use to read you. Check it weekly, not hourly — analytics are a compass, not a slot machine. When a page you believed in shows zero love, that is the build list talking; when a referrer surprises you, that is a door worth opening. lousuper.dev pairs this with a search-intelligence list (the searches visitors typed that matched nothing) — the two together say what people wanted and whether they found it.",
+      "Keep it healthy: back up the umami-db volume (or pg_dump it) with the rest of your server backups — your history is the asset, and it is small. Update Umami deliberately a few times a year by pulling the new image and restarting; it is a calm piece of software and upgrades are boring, which is the highest praise infrastructure gets. Never change HASH_SALT after day one: it seasons the daily visitor hash, and changing it scrambles continuity for no benefit.",
+    ],
+    caveats: [
+      "The factory password, again, because it is the one sharp edge: admin / umami is public knowledge. Change it in the first login, before you wire the script anywhere. A stats dashboard is a map of your audience; don't leave the map room unlocked.",
+      "Aggregate means aggregate: Umami deliberately cannot tell you what one specific person did, where exactly they live, or follow them to another site. That is not a missing feature — it is the product. If a stakeholder asks for per-person trails, the answer this blueprint gives is a polite no and a better question.",
+      "Your numbers are a floor, not a census: some visitors' blockers will refuse the script, some traffic is bots wearing trench coats, and a self-hosted dashboard is down when your server is. Read trends and rankings, not decimals — the honest use of the tool is direction, and direction is all a builder needs.",
+      "The data stays small but it does grow: every visit is a row. Years of a busy site is still only gigabytes, and Umami has no built-in nag about it — put the database volume in your backup rotation and glance at its size seasonally.",
+      "Self-hosted means your uptime is the stats' uptime: if the analytics box sleeps through your biggest traffic day, those visits are simply uncounted, forever. Host it on the most boring, reliable machine you have — which, if you built the rest of this page's stacks, is the same box as everything else.",
+    ],
+  },
 ];
 
 export function getStack(slug: string): StackDef | undefined {

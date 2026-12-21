@@ -562,6 +562,16 @@ Louis approved queuing his own Forgejo forge: the Stacks recipe (THE MIRROR) dep
 - **The token step is Louis's alone:** the fine-grained, read-only GitHub token (Contents: Read-only, selected repos only) is created by him in his own GitHub settings and entered by him into his forge. Muse never sees, holds, or types it — the same rule the whole estate runs on.
 - **Sequence:** after THE OFFICE ignition and the BTCPay deployment in the dogfood line. Staging is its own approved step when its turn comes — this entry queues it; nothing is staged yet.
 
+## Louis's own analytics — THE SCOREBOARD (Umami), dogfooded (approved 2026-12-20)
+
+Louis asked "can we track our stats" and approved Umami as the NEXT dogfood deployment, ahead of the BTCPay and Forgejo stagings: the Stacks recipe (THE SCOREBOARD) deployed for real on his own infrastructure, so lousuper.dev's stats are counted by software he owns, under the same privacy rules the site preaches — no cookies, no personal data, aggregate numbers only. Shape and sequence:
+
+- **Where:** his personal Vultr instance (the lousuper.dev box), deployed FROM the published THE SCOREBOARD recipe itself — the recipe is only "verified" once this deployment stands up from the recipe's own steps, by the Stacks rule.
+- **Name/domain:** stats.lousuper.dev; the DNS record (A stats → his server) needs his per-record approval at staging time, as always.
+- **The wiring:** once the dashboard exists, a follow-up site commit adds the Umami tracker script (with the issued website ID) to the site's root layout and a plain-English disclosure on the Privacy page — stats turn on for real only when that commit ships.
+- **The admin step is Louis's alone:** the factory login (admin / umami — public knowledge) is used exactly once at ignition to create his `lou` admin with a generated password written only to a root-only file on the server for his retrieval; the factory credentials never survive ignition.
+- **Sequence:** Phase 1 staging (fit-check + staged compose at /opt/umami, zero containers) is done under this approval; ignition is Phase 2, after Louis adds the DNS record — the same two-phase rhythm as PARTY LINE and THE OFFICE.
+
 ## The search program — be the answer (decided 2026-12-20)
 
 North star (Louis): when anyone googles a how-to or a tool need, lousuper.dev is the site that comes up. The wedge against the incumbents (iLovePDF, Smallpdf, RapidTables) is structural: they upload your files and paywall the answer; we do neither, and they cannot copy that without breaking their own model. Every page leans on it: no uploads, no sign-up, no paywall, free forever.
