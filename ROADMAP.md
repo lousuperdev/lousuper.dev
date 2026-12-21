@@ -502,6 +502,18 @@ Flagship #1 is PARTY LINE (private chat kit). Flagship #2 is compression — pur
 
 Guardrails: no Pied Piper name, marks, or branding anywhere; homage stays a wink. Benchmark integrity is the whole asset — the day the numbers are massaged, the story and the project die together.
 
+## Flagship #3 — OPEN HOUSE, the build-&-hand-over site builder (decided 2026-12-20)
+
+Louis asked for a 10Web/Wix-class AI website builder with hosting. The hosted version is Model 2, which stays shelved — custody is custody even behind a chatbot. What was adopted instead, as flagship #3: **build & hand over** — the full builder experience with the hosting engineered out.
+
+- **Chat-first building.** The user describes their business in natural language; the AI assembles a complete site from a component/template system (pages, copy, styling), then keeps editing by chat or in a visual editor. Stores included: product pages, cart, and checkout wired to the user's OWN Stripe account.
+- **Go live = deploy to theirs.** One click pushes the project to the user's own GitHub and their own host — their Coolify (stood up by our Stacks recipe), their Vercel/Netlify, their VPS — and they connect their domain there. From the user's chair it feels like Wix; legally and operationally, nothing of theirs ever lives with us.
+- **The project file is the admin panel.** A site is one portable project (open format): reopen it in the builder anywhere to manage it; export is total — code, content, data — as a zip or repo, any time, no ransom. "Leave whenever you want, take everything" is the marketing line the incumbents can't say.
+- **AI economics.** Generation runs on the $0 ladder (free tiers, per-user rate limits, queue) with the on-device model handling small edits; the paid rung stays locked off unless Louis reopens it.
+- **Phasing (campaign-scale, the biggest build on the board):** 1) static-site builder MVP + project format + zip/GitHub export; 2) deploy integrations (Coolify recipe path first — it's ours); 3) the store variant on an open-source commerce stack the user self-hosts.
+
+Hard line, restated in the flagship's own section so it can't drift: lousuper.dev never hosts user sites or stores. If that ever changes, it changes as Model 2 — a separate venture with its own apparatus — never as a feature of this platform.
+
 ## Stacks — the recipe collection (Model 3, decided 2026-12-20)
 
 lousuper.dev does not host other people's apps. Three models were considered: (1) a bring-your-own-server managed-Coolify concierge, (2) true multi-tenant hosting, (3) recipes only. **Model 3 was chosen.** The others are not adopted; Model 2 stays shelved unless it is ever reopened as its own separate venture.
