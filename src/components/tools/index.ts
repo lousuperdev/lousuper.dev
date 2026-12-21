@@ -20,6 +20,7 @@ import { ChatCostCalculator } from "./group-chat";
 import { OpenKitchenDocs } from "./group-kitchen";
 import { SqlPlayground, AstExplorer, SortingVisualizer } from "./group-codelab2";
 import { FrontEndStudio, CodeScreenshot, BlocklyBuilder, SnippetSharer } from "./group-codelab3";
+import { PracticeTerminal } from "./group-terminal";
 import { ReactPlayground } from "./group-codelab4";
 import { CodeExaminer, FixMyCode, BreakMyCode } from "./group-debug";
 import { ColorVisionSimulator, ReadabilityReader, FocusTimer } from "./group-access";
@@ -178,6 +179,7 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "code-screenshot": CodeScreenshot,
   "blockly-builder": BlocklyBuilder,
   "snippet-sharer": SnippetSharer,
+  "practice-terminal": PracticeTerminal,
   "react-playground": ReactPlayground,
   "code-examiner": CodeExaminer,
   "fix-my-code": FixMyCode,

@@ -1449,6 +1449,61 @@ volumes:
       "Self-hosted means your uptime is the stats' uptime: if the analytics box sleeps through your biggest traffic day, those visits are simply uncounted, forever. Host it on the most boring, reliable machine you have — which, if you built the rest of this page's stacks, is the same box as everything else.",
     ],
   },
+  {
+    slug: "web-terminal",
+    name: "Web Terminal — ttyd",
+    codename: "BREAK GLASS",
+    tagline: "A real shell in a browser tab, on YOUR server — behind every lock you own.",
+    description:
+      "ttyd puts a genuine terminal in a web page: open the URL, sign in, and you are at a shell prompt on your own machine, from any browser — a phone in an airport, a borrowed laptop, a tablet on the couch. That is enormously convenient and enormously dangerous in exactly the same measure: a web terminal is a door into your server with a password for a key, published on the internet. So this blueprint's real product is the safety architecture around it: ttyd bound to localhost only, its own login on top of your reverse proxy's HTTPS and authentication, one client at a time, and a plain instruction to keep it on your VPN or an IP allowlist if you possibly can. The honest framing, up front: SSH is usually the better tool — key-based, battle-tested, no web surface at all. BREAK GLASS is for the moments when a browser is all you have. Build it like the emergency exit it is: present, alarmed, and never the front door. If you want to learn the shell itself first, the Practice Terminal (COMMAND POST) in the toolbox is the same command set with nothing at stake.",
+    category: "Homelab",
+    license: "MIT (ttyd — Copyright (c) 2016-2026 Shuanglei Tao, verified from the project repository)",
+    resources: {
+      ram: "A few MB — ttyd itself is a featherweight; the shell session is the cost",
+      disk: "Under 100 MB for the container image",
+      monthly: "$0 — it rides on a server you already run",
+    },
+    compose:
+`# BREAK GLASS — ttyd web terminal
+# READ THIS BEFORE YOU START IT: this compose binds ttyd to 127.0.0.1
+# ONLY. The terminal is reachable solely through a reverse proxy on the
+# same host (step 5) or an SSH tunnel. Do not change the binding to
+# 7681:7681 and publish it — a naked public web terminal is how servers
+# get owned. Replace the credential before the first start.
+services:
+  ttyd:
+    image: tsl0922/ttyd:latest
+    restart: unless-stopped
+    # ttyd is READ-ONLY by default; --writable is what makes it a real
+    # shell. --check-origin refuses websocket connections from other
+    # sites. --max-clients 1 means one operator at a time.
+    command: >
+      ttyd --writable --check-origin --max-clients 1
+      --credential lou:replace-this-with-a-long-random-password
+      bash
+    ports:
+      - "127.0.0.1:7681:7681"
+`,
+    coolify:
+      "In Coolify: deploy the Compose file, but do NOT keep the 127.0.0.1 port binding — Coolify's own proxy has to reach the service, so remove the ports block and instead attach a domain (for example shell.example.com) to the ttyd service in the Coolify UI and let its proxy terminate HTTPS. The ttyd credential stays in the command (move it into a Coolify environment variable and reference it if your setup allows). Then treat the Coolify domain like the proxy door in step 5: it should be the ONLY door, it must be HTTPS, and it deserves an IP allowlist or VPN-only access in your firewall on top of ttyd's own login. If your Coolify is itself public, understand that your terminal's public face is now that domain — weigh the VPN route in the caveats before you ship it.",
+    steps: [
+      "Read the caveats first — all of them. You are about to publish a login screen whose prize is a root-adjacent shell on your server. The locks in this guide are not decoration; they are the recipe.",
+      "Decide which shell you actually need. This compose gives you a shell INSIDE a throwaway container — good for a utility box and for learning, useless for administering the host. For host administration, install ttyd on the host itself instead (a static binary from the project's releases page, or your distro's package), run it as your normal user under systemd with the same flags from the compose command, still bound to localhost — and apply every remaining step identically. Never 'fix' the container version by mounting the host's / or the Docker socket into it; that hands the web page the whole machine with extra steps.",
+      "Set the credential: replace lou:replace-this-with-a-long-random-password in the command with your own username and a long generated password (a four-word passphrase from your password manager is ideal). This password is a server key now — vault it, never reuse it, and never commit the edited compose file to a public repo.",
+      "Start it bound to localhost and PROVE the binding: docker compose up -d, then curl http://127.0.0.1:7681 from the server should answer with ttyd's page. Then try http://YOUR-SERVER-PUBLIC-IP:7681 from elsewhere — it must NOT answer. If it does, a firewall or an earlier edit is exposing it; stop and fix that before continuing.",
+      "Put the reverse proxy in front, with HTTPS, as the only public door. A minimal Caddy example: shell.example.com { reverse_proxy 127.0.0.1:7681 } — Caddy fetches a certificate automatically. Strongly preferred on top of that: restrict the proxy site to your VPN's address range or your home IP (Caddy's @remote_ip matcher, or your firewall), so the login page is not even visible to the open internet. Two locks minimum: proxy HTTPS plus ttyd's own login; three is better.",
+      "Add the burglar alarm: install fail2ban on the host and point a jail at your proxy's access log (repeated 401s on the shell domain = ban), or enable your proxy's rate limiting for that site. Then test the whole path from your phone: open the URL, sign in, run ls, and confirm the shell answers. That phone test is the entire point of the exercise.",
+      "Write down the off switch somewhere you will find it at 2 a.m.: docker compose down (or systemctl stop ttyd) closes the door completely. When you stop needing browser access for a while, use it — an emergency exit you can close is better than one that stands open out of habit. Update the image monthly with docker compose pull && docker compose up -d, alongside your other stacks.",
+    ],
+    caveats: [
+      "A NAKED PUBLIC WEB TERMINAL IS HOW SERVERS GET OWNED. If this page teaches one sentence, it is that one. Port 7681 published to the internet with a password as its only defense will be found by scanners within hours and worked on, patiently, forever. Localhost binding plus a proxied, HTTPS, preferably VPN- or allowlist-gated door is not the paranoid version of this recipe — it IS the recipe.",
+      "SSH is usually the better tool, and this blueprint says so on purpose: key-based authentication, no web attack surface, and every client already has it. BREAK GLASS earns its place for the specific moments SSH is unavailable — a locked-down work machine, a phone, a borrowed laptop. If you have SSH, prefer SSH.",
+      "ttyd is read-only by default for a reason. The --writable flag in this compose is a deliberate choice, made loudly: a read-only terminal is a museum exhibit, but the moment you add --writable, the login password becomes a write key to the machine. Set it like one.",
+      "Basic auth is one lock, and browsers are sloppy with it (credentials linger in the tab's session). Pair it with the proxy layer — HTTPS always, an allowlist or VPN where possible — and close the tab when you are done. Never open this page on a machine you do not control, and never through a link someone sent you.",
+      "The container shell is not the host shell. The compose version opens a prompt inside a small container with nothing in it; that is a feature for learning and light work. Administering the host means the host install in step 2 — not a container with the host's filesystem mounted in, which is the worst of both worlds.",
+      "One client at a time is set on purpose (--max-clients 1). If a session is already open when you connect, that is worth a hard look before you assume it was you.",
+    ],
+  },
 ];
 
 export function getStack(slug: string): StackDef | undefined {
