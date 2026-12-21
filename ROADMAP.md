@@ -455,6 +455,18 @@ Next in the flagship queue, after PARTY LINE:
   surface, genuinely useful underneath — and every shared report card
   carries the lousuper.dev name into exactly the feeds we want to be in.
 
+## The search program — be the answer (decided 2026-12-20)
+
+North star (Louis): when anyone googles a how-to or a tool need, lousuper.dev is the site that comes up. The wedge against the incumbents (iLovePDF, Smallpdf, RapidTables) is structural: they upload your files and paywall the answer; we do neither, and they cannot copy that without breaking their own model. Every page leans on it: no uploads, no sign-up, no paywall, free forever.
+
+1. **Every tool page is a complete search asset.** The tool sits at the top, instant and unwalled. Below it: how-to steps, a plain-English explanation, and an FAQ — wrapped in HowTo / FAQPage / SoftwareApplication structured data so pages qualify for rich results and AI overviews. New tools are born in this template; existing pages get retrofitted.
+2. **Programmatic long tail.** Engines generate exact-match pages per query family: every converter pair (kg to lbs, PNG to JPG), every calculator variant, comparison pages. Hundreds of precise pages beat one vague one.
+3. **The how-to engine.** FIELD GUIDE guides are a production line, not a side feature: each guide targets a "how to…" query and ends at the tool that does it. Hub and spoke, internal links both ways.
+4. **The AI front.** Search is splitting in two; assistants are the other half. The MCP server (OPEN SESAME) and the public API (OPEN KITCHEN) exist so that when someone asks an AI how to do something, lousuper.dev is the tool it reaches for. Structured data and clean, factual page copy serve both fronts at once.
+5. **The striking-distance grind.** Search Console connected (DNS verification, Louis-approved record) plus a standing review cycle: find queries ranking 8–20, improve those pages, re-measure. Umami for behavior. This loop never ends; it is the siege engine.
+
+Honest expectations, on the record: incumbents hold decade-long backlink leads, so head terms are a siege measured in months, not a launch-week win. The long tail — specific, underserved, privacy-flavored queries — falls first, and the territory widens from there. Weekly shipping is the strategy's fuel: every new tool is new surface for search to find.
+
 ## Flagship #2 — SQUEEZE PLAY, the compression moonshot (decided 2026-12-20)
 
 Flagship #1 is PARTY LINE (private chat kit). Flagship #2 is compression — pursued honestly: no fictional algorithms, no cherry-picked numbers. Two acts:
