@@ -9,6 +9,11 @@ export interface PlayerState {
   queue: PlayTrack[];
   index: number;
   playing: boolean;
+  /** True while the element is waiting on the network (connecting, or a
+      stream that has stalled). The element does NOT fire "pause" when a
+      stream stalls, so without this the bar would keep claiming "playing"
+      over dead air. */
+  buffering: boolean;
   currentTime: number;
   duration: number;
   volume: number;
@@ -19,6 +24,7 @@ const IDLE: PlayerState = {
   queue: [],
   index: -1,
   playing: false,
+  buffering: false,
   currentTime: 0,
   duration: 0,
   volume: 0.9,
@@ -37,6 +43,12 @@ class PlayerEngine {
       audio.preload = "auto";
       audio.volume = this.snapshot.volume;
       audio.addEventListener("play", () => this.set({ playing: true, error: null }));
+      // "playing" fires when audio is actually rendering — including when a
+      // stalled stream recovers — so it, not "play", clears buffering.
+      audio.addEventListener("playing", () => this.set({ playing: true, buffering: false, error: null }));
+      // A stalled stream fires "waiting", never "pause": surface it so the
+      // bar stops showing a confident pause glyph over dead air.
+      audio.addEventListener("waiting", () => this.set({ buffering: true }));
       audio.addEventListener("pause", () => this.set({ playing: false }));
       audio.addEventListener("timeupdate", () => this.set({ currentTime: audio.currentTime }));
       audio.addEventListener("loadedmetadata", () =>
@@ -47,6 +59,7 @@ class PlayerEngine {
         if (!audio.src) return;
         this.set({
           playing: false,
+          buffering: false,
           error:
             "That stream went quiet — the station or file may be offline, or it refused the connection. Try another one.",
         });
@@ -81,10 +94,14 @@ class PlayerEngine {
     const audio = this.ensureAudio();
     if (!audio || queue.length === 0) return;
     const track = queue[Math.max(0, Math.min(index, queue.length - 1))];
-    this.set({ queue, index: queue.indexOf(track), currentTime: 0, duration: 0, error: null });
+    this.set({ queue, index: queue.indexOf(track), currentTime: 0, duration: 0, error: null, buffering: true });
     audio.src = track.src;
     void audio.play().catch(() => {
-      this.set({ playing: false, error: "The browser blocked or refused playback of that stream. Try another one." });
+      this.set({
+        playing: false,
+        buffering: false,
+        error: "The browser blocked or refused playback of that stream. Try another one.",
+      });
     });
   }
 
@@ -96,10 +113,29 @@ class PlayerEngine {
     const audio = this.ensureAudio();
     if (!audio || !this.current()) return;
     if (audio.paused) {
-      void audio.play().catch(() => this.set({ playing: false }));
+      void audio.play().catch(() => this.set({ playing: false, buffering: false }));
     } else {
       audio.pause();
     }
+  }
+
+  /** Rejoin the live edge. A live stream can't seek, but reloading its URL
+      drops the held buffer (and any stall) and reconnects at "now" — the
+      one transport action that means anything for radio. */
+  resync() {
+    const audio = this.ensureAudio();
+    const track = this.current();
+    if (!audio || !track) return;
+    this.set({ buffering: true, error: null, currentTime: 0, duration: 0 });
+    audio.src = track.src;
+    audio.load();
+    void audio.play().catch(() => {
+      this.set({
+        playing: false,
+        buffering: false,
+        error: "The browser blocked or refused playback of that stream. Try another one.",
+      });
+    });
   }
 
   next() {
@@ -113,8 +149,10 @@ class PlayerEngine {
     const { queue, index, currentTime } = this.snapshot;
     if (!audio || queue.length === 0) return;
     // Past the first few seconds, "previous" means "start this one over" —
-    // the behavior every music player taught us to expect.
-    if (currentTime > 4) {
+    // the behavior every music player taught us to expect. Live streams are
+    // exempt: their clock runs forever, so the restart shortcut would fire
+    // permanently and "previous station" could never be reached.
+    if (!this.current()?.live && currentTime > 4) {
       audio.currentTime = 0;
       return;
     }
@@ -142,7 +180,7 @@ class PlayerEngine {
       audio.removeAttribute("src");
       audio.load();
     }
-    this.set({ queue: [], index: -1, playing: false, currentTime: 0, duration: 0, error: null });
+    this.set({ queue: [], index: -1, playing: false, buffering: false, currentTime: 0, duration: 0, error: null });
   }
 }
 

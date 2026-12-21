@@ -18,6 +18,7 @@ import {
   parseStations,
   removeFromPlaylist,
   stationToTrack,
+  stationsToQueue,
   subsonicUrl,
   toggleId,
   unwrapSubsonic,
@@ -126,7 +127,7 @@ export function MusicRadio() {
 
   const favUuids = favorites.map((f) => f.uuid);
 
-  function stationRow(s: RadioStation) {
+  function stationRow(s: RadioStation, list: RadioStation[], index: number) {
     const track = stationToTrack(s);
     const isCurrent = currentId === track.id;
     const isFav = favUuids.includes(s.uuid);
@@ -134,7 +135,7 @@ export function MusicRadio() {
       <li key={s.uuid} className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 ${isCurrent ? "border-fuchsia-400/60 bg-fuchsia-400/10" : "border-line bg-pane"}`}>
         <button
           type="button"
-          onClick={() => (isCurrent ? player.toggle() : player.playTrack(track))}
+          onClick={() => (isCurrent ? player.toggle() : player.playQueue(stationsToQueue(list), index))}
           aria-label={`${isCurrent ? "Pause" : "Play"} ${s.name}`}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-fuchsia-400 text-sm text-void transition hover:bg-fuchsia-300"
         >
@@ -216,7 +217,7 @@ export function MusicRadio() {
       {favorites.length > 0 && (
         <section aria-label="Your favorite stations" className="space-y-2">
           <h3 className="font-display text-sm font-bold text-white">Your favorites</h3>
-          <ul className="space-y-2">{favorites.map(stationRow)}</ul>
+          <ul className="space-y-2">{favorites.map((s, i) => stationRow(s, favorites, i))}</ul>
         </section>
       )}
 
@@ -227,7 +228,7 @@ export function MusicRadio() {
         {!loading && stations.length === 0 && !error && (
           <p className="text-sm text-zinc-400">No stations matched. Loosen the search — or browse by genre alone.</p>
         )}
-        <ul className="space-y-2">{stations.map(stationRow)}</ul>
+        <ul className="space-y-2">{stations.map((s, i) => stationRow(s, stations, i))}</ul>
       </section>
       <p className="text-xs leading-relaxed text-zinc-500">
         The directory is Radio Browser, a free community project — stations are listed by its volunteers, and a listed

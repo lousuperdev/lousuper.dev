@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { player } from "@/lib/player";
-import { formatClock } from "@/lib/tools/music";
+import { canSeek, formatClock } from "@/lib/tools/music";
 
 const SOURCE_LABEL: Record<string, string> = {
   radio: "Radio",
@@ -27,6 +27,15 @@ export function MusicPlayerBar() {
   useEffect(() => {
     timeRef.current = state.currentTime;
   }, [state.currentTime]);
+
+  // "Re-sync to live" feedback: the tap gets a visible confirmation that
+  // fades after a couple of seconds, so the control never feels dead.
+  const [resyncedAt, setResyncedAt] = useState(0);
+  useEffect(() => {
+    if (!resyncedAt) return;
+    const t = setTimeout(() => setResyncedAt(0), 2600);
+    return () => clearTimeout(t);
+  }, [resyncedAt]);
 
   // Media Session: this is what makes web audio a real music app — the lock
   // screen, headphone buttons, and car controls show the track and drive
@@ -54,15 +63,23 @@ export function MusicPlayerBar() {
     ms.setActionHandler("pause", () => player.toggle());
     ms.setActionHandler("previoustrack", () => player.prev());
     ms.setActionHandler("nexttrack", () => player.next());
-    ms.setActionHandler("seekto", (details) => {
-      if (typeof details.seekTime === "number") player.seek(details.seekTime);
-    });
-    ms.setActionHandler("seekbackward", (details) => {
-      player.seek(Math.max(0, timeRef.current - (details.seekOffset ?? 10)));
-    });
-    ms.setActionHandler("seekforward", (details) => {
-      player.seek(timeRef.current + (details.seekOffset ?? 10));
-    });
+    if (track.live) {
+      // A live stream has no timeline: unregister the seek actions so the
+      // OS doesn't offer a scrubber that can only ever lie.
+      ms.setActionHandler("seekto", null);
+      ms.setActionHandler("seekbackward", null);
+      ms.setActionHandler("seekforward", null);
+    } else {
+      ms.setActionHandler("seekto", (details) => {
+        if (typeof details.seekTime === "number") player.seek(details.seekTime);
+      });
+      ms.setActionHandler("seekbackward", (details) => {
+        player.seek(Math.max(0, timeRef.current - (details.seekOffset ?? 10)));
+      });
+      ms.setActionHandler("seekforward", (details) => {
+        player.seek(timeRef.current + (details.seekOffset ?? 10));
+      });
+    }
     ms.setActionHandler("stop", () => player.stop());
   }, [track, state.playing]);
 
@@ -83,7 +100,7 @@ export function MusicPlayerBar() {
   }, [track, wholeSecond, state.duration]);
 
   if (!track) return null;
-  const seekable = !track.live && state.duration > 0;
+  const seekable = canSeek(track, state.duration);
 
   return (
     <>
@@ -109,6 +126,9 @@ export function MusicPlayerBar() {
               {track.artist ?? ""}
               {track.detail ? ` · ${track.detail}` : ""}
             </p>
+            {state.buffering && !state.error && (
+              <p className="mt-0.5 text-xs text-fuchsia-300">Connecting…</p>
+            )}
             {state.error && <p className="mt-0.5 text-xs text-red-300">{state.error}</p>}
           </div>
 
@@ -124,8 +144,8 @@ export function MusicPlayerBar() {
             <button
               type="button"
               onClick={() => player.toggle()}
-              aria-label={state.playing ? "Pause" : "Play"}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-fuchsia-400 text-lg font-bold text-void shadow-[0_0_18px_-4px_rgba(232,121,249,0.8)] transition hover:bg-fuchsia-300"
+              aria-label={state.buffering ? "Connecting" : state.playing ? "Pause" : "Play"}
+              className={`flex h-11 w-11 items-center justify-center rounded-full bg-fuchsia-400 text-lg font-bold text-void shadow-[0_0_18px_-4px_rgba(232,121,249,0.8)] transition hover:bg-fuchsia-300 ${state.buffering ? "animate-pulse" : ""}`}
             >
               {state.playing ? "⏸" : "▶"}
             </button>
@@ -143,17 +163,34 @@ export function MusicPlayerBar() {
             <span className="w-10 text-right font-mono text-xs text-zinc-400">
               {track.live ? "Live" : formatClock(state.currentTime)}
             </span>
-            <input
-              type="range"
-              min={0}
-              max={seekable ? state.duration : 1}
-              step={1}
-              value={seekable ? Math.min(state.currentTime, state.duration) : 0}
-              disabled={!seekable}
-              onChange={(e) => player.seek(Number(e.target.value))}
-              aria-label="Seek"
-              className="w-full accent-fuchsia-400 disabled:opacity-30"
-            />
+            {track.live ? (
+              // A live stream has nothing to seek along — the honest control
+              // is rejoining the live edge, which reloads the stream at "now".
+              <button
+                type="button"
+                onClick={() => {
+                  player.resync();
+                  setResyncedAt(Date.now());
+                }}
+                aria-label="Re-sync to the live edge"
+                className="flex items-center gap-1.5 rounded-full border border-line bg-pane2 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-zinc-200 transition hover:bg-pane3"
+              >
+                <span aria-hidden>⟳</span>
+                {resyncedAt ? "Back at the live edge ✓" : "Re-sync to live"}
+              </button>
+            ) : (
+              <input
+                type="range"
+                min={0}
+                max={seekable ? state.duration : 1}
+                step={1}
+                value={seekable ? Math.min(state.currentTime, state.duration) : 0}
+                disabled={!seekable}
+                onChange={(e) => player.seek(Number(e.target.value))}
+                aria-label="Seek"
+                className="w-full accent-fuchsia-400 disabled:opacity-30"
+              />
+            )}
             <span className="w-10 font-mono text-xs text-zinc-400">{track.live ? "" : formatClock(state.duration)}</span>
           </div>
 

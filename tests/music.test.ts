@@ -6,6 +6,8 @@ import {
   toggleId,
   parseStations,
   stationToTrack,
+  stationsToQueue,
+  canSeek,
   parseArchiveSearch,
   archivePlayableTracks,
   archiveStreamUrl,
@@ -115,6 +117,58 @@ describe("radio browser parsing", () => {
     const withIcon = parseStations([{ stationuuid: "u9", name: "Icon FM", url_resolved: "https://x.example/s", favicon: "https://x.example/f.png" }]);
     expect(stationToTrack(withIcon[0]).artwork).toBe("https://x.example/f.png");
     expect(stationToTrack(parseStations(raw)[0]).artwork).toBeUndefined();
+  });
+});
+
+describe("radio queue — the player bar steps between stations", () => {
+  const list = parseStations([
+    { stationuuid: "a", name: "Alpha", url_resolved: "https://a.example/stream" },
+    { stationuuid: "b", name: "Beta", url_resolved: "https://b.example/stream" },
+    { stationuuid: "c", name: "Gamma", url_resolved: "https://c.example/stream" },
+  ]);
+  it("builds the queue from the displayed list, in display order, all live", () => {
+    const queue = stationsToQueue(list);
+    expect(queue.map((t) => t.id)).toEqual(["radio:a", "radio:b", "radio:c"]);
+    expect(queue.map((t) => t.src)).toEqual(list.map((s) => s.url));
+    expect(queue.every((t) => t.live === true && t.source === "radio")).toBe(true);
+    expect(stationsToQueue([])).toEqual([]);
+  });
+  it("next from station i plays station i+1 — never the same station again", () => {
+    const queue = stationsToQueue(list);
+    // This is exactly the step the engine's next() performs.
+    expect(queue[stepIndex(queue.length, 0, 1)].id).toBe("radio:b");
+    expect(queue[stepIndex(queue.length, 1, 1)].id).toBe("radio:c");
+    // The old bug in miniature: a one-item queue steps back onto itself.
+    expect(stepIndex(1, 0, 1)).toBe(0);
+  });
+  it("prev from station i plays station i-1", () => {
+    const queue = stationsToQueue(list);
+    expect(queue[stepIndex(queue.length, 2, -1)].id).toBe("radio:b");
+    expect(queue[stepIndex(queue.length, 1, -1)].id).toBe("radio:a");
+  });
+  it("wraps at both ends — the engine's standing queue semantics", () => {
+    const queue = stationsToQueue(list);
+    expect(queue[stepIndex(queue.length, 2, 1)].id).toBe("radio:a");
+    expect(queue[stepIndex(queue.length, 0, -1)].id).toBe("radio:c");
+  });
+});
+
+describe("seekability — live streams are never seekable", () => {
+  const live: PlayTrack = { id: "radio:a", title: "Alpha", src: "https://a.example/s", source: "radio", live: true };
+  const finite: PlayTrack = { id: "archive:x:1.mp3", title: "One", src: "https://example.com/1.mp3", source: "archive" };
+  it("refuses live tracks no matter what the clock says", () => {
+    expect(canSeek(live, 0)).toBe(false);
+    expect(canSeek(live, 3600)).toBe(false);
+    expect(canSeek(live, Infinity)).toBe(false);
+  });
+  it("allows finite tracks once a real duration is known", () => {
+    expect(canSeek(finite, 187)).toBe(true);
+    expect(canSeek(finite, 0)).toBe(false);
+    expect(canSeek(finite, Number.NaN)).toBe(false);
+    expect(canSeek(finite, Infinity)).toBe(false);
+  });
+  it("handles no track at all", () => {
+    expect(canSeek(null, 100)).toBe(false);
   });
 });
 

@@ -200,6 +200,21 @@ export function stationToTrack(s: RadioStation): PlayTrack {
   };
 }
 
+/** The queue a station tap hands the player: the whole displayed list, in
+    display order, so next/previous step between STATIONS. (Playing a lone
+    track instead leaves next/prev stepping a one-item queue — they land
+    back on the same station and look broken.) */
+export function stationsToQueue(stations: RadioStation[]): PlayTrack[] {
+  return stations.map(stationToTrack);
+}
+
+/** Whether the player bar may offer seeking: a finite track with a known
+    duration. Live streams are never seekable — there is no "back" on live
+    radio, only rejoining the live edge. */
+export function canSeek(track: PlayTrack | null, duration: number): boolean {
+  return track !== null && !track.live && Number.isFinite(duration) && duration > 0;
+}
+
 // ---------------------------------------------------------------------------
 // THE VAULTS — Internet Archive (archive.org). advancedsearch finds audio
 // items; the metadata endpoint lists their files; playback streams from
