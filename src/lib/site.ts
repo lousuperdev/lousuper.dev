@@ -45,6 +45,16 @@ export const BTCPAY_TIP_URL = "";
  */
 export const LISTMONK_FORM_URL = "";
 
+/**
+ * Public status page URL — EMPTY until Louis's own Uptime Kuma instance
+ * is deployed (NIGHT WATCHMAN recipe in Stacks; the deployment waits on
+ * its DNS record). While empty, /status presents the uptime commitment
+ * and the monitoring approach without faking live data. When the
+ * instance is live, this holds its public status-page URL (on a
+ * lousuper.dev subdomain) and /status links straight to it.
+ */
+export const STATUS_URL = "";
+
 /** The kinds of client work the /hire brief form offers. */
 export const PROJECT_TYPES = [
   "A custom tool or automation",

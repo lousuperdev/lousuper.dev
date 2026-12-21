@@ -362,7 +362,7 @@ volumes:
 `# NIGHT WATCHMAN — Uptime Kuma
 services:
   uptime-kuma:
-    image: louislam/uptime-kuma:1
+    image: louislam/uptime-kuma:2
     restart: unless-stopped
     volumes:
       - kuma-data:/app/data

@@ -94,6 +94,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/acceptable-use" className="inline-block py-2 transition hover:text-cyan-300">Acceptable Use</Link>
               <Link href="/licenses" className="inline-block py-2 transition hover:text-cyan-300">Open-Source Licenses</Link>
             </nav>
+            <nav className="flex flex-wrap gap-x-4 gap-y-1" aria-label="About this site">
+              <Link href="/about" className="inline-block py-2 transition hover:text-cyan-300">About</Link>
+              <Link href="/changelog" className="inline-block py-2 transition hover:text-cyan-300">Changelog</Link>
+              <Link href="/roadmap" className="inline-block py-2 transition hover:text-cyan-300">Roadmap</Link>
+              <Link href="/contact" className="inline-block py-2 transition hover:text-cyan-300">Contact</Link>
+              <Link href="/security" className="inline-block py-2 transition hover:text-cyan-300">Security</Link>
+              <Link href="/press" className="inline-block py-2 transition hover:text-cyan-300">Press</Link>
+              <Link href="/status" className="inline-block py-2 transition hover:text-cyan-300">Status</Link>
+              <Link href="/api-docs" className="inline-block py-2 transition hover:text-cyan-300">API docs</Link>
+              <Link href="/dispatch" className="inline-block py-2 transition hover:text-cyan-300">The Dispatch</Link>
+            </nav>
             <p>Tools run locally in your browser by default — the few that talk to a server say so on their page.</p>
           </div>
         </footer>
