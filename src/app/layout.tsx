@@ -45,6 +45,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/workshops" className="transition hover:text-cyan-300">Workshops</Link>
               <Link href="/catalog" className="transition hover:text-cyan-300">Catalog</Link>
               <Link href="/feedback" className="transition hover:text-cyan-300">Report a bug · Share an idea</Link>
+              <Link href="/hire" className="transition hover:text-cyan-300">Work with me</Link>
+              <Link href="/tip" className="transition hover:text-cyan-300">Tip jar</Link>
               <Link href="/terms" className="transition hover:text-cyan-300">Terms</Link>
               <Link href="/privacy" className="transition hover:text-cyan-300">Privacy</Link>
               <Link href="/acceptable-use" className="transition hover:text-cyan-300">Acceptable Use</Link>
