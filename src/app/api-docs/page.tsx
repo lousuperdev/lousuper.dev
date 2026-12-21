@@ -135,8 +135,8 @@ export default function ApiDocsPage() {
             Encode or decode Base64 / Base64URL (UTF-8 aware). Body:{" "}
             <code className="font-display text-cyan-200">text</code> (required),{" "}
             <code className="font-display text-cyan-200">mode</code> —{" "}
-            <code className="font-display text-cyan-200">"encode"</code> or{" "}
-            <code className="font-display text-cyan-200">"decode"</code> (required), and optional{" "}
+            <code className="font-display text-cyan-200">&quot;encode&quot;</code> or{" "}
+            <code className="font-display text-cyan-200">&quot;decode&quot;</code> (required), and optional{" "}
             <code className="font-display text-cyan-200">urlSafe</code> boolean. Decode validates
             the alphabet strictly — invalid input is a 400, never a silent mangling.
           </p>
