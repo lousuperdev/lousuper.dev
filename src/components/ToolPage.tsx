@@ -6,6 +6,7 @@ import type { ToolDef } from "@/lib/registry";
 import { getCategory } from "@/lib/registry";
 import { TOOL_COMPONENTS } from "@/components/tools";
 import { CodenameBadge } from "@/components/CodenameBadge";
+import { TipJarPrompt } from "@/components/TipJar";
 import { AgeGate } from "@/components/AgeGate";
 import { MusicPlayerBar } from "@/components/MusicPlayer";
 import { useFavorites, useRecent } from "@/lib/useLocalTools";
@@ -104,13 +105,7 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
       <p className="font-display text-xs text-zinc-600">
         {tool.privacyNote ?? "Runs entirely in your browser — nothing you enter is uploaded or stored."}
       </p>
-      <p className="font-display text-xs text-zinc-500">
-        Free forever, like every tool here. If this one earned it, the{" "}
-        <Link href="/tip" className="text-cyan-300/90 underline decoration-cyan-300/30 underline-offset-2 transition hover:text-cyan-200">
-          tip jar
-        </Link>{" "}
-        is how the hosting bill gets paid.
-      </p>
+      <TipJarPrompt />
       {/* The Music workshop's player bar: the engine lives outside React,
           so playback continues while the visitor browses the workshop. */}
       {tool.category === "music" && <MusicPlayerBar />}

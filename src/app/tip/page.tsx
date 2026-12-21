@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BTCPAY_TIP_URL, GITHUB_SPONSORS_URL, KOFI_URL } from "@/lib/site";
+import { TipJarVisual } from "@/components/TipJar";
 
 export const metadata: Metadata = {
   title: "Tip jar — lousuper.dev",
@@ -74,13 +75,16 @@ function RailCard({ rail }: { rail: Rail }) {
 export default function TipPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-white">The tip jar</h1>
+      <div className="flex items-center gap-5">
+        <TipJarVisual className="h-24 w-24 shrink-0 sm:h-28 sm:w-28" />
+        <div>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-white">The tip jar</h1>
         <p className="mt-2 text-sm leading-relaxed text-zinc-400">
           Every tool on lousuper.dev is free — no accounts, no subscriptions, no paid tier, and that doesn&apos;t
           change whether you tip or not. Tips are gifts, never purchases: they unlock nothing, because there is
           nothing locked. If a tool saved you an hour, this page is simply where a thank-you can land.
-        </p>
+          </p>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">

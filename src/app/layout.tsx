@@ -3,6 +3,7 @@ import { Geist, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { CommandPalette } from "@/components/CommandPalette";
+import { JarIcon } from "@/components/icons";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const jetbrainsMono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
@@ -77,7 +78,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/catalog" className="inline-block py-2 transition hover:text-cyan-300">Catalog</Link>
               <Link href="/feedback" className="inline-block py-2 transition hover:text-cyan-300">Report a bug · Share an idea</Link>
               <Link href="/hire" className="inline-block py-2 transition hover:text-cyan-300">Work with me</Link>
-              <Link href="/tip" className="inline-block py-2 transition hover:text-cyan-300">Tip jar</Link>
+              <Link href="/tip" className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1.5 font-semibold text-amber-300 transition hover:bg-amber-400/20">
+                <JarIcon className="h-3.5 w-3.5" />
+                Tip jar
+              </Link>
               <Link href="/terms" className="inline-block py-2 transition hover:text-cyan-300">Terms</Link>
               <Link href="/privacy" className="inline-block py-2 transition hover:text-cyan-300">Privacy</Link>
               <Link href="/acceptable-use" className="inline-block py-2 transition hover:text-cyan-300">Acceptable Use</Link>
