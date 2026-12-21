@@ -62,7 +62,9 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
           <Component />
         </Suspense>
       </div>
-      <p className="font-display text-xs text-zinc-600">Runs entirely in your browser — nothing you enter is uploaded or stored.</p>
+      <p className="font-display text-xs text-zinc-600">
+        {tool.privacyNote ?? "Runs entirely in your browser — nothing you enter is uploaded or stored."}
+      </p>
     </div>
   );
 }

@@ -4,6 +4,9 @@ import { UrlTool, JwtDecoder, RegexTester, TimestampConverter } from "./group-b"
 import { CronBuilder, SubnetCalculator, ColorConverter, SqlFormatter } from "./group-c";
 import { MarkdownEditor, TextDiff, WordCounter, LoremIpsum, QrGenerator, GitignoreGenerator, SemverChecker } from "./group-d";
 import { PasswordGenerator, HashGenerator, HashIdentifier, PasswordStrength, EmailHeaderAnalyzer, IocExtractor, CspGenerator } from "./group-e";
+import { ErrorDecoder, ApiClient, CsvExplorer, SpeedTest, WhatsMyIp } from "./group-f";
+import { PaletteGenerator, ContrastChecker, GradientMaker, FaviconMaker, SocialCardMaker } from "./group-g";
+import { GitSimulator, RegexAdventure, LinuxTrainer, TypingRace } from "./group-h";
 
 /** Maps registry slugs to their components. Every registry slug must appear here. */
 export const TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -34,4 +37,18 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "email-header-analyzer": EmailHeaderAnalyzer,
   "ioc-extractor": IocExtractor,
   "csp-generator": CspGenerator,
+  "error-decoder": ErrorDecoder,
+  "api-client": ApiClient,
+  "csv-explorer": CsvExplorer,
+  "speed-test": SpeedTest,
+  "whats-my-ip": WhatsMyIp,
+  "palette-generator": PaletteGenerator,
+  "contrast-checker": ContrastChecker,
+  "gradient-maker": GradientMaker,
+  "favicon-maker": FaviconMaker,
+  "social-card-maker": SocialCardMaker,
+  "git-simulator": GitSimulator,
+  "regex-adventure": RegexAdventure,
+  "linux-trainer": LinuxTrainer,
+  "typing-race": TypingRace,
 };

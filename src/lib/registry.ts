@@ -9,6 +9,8 @@ export type CategoryId =
   | "it-admins"
   | "devops"
   | "web"
+  | "design-lab"
+  | "learning-arcade"
   | "data"
   | "qa"
   | "security"
@@ -29,6 +31,8 @@ export const CATEGORIES: Category[] = [
   { id: "it-admins", name: "IT Admins", tagline: "Networks, systems, and diagnostics", color: "#34d399" },
   { id: "devops", name: "DevOps & SRE", tagline: "Ship, schedule, and keep it running", color: "#fb923c" },
   { id: "web", name: "Web", tagline: "Build and polish for the browser", color: "#f472b6" },
+  { id: "design-lab", name: "Design Lab", tagline: "Color, contrast, and assets that ship", color: "#fb7185" },
+  { id: "learning-arcade", name: "Learning Arcade", tagline: "Learn by playing — git, regex, shell, speed", color: "#fde047" },
   { id: "data", name: "Data", tagline: "Query, clean, and convert data", color: "#60a5fa" },
   { id: "qa", name: "QA & Testing", tagline: "Test data, checks, and reports", color: "#a3e635" },
   { id: "security", name: "Security Lab", tagline: "Defensive analysis and hardening tools", color: "#ff00ff" },
@@ -45,6 +49,9 @@ export interface ToolDef {
   category: CategoryId;
   description: string;
   keywords: string[];
+  /** Overrides the default "runs entirely in your browser" note on the tool page,
+      for the few tools that deliberately talk to a server. */
+  privacyNote?: string;
 }
 
 export const TOOLS: ToolDef[] = [
@@ -58,8 +65,12 @@ export const TOOLS: ToolDef[] = [
   { slug: "text-diff", name: "Text Diff Checker", codename: "DIFF DETECTIVE", category: "developers", description: "Compare two texts line by line and highlight the changes.", keywords: ["diff", "compare", "text", "changes"] },
   { slug: "gitignore-generator", name: ".gitignore Generator", codename: "THE BOUNCER", category: "developers", description: "Build a .gitignore from templates for popular stacks.", keywords: ["gitignore", "git", "templates", "ignore"] },
   { slug: "semver-checker", name: "Semver Checker", codename: "VERSION VERDICT", category: "developers", description: "Validate, compare, and bump semantic versions; explain ranges.", keywords: ["semver", "version", "npm", "compare", "bump"] },
+  { slug: "error-decoder", name: "Error Decoder", codename: "PANIC BUTTON", category: "developers", description: "Paste a stack trace or error message — get a plain-English explanation, likely causes, and fixes.", keywords: ["error", "stack trace", "exception", "debug", "explain", "crash", "typeerror", "traceback"] },
+  { slug: "api-client", name: "API Client", codename: "KNOCK KNOCK", category: "developers", description: "A mini Postman in the browser: send HTTP requests and inspect responses, headers and all.", keywords: ["api", "http", "rest", "postman", "request", "fetch", "curl"], privacyNote: "Requests go straight from your browser to the URL you enter — they never pass through lousuper.dev. The target server will see your IP address, like any request you make." },
 
   { slug: "subnet-calculator", name: "Subnet Calculator", codename: "NET WEAVER", category: "it-admins", description: "Network, broadcast, host range, and mask details for any IPv4 CIDR.", keywords: ["subnet", "ip", "cidr", "netmask", "network", "ipv4"] },
+  { slug: "speed-test", name: "Internet Speed Test", codename: "FULL THROTTLE", category: "it-admins", description: "Measure ping, download, and upload against this site's own server — no third-party speed service involved.", keywords: ["speed", "bandwidth", "ping", "latency", "download", "upload", "mbps", "internet"], privacyNote: "The test talks only to lousuper.dev's own server: it downloads and uploads throwaway data to measure speed. Nothing is stored and no third-party speed service ever sees your connection." },
+  { slug: "whats-my-ip", name: "What's My IP", codename: "MIRROR MIRROR", category: "it-admins", description: "See your public IP and request headers exactly as servers see them.", keywords: ["ip", "address", "user agent", "headers", "whoami", "public ip", "browser"], privacyNote: "This tool asks lousuper.dev's server what it sees in your request — that is the entire point. The answer is shown to you and not stored." },
 
   { slug: "cron-builder", name: "Cron Builder & Explainer", codename: "TIME BANDIT", category: "devops", description: "Build cron expressions visually and translate them to plain English.", keywords: ["cron", "schedule", "crontab", "job", "timer"] },
 
@@ -68,7 +79,19 @@ export const TOOLS: ToolDef[] = [
   { slug: "lorem-ipsum", name: "Lorem Ipsum Generator", codename: "LATIN LOVER", category: "web", description: "Generate placeholder text by paragraph, sentence, or word.", keywords: ["lorem", "ipsum", "placeholder", "dummy", "text"] },
   { slug: "csp-generator", name: "CSP Generator", codename: "GATEKEEPER", category: "security", description: "Build a Content Security Policy header with security warnings.", keywords: ["csp", "content security policy", "headers", "security", "xss"] },
 
+  { slug: "palette-generator", name: "Palette Generator", codename: "RAINBOW FACTORY", category: "design-lab", description: "Build five-color palettes from any base color using classic harmony rules, with CSS export.", keywords: ["palette", "color", "harmony", "swatch", "scheme", "css variables"] },
+  { slug: "contrast-checker", name: "Contrast Checker", codename: "EYE EXAM", category: "design-lab", description: "Check text/background pairs against WCAG AA and AAA contrast rules with real ratio math.", keywords: ["contrast", "wcag", "accessibility", "a11y", "aa", "aaa", "ratio"] },
+  { slug: "gradient-maker", name: "Gradient Maker", codename: "SUNSET MACHINE", category: "design-lab", description: "Design linear and radial CSS gradients with live preview and copy-ready code.", keywords: ["gradient", "css", "background", "linear", "radial", "fade"] },
+  { slug: "favicon-maker", name: "Favicon Maker", codename: "SHRINK RAY", category: "design-lab", description: "Turn a letter or an uploaded image into a full favicon set: PNG sizes plus a real .ico file.", keywords: ["favicon", "icon", "ico", "png", "browser tab", "apple touch"] },
+  { slug: "social-card-maker", name: "Social Card Maker", codename: "CARD SHARK", category: "design-lab", description: "Design 1200×630 Open Graph / social cards on a canvas and download the PNG.", keywords: ["social", "card", "open graph", "og image", "twitter", "share", "banner"] },
+
+  { slug: "git-simulator", name: "Visual Git Simulator", codename: "BRANCH MANAGER", category: "learning-arcade", description: "Commit, branch, and merge on a live graph until branching models click — safely, with nothing to break.", keywords: ["git", "branch", "merge", "commit", "learn", "visual", "tutorial"] },
+  { slug: "regex-adventure", name: "Regex Adventure", codename: "PATTERN QUEST", category: "learning-arcade", description: "A level-based quest that teaches regular expressions one puzzle at a time.", keywords: ["regex", "game", "learn", "quest", "levels", "puzzle", "pattern"] },
+  { slug: "linux-trainer", name: "Linux Command Trainer", codename: "SHELL SCHOOL", category: "learning-arcade", description: "Guided missions in a simulated terminal: a fake filesystem you can explore, move, and break safely.", keywords: ["linux", "shell", "terminal", "bash", "learn", "commands", "cli", "missions"] },
+  { slug: "typing-race", name: "Code Typing Race", codename: "KEYBOARD DERBY", category: "learning-arcade", description: "Race real code snippets and get your words-per-minute and accuracy, live.", keywords: ["typing", "speed", "wpm", "race", "practice", "keyboard", "game"] },
+
   { slug: "json-csv-converter", name: "JSON ↔ CSV Converter", codename: "TABLE TURNER", category: "data", description: "Convert JSON arrays to CSV and CSV back to JSON.", keywords: ["csv", "json", "convert", "spreadsheet", "export"] },
+  { slug: "csv-explorer", name: "CSV Explorer", codename: "GRID RUNNER", category: "data", description: "Open a CSV like a spreadsheet: sortable, filterable table with per-column statistics and export.", keywords: ["csv", "spreadsheet", "table", "explore", "filter", "sort", "statistics", "data"] },
   { slug: "sql-formatter", name: "SQL Formatter", codename: "CAPS LOCK", category: "data", description: "Format SQL queries with keyword casing and clause layout.", keywords: ["sql", "format", "query", "beautify", "database"] },
 
   { slug: "password-generator", name: "Password Generator", codename: "VAULT VIPER", category: "security", description: "Generate strong random passwords with configurable rules.", keywords: ["password", "generate", "random", "secure"] },
