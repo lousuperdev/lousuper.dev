@@ -33,6 +33,7 @@ export default async function WorkshopPage({ params }: { params: Promise<{ slug:
   if (!category) notFound();
 
   const tools = toolsByCategory(category.id);
+  const games = tools.filter((t) => t.game);
   const toolSlugs = new Set(tools.map((t) => t.slug));
   const guides = tools.filter((t) => t.howTo && t.howTo.length > 0);
   const kits = KITS.filter((k) => k.toolSlugs.some((s) => toolSlugs.has(s)));
@@ -86,6 +87,37 @@ export default async function WorkshopPage({ params }: { params: Promise<{ slug:
       </div>
 
       <WorkshopTools tools={tools} />
+
+      {games.length > 0 && (
+        <section aria-label={`Games in the ${category.name} workshop`} className="rounded-xl border border-line bg-pane/50 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-base font-bold text-zinc-100">In this workshop&apos;s arcade cabinet</h2>
+            <Link
+              href={`/workshops/${category.id}/games`}
+              className="rounded-md px-3.5 py-2 font-display text-sm font-semibold text-void transition hover:opacity-90"
+              style={{ background: category.color }}
+            >
+              Open the cabinet →
+            </Link>
+          </div>
+          <p className="mt-1 text-sm text-zinc-400">
+            Games that live on this shelf — they also sit in the tool index above, like every tool here.
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {games.map((t) => (
+              <li key={t.slug}>
+                <Link
+                  href={`/tools/${t.slug}`}
+                  className="inline-block rounded-full border px-3 py-1.5 font-display text-sm text-zinc-200 transition hover:text-zinc-50"
+                  style={{ borderColor: `${category.color}66` }}
+                >
+                  {t.name} — {t.codename}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {guides.length > 0 && (
         <section aria-label="How-to guides in this workshop" className="rounded-xl border border-line bg-pane/50 p-4 sm:p-5">
