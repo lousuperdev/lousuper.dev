@@ -43,6 +43,9 @@ import { FileHandoff } from "./group-handoff";
 import { Concierge } from "./group-concierge";
 import { PercentageCalculator, UnitConverter, CaseConverter, YamlJsonConverter, DnsLookup, ExpenseSplitter } from "./group-nightshift";
 import { MockDataGenerator, NameGenerator, FancyTextGenerator, TextTransformer } from "./group-textgen";
+import { MarketplaceFeeCalculator, ProfitPricingCalculator, EtsyTitleTagBuilder, ListingCsvMapper, BreakEvenCalculator, QuoteEstimateBuilder, ReviewResponseComposer, PackingSlipGenerator } from "./group-sellers";
+import { TrackingDetective, UspsPriceLookup, DimWeightCalculator, FreightClassEstimator, CustomsHelper, TransitTimeEstimator } from "./group-shipping";
+import { MarginPanic, StockroomStacker } from "./group-sellers-games";
 
 /** Maps registry slugs to their components. Every registry slug must appear here. */
 export const TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -50,6 +53,22 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "name-generator": NameGenerator,
   "fancy-text-generator": FancyTextGenerator,
   "text-transformer": TextTransformer,
+  "marketplace-fee-calculator": MarketplaceFeeCalculator,
+  "profit-pricing-calculator": ProfitPricingCalculator,
+  "etsy-title-tag-builder": EtsyTitleTagBuilder,
+  "listing-csv-mapper": ListingCsvMapper,
+  "break-even-calculator": BreakEvenCalculator,
+  "quote-estimate-builder": QuoteEstimateBuilder,
+  "review-response-composer": ReviewResponseComposer,
+  "packing-slip-generator": PackingSlipGenerator,
+  "tracking-detective": TrackingDetective,
+  "usps-price-lookup": UspsPriceLookup,
+  "dim-weight-calculator": DimWeightCalculator,
+  "freight-class-estimator": FreightClassEstimator,
+  "customs-helper": CustomsHelper,
+  "transit-time-estimator": TransitTimeEstimator,
+  "margin-panic": MarginPanic,
+  "stockroom-stacker": StockroomStacker,
 
   "percentage-calculator": PercentageCalculator,
   "unit-converter": UnitConverter,

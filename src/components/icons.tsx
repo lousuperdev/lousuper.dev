@@ -228,6 +228,15 @@ export function RedTapeIcon(props: IconProps) {
   );
 }
 
+export function SellersIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3.5 3.5H11l9.5 9.5a2 2 0 0 1 0 2.8l-4.7 4.7a2 2 0 0 1-2.8 0L3.5 11V3.5Z" />
+      <circle cx="8" cy="8" r="1.8" />
+    </svg>
+  );
+}
+
 export function JarIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
@@ -261,6 +270,7 @@ export const CATEGORY_ICONS: Record<CategoryId, (props: IconProps) => React.Reac
   "access-shelf": AccessShelfIcon,
   crypto: CryptoIcon,
   "red-tape": RedTapeIcon,
+  sellers: SellersIcon,
 };
 
 /** The workshop's glyph in its neon color, on a tinted tile. */
