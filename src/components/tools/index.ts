@@ -43,6 +43,7 @@ import { TheCheckup } from "./group-checkup";
 import { FileHandoff } from "./group-handoff";
 import { Concierge } from "./group-concierge";
 import { PercentageCalculator, UnitConverter, CaseConverter, YamlJsonConverter, DnsLookup, ExpenseSplitter } from "./group-nightshift";
+import { BatchRenamer, FileChecksum, FileSplitterJoiner, ArchiveStudio, FileInspector } from "./group-filetools";
 import { MockDataGenerator, NameGenerator, FancyTextGenerator, TextTransformer } from "./group-textgen";
 import { MarketplaceFeeCalculator, ProfitPricingCalculator, EtsyTitleTagBuilder, ListingCsvMapper, BreakEvenCalculator, QuoteEstimateBuilder, ReviewResponseComposer, PackingSlipGenerator } from "./group-sellers";
 import { TrackingDetective, UspsPriceLookup, DimWeightCalculator, FreightClassEstimator, CustomsHelper, TransitTimeEstimator } from "./group-shipping";
@@ -71,6 +72,11 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "margin-panic": MarginPanic,
   "stockroom-stacker": StockroomStacker,
 
+  "batch-file-renamer": BatchRenamer,
+  "file-checksum": FileChecksum,
+  "file-splitter-joiner": FileSplitterJoiner,
+  "archive-studio": ArchiveStudio,
+  "file-inspector": FileInspector,
   "percentage-calculator": PercentageCalculator,
   "unit-converter": UnitConverter,
   "case-converter": CaseConverter,
