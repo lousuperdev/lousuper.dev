@@ -6,7 +6,6 @@ import { recordSearchServer } from "@/lib/searchStatsStore";
 // result count. Anything else in the body is ignored — no IP, user agent,
 // or identifier is read from the request or stored, ever.
 
-export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
