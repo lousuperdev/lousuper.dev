@@ -44,6 +44,7 @@ import { FileHandoff } from "./group-handoff";
 import { Concierge } from "./group-concierge";
 import { PercentageCalculator, UnitConverter, CaseConverter, YamlJsonConverter, DnsLookup, ExpenseSplitter } from "./group-nightshift";
 import { BatchRenamer, FileChecksum, FileSplitterJoiner, ArchiveStudio, FileInspector } from "./group-filetools";
+import { EmailSignature, MeetingKit, OutOfOffice, MailMergeLite, LabelPrinter, BusinessDays, TimesheetBuilder } from "./group-office";
 import { MockDataGenerator, NameGenerator, FancyTextGenerator, TextTransformer } from "./group-textgen";
 import { MarketplaceFeeCalculator, ProfitPricingCalculator, EtsyTitleTagBuilder, ListingCsvMapper, BreakEvenCalculator, QuoteEstimateBuilder, ReviewResponseComposer, PackingSlipGenerator } from "./group-sellers";
 import { TrackingDetective, UspsPriceLookup, DimWeightCalculator, FreightClassEstimator, CustomsHelper, TransitTimeEstimator } from "./group-shipping";
@@ -77,6 +78,13 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "file-splitter-joiner": FileSplitterJoiner,
   "archive-studio": ArchiveStudio,
   "file-inspector": FileInspector,
+  "email-signature-generator": EmailSignature,
+  "meeting-kit": MeetingKit,
+  "out-of-office-composer": OutOfOffice,
+  "mail-merge-lite": MailMergeLite,
+  "label-envelope-printer": LabelPrinter,
+  "business-days-calculator": BusinessDays,
+  "timesheet-builder": TimesheetBuilder,
   "percentage-calculator": PercentageCalculator,
   "unit-converter": UnitConverter,
   "case-converter": CaseConverter,
