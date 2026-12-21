@@ -77,7 +77,7 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
             type="button"
             onClick={() => toggle(tool.slug)}
             aria-pressed={isFav}
-            className={`rounded-full border px-3 py-1 font-display text-xs font-medium transition ${isFav ? "border-amber-400/60 bg-amber-400/10 text-amber-300" : "border-line text-zinc-300 hover:bg-pane2"}`}
+            className={`min-h-9 rounded-full border px-3 py-2 font-display text-xs font-medium transition ${isFav ? "border-amber-400/60 bg-amber-400/10 text-amber-300" : "border-line text-zinc-300 hover:bg-pane2"}`}
           >
             {isFav ? "★ Favorited" : "☆ Add to favorites"}
           </button>
@@ -87,10 +87,7 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
         </p>
         <p className="mt-2 max-w-2xl text-sm text-zinc-400">{tool.description}</p>
       </div>
-      <div
-        className="rounded-xl border border-line bg-pane/50 p-4 sm:p-6"
-        style={{ boxShadow: `0 0 40px -18px ${category.color}` }}
-      >
+      <div className="rounded-xl border border-line bg-pane/50 p-4 sm:p-6">
         {/* Several tools seed their initial state from randomness or the
             current time; the Suspense boundary keeps static prerendering
             from evaluating those values on the server. */}

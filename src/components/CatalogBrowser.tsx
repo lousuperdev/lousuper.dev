@@ -69,7 +69,7 @@ export function CatalogBrowser() {
             type="button"
             onClick={() => setFilter("all")}
             aria-pressed={filter === "all"}
-            className={`rounded-full border px-3 py-1.5 font-display text-sm transition ${
+            className={`min-h-11 rounded-full border px-3.5 py-2.5 font-display text-sm transition ${
               filter === "all"
                 ? "border-cyan-400/70 bg-cyan-400/10 text-cyan-200"
                 : "border-line bg-pane/70 text-zinc-300 hover:text-cyan-200"
@@ -86,7 +86,7 @@ export function CatalogBrowser() {
                 type="button"
                 onClick={() => setFilter(active ? "all" : cat.id)}
                 aria-pressed={active}
-                className="rounded-full border px-3 py-1.5 font-display text-sm transition"
+                className="min-h-11 rounded-full border px-3.5 py-2.5 font-display text-sm transition"
                 style={
                   active
                     ? { borderColor: `${cat.color}b3`, backgroundColor: `${cat.color}1f`, color: cat.color }
@@ -112,7 +112,7 @@ export function CatalogBrowser() {
                 type="button"
                 onClick={() => setGrouping(value)}
                 aria-pressed={grouping === value}
-                className={`rounded-md border px-2.5 py-1 font-display text-xs transition ${
+                className={`min-h-11 rounded-md border px-3 py-2.5 font-display text-xs transition ${
                   grouping === value
                     ? "border-cyan-400/70 bg-cyan-400/10 text-cyan-200"
                     : "border-line bg-pane/70 text-zinc-400 hover:text-zinc-200"
@@ -139,12 +139,9 @@ export function CatalogBrowser() {
         <div className="space-y-10">
           {live.map((cat) => (
             <section key={cat.id} aria-label={cat.name}>
-              <div
-                className="mb-4 rounded-xl border border-line px-4 py-3"
-                style={{ background: `linear-gradient(100deg, ${cat.color}24, transparent 62%)` }}
-              >
+              <div className="mb-4 rounded-xl border border-line bg-pane/60 px-4 py-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h2 className="font-display text-lg font-bold" style={{ color: cat.color }}>
+                  <h2 className="font-display text-lg font-bold text-zinc-50">
                     <span aria-hidden className="mr-2 text-zinc-500">~/</span>
                     {cat.name}
                   </h2>

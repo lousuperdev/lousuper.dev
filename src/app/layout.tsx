@@ -32,7 +32,38 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/kits" className="transition hover:text-cyan-300">Kits</Link>
               <Link href="/request" className="transition hover:text-cyan-300">Request a tool</Link>
             </nav>
-            <div className="ml-auto">
+            <div className="ml-auto flex items-center gap-2">
+              {/* Mobile nav: the desktop nav is hidden below md, so phones get
+                  a 44px menu button with the same five destinations. A plain
+                  <details> keeps it working without client JS. */}
+              <details className="relative md:hidden">
+                <summary
+                  aria-label="Open navigation menu"
+                  className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-line bg-field px-3.5 font-display text-sm text-zinc-200 transition hover:bg-pane2 [&::-webkit-details-marker]:hidden"
+                >
+                  Menu
+                </summary>
+                <nav
+                  aria-label="Mobile"
+                  className="absolute right-0 top-12 z-50 w-56 rounded-xl border border-line bg-pane p-2 shadow-2xl"
+                >
+                  {[
+                    ["/workshops", "Workshops"],
+                    ["/catalog", "Catalog"],
+                    ["/stacks", "Stacks"],
+                    ["/kits", "Kits"],
+                    ["/request", "Request a tool"],
+                  ].map(([href, label]) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      className="block rounded-lg px-3 py-3 font-display text-sm text-zinc-200 transition hover:bg-pane2 hover:text-cyan-200"
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </nav>
+              </details>
               <CommandPalette />
             </div>
           </div>
@@ -41,16 +72,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <footer className="border-t border-line py-8">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-display text-xs text-zinc-500 sm:px-6">
             <p>lousuper.dev — tools for developers, IT admins, and everyone who builds.</p>
-            <nav className="flex flex-wrap gap-4" aria-label="Footer">
-              <Link href="/workshops" className="transition hover:text-cyan-300">Workshops</Link>
-              <Link href="/catalog" className="transition hover:text-cyan-300">Catalog</Link>
-              <Link href="/feedback" className="transition hover:text-cyan-300">Report a bug · Share an idea</Link>
-              <Link href="/hire" className="transition hover:text-cyan-300">Work with me</Link>
-              <Link href="/tip" className="transition hover:text-cyan-300">Tip jar</Link>
-              <Link href="/terms" className="transition hover:text-cyan-300">Terms</Link>
-              <Link href="/privacy" className="transition hover:text-cyan-300">Privacy</Link>
-              <Link href="/acceptable-use" className="transition hover:text-cyan-300">Acceptable Use</Link>
-              <Link href="/licenses" className="transition hover:text-cyan-300">Open-Source Licenses</Link>
+            <nav className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Footer">
+              <Link href="/workshops" className="inline-block py-2 transition hover:text-cyan-300">Workshops</Link>
+              <Link href="/catalog" className="inline-block py-2 transition hover:text-cyan-300">Catalog</Link>
+              <Link href="/feedback" className="inline-block py-2 transition hover:text-cyan-300">Report a bug · Share an idea</Link>
+              <Link href="/hire" className="inline-block py-2 transition hover:text-cyan-300">Work with me</Link>
+              <Link href="/tip" className="inline-block py-2 transition hover:text-cyan-300">Tip jar</Link>
+              <Link href="/terms" className="inline-block py-2 transition hover:text-cyan-300">Terms</Link>
+              <Link href="/privacy" className="inline-block py-2 transition hover:text-cyan-300">Privacy</Link>
+              <Link href="/acceptable-use" className="inline-block py-2 transition hover:text-cyan-300">Acceptable Use</Link>
+              <Link href="/licenses" className="inline-block py-2 transition hover:text-cyan-300">Open-Source Licenses</Link>
             </nav>
             <p>Tools run locally in your browser by default — the few that talk to a server say so on their page.</p>
           </div>

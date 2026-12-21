@@ -17,7 +17,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
           setCopied(false);
         }
       }}
-      className="rounded-md border border-line bg-pane2 px-3 py-1.5 font-display text-xs font-medium text-zinc-200 transition hover:bg-pane3 disabled:cursor-not-allowed disabled:opacity-40"
+      className="min-h-9 rounded-md border border-line bg-pane2 px-3 py-2 font-display text-xs font-medium text-zinc-200 transition hover:bg-pane3 disabled:cursor-not-allowed disabled:opacity-40"
     >
       {copied ? "Copied" : label}
     </button>
@@ -48,7 +48,7 @@ export function DownloadButton({
         a.click();
         URL.revokeObjectURL(url);
       }}
-      className="rounded-md border border-line bg-pane2 px-3 py-1.5 font-display text-xs font-medium text-zinc-200 transition hover:bg-pane3 disabled:cursor-not-allowed disabled:opacity-40"
+      className="min-h-9 rounded-md border border-line bg-pane2 px-3 py-2 font-display text-xs font-medium text-zinc-200 transition hover:bg-pane3 disabled:cursor-not-allowed disabled:opacity-40"
     >
       {label}
     </button>
@@ -70,8 +70,8 @@ export function ActionButton({
       onClick={onClick}
       className={
         primary
-          ? "rounded-md bg-cyan-400 px-4 py-2 font-display text-sm font-semibold text-void shadow-[0_0_18px_-4px_rgba(34,211,238,0.7)] transition hover:bg-cyan-300"
-          : "rounded-md border border-line bg-pane2 px-4 py-2 font-display text-sm font-medium text-zinc-200 transition hover:bg-pane3"
+          ? "min-h-11 rounded-md bg-cyan-400 px-4 py-2.5 font-display text-sm font-semibold text-void shadow-[0_0_18px_-4px_rgba(34,211,238,0.7)] transition hover:bg-cyan-300"
+          : "min-h-11 rounded-md border border-line bg-pane2 px-4 py-2.5 font-display text-sm font-medium text-zinc-200 transition hover:bg-pane3"
       }
     >
       {children}
@@ -79,10 +79,14 @@ export function ActionButton({
   );
 }
 
+/* Form floor (night-shift declutter): shared controls render at 16px and at
+   least 44px tall. Below 16px, iOS Safari auto-zooms the page on focus —
+   the coarse-pointer guard in globals.css is the backstop, these classes
+   are the fix at the source. */
 export const textareaClass =
-  "w-full rounded-lg border border-line bg-field p-3 font-mono text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400";
+  "w-full rounded-lg border border-line bg-field p-3 font-mono text-base text-zinc-100 placeholder-zinc-500 outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400";
 export const inputClass =
-  "w-full rounded-lg border border-line bg-field px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400";
+  "min-h-11 w-full rounded-lg border border-line bg-field px-3 py-2.5 text-base text-zinc-100 placeholder-zinc-500 outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400";
 export const labelClass = "mb-1.5 block font-display text-xs font-semibold uppercase tracking-widest text-zinc-400";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {

@@ -18,14 +18,9 @@ export function WorkshopCard({ category }: { category: Category }) {
         className="pointer-events-none absolute inset-0 rounded-xl opacity-0 transition duration-200 group-hover:opacity-100"
         style={{ border: `1px solid ${category.color}`, boxShadow: `0 0 28px -6px ${category.color}, inset 0 0 18px -12px ${category.color}` }}
       />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-10 opacity-70"
-        style={{ background: `linear-gradient(180deg, ${category.color}26, transparent)` }}
-      />
       <div className="relative">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h3 className="font-display text-base font-bold" style={{ color: category.color }}>
+          <h3 className="font-display text-base font-bold text-zinc-50">
             <span aria-hidden className="mr-1.5 text-zinc-500">~/</span>
             {category.name}
           </h3>
@@ -35,7 +30,7 @@ export function WorkshopCard({ category }: { category: Category }) {
         </div>
         <p className="mt-1 text-sm leading-relaxed text-zinc-400">{category.tagline}</p>
         {examples.length > 0 && (
-          <p className="mt-3 font-display text-xs leading-relaxed text-zinc-500">
+          <p className="mt-3 text-xs leading-relaxed text-zinc-500">
             {examples.map((t) => t.name).join(" · ")}
             {tools.length > examples.length && <span className="text-zinc-400"> · +{tools.length - examples.length} more</span>}
           </p>

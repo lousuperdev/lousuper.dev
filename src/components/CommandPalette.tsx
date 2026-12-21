@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { searchTools, getCategory } from "@/lib/registry";
+import { searchTools, getCategory, TOOLS } from "@/lib/registry";
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -51,12 +51,12 @@ export function CommandPalette() {
       <button
         type="button"
         onClick={openPalette}
-        className="flex min-h-9 items-center gap-2 rounded-lg border border-line bg-field px-3 py-1.5 font-display text-sm text-zinc-400 transition hover:bg-pane2"
+        className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-field px-3 py-2 font-display text-sm text-zinc-400 transition hover:bg-pane2"
         aria-label="Open tool search (Control K)"
       >
         <span className="hidden whitespace-nowrap sm:inline">Search tools…</span>
         <span className="whitespace-nowrap sm:hidden">Search</span>
-        <kbd className="whitespace-nowrap rounded border border-line bg-pane2 px-1.5 font-mono text-[11px] text-zinc-300">Ctrl K</kbd>
+        <kbd className="whitespace-nowrap rounded border border-line bg-pane2 px-1.5 font-mono text-xs text-zinc-300">Ctrl K</kbd>
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-24" role="dialog" aria-modal="true" aria-label="Tool search" onClick={closePalette}>
@@ -72,7 +72,7 @@ export function CommandPalette() {
                 if (e.key === "ArrowUp") { e.preventDefault(); setIndex((i) => Math.max(i - 1, 0)); }
                 if (e.key === "Enter" && results[index]) go(results[index].slug);
               }}
-              placeholder="Type to search 27 tools…"
+              placeholder={`Type to search ${TOOLS.length} tools…`}
               className="w-full bg-transparent px-3 py-3.5 font-display text-base text-zinc-100 outline-none placeholder:text-zinc-500"
               aria-label="Search tools"
             />
@@ -90,10 +90,10 @@ export function CommandPalette() {
                     aria-selected={i === index}
                   >
                     <span>
-                      <span className="block font-display text-sm font-semibold text-zinc-100">{t.name} <span className="ml-1 text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: getCategory(t.category).color }}>{t.codename}</span></span>
+                      <span className="block font-display text-sm font-semibold text-zinc-100">{t.name} <span className="ml-1 text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: getCategory(t.category).color }}>{t.codename}</span></span>
                       <span className="block text-xs text-zinc-500">{t.description}</span>
                     </span>
-                    <span className="ml-3 shrink-0 rounded-full bg-pane2 px-2 py-0.5 font-display text-[11px] text-zinc-400">{getCategory(t.category).name}</span>
+                    <span className="ml-3 shrink-0 rounded-full bg-pane2 px-2 py-0.5 font-display text-xs text-zinc-400">{getCategory(t.category).name}</span>
                   </button>
                 </li>
               ))}

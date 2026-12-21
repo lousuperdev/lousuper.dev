@@ -26,13 +26,13 @@ export function ToolCard({
         onClick={onToggleFav}
         aria-label={isFav ? `Remove ${tool.name} from favorites` : `Add ${tool.name} to favorites`}
         aria-pressed={isFav}
-        className={`absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center text-lg leading-none ${isFav ? "text-amber-400" : "text-zinc-600 hover:text-amber-300"}`}
+        className={`absolute right-1 top-1 z-10 flex h-11 w-11 items-center justify-center text-lg leading-none ${isFav ? "text-amber-400" : "text-zinc-600 hover:text-amber-300"}`}
       >
         {isFav ? "★" : "☆"}
       </button>
-      <Link href={`/tools/${tool.slug}`} className="relative block pr-8">
+      <Link href={`/tools/${tool.slug}`} className="relative block pr-12">
         <span aria-hidden className="mb-2 block h-1 w-10 rounded-full" style={{ background: `linear-gradient(90deg, ${color}, transparent)` }} />
-        <h3 className="font-display text-[15px] font-bold text-zinc-50">{tool.name}</h3>
+        <h3 className="font-display text-base font-bold text-zinc-50">{tool.name}</h3>
         <p className="mt-1 text-sm leading-relaxed text-zinc-400">{tool.description}</p>
         <p className="mt-3">
           <CodenameBadge tool={tool} />

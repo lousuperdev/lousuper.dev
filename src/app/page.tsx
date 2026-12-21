@@ -127,21 +127,15 @@ export default function HomePage() {
             {featuredStack && (
               <Link
                 href={`/stacks/${featuredStack.slug}`}
-                className="group relative mb-3 block overflow-hidden rounded-xl border border-fuchsia-500/40 bg-pane p-5 transition duration-200 hover:-translate-y-0.5"
-                style={{ boxShadow: "0 0 44px -16px rgba(232,121,249,0.55)" }}
+                className="group relative mb-3 block overflow-hidden rounded-xl border border-fuchsia-500/40 bg-pane/80 p-4 transition duration-200 hover:-translate-y-0.5 hover:bg-pane"
               >
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0"
-                  style={{ background: "linear-gradient(110deg, rgba(232,121,249,0.14), rgba(34,211,238,0.08) 55%, transparent)" }}
-                />
                 <div className="relative space-y-2">
                   <p>
-                    <span className="rounded-full bg-fuchsia-500/15 px-2.5 py-0.5 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-fuchsia-300 shadow-[inset_0_0_0_1px_rgba(232,121,249,0.45)]">
+                    <span className="rounded-full bg-fuchsia-500/15 px-2.5 py-0.5 font-display text-xs font-semibold uppercase tracking-[0.2em] text-fuchsia-300 shadow-[inset_0_0_0_1px_rgba(232,121,249,0.45)]">
                       ★ Featured blueprint — Stacks
                     </span>
                   </p>
-                  <h3 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">{featuredStack.name}</h3>
+                  <h3 className="font-display text-base font-bold tracking-tight text-white">{featuredStack.name}</h3>
                   <p className="max-w-2xl text-sm leading-relaxed text-zinc-300">{featuredStack.tagline}</p>
                   <p className="font-display text-sm font-semibold text-fuchsia-300">
                     Read the blueprint <span aria-hidden>→</span>
@@ -166,7 +160,7 @@ export default function HomePage() {
                 className="group relative block rounded-xl border border-line bg-pane/80 p-4 transition duration-200 hover:-translate-y-0.5 hover:bg-pane"
               >
                 <span aria-hidden className="mb-2 block h-1 w-10 rounded-full" style={{ background: "linear-gradient(90deg, #a78bfa, transparent)" }} />
-                <h3 className="font-display text-[15px] font-bold text-zinc-50">Stacks</h3>
+                <h3 className="font-display text-base font-bold text-zinc-50">Stacks</h3>
                 <p className="mt-1 text-sm leading-relaxed text-zinc-400">
                   {STACKS.length} self-hosting blueprints — run your own chat, storage, analytics, and social, on your server.
                 </p>
@@ -179,7 +173,7 @@ export default function HomePage() {
                 className="group relative block rounded-xl border border-line bg-pane/80 p-4 transition duration-200 hover:-translate-y-0.5 hover:bg-pane"
               >
                 <span aria-hidden className="mb-2 block h-1 w-10 rounded-full" style={{ background: "linear-gradient(90deg, #fbbf24, transparent)" }} />
-                <h3 className="font-display text-[15px] font-bold text-zinc-50">Life-Event Kits</h3>
+                <h3 className="font-display text-base font-bold text-zinc-50">Life-Event Kits</h3>
                 <p className="mt-1 text-sm leading-relaxed text-zinc-400">
                   {KITS.length} curated kits for the big moments — moving house, weddings, tax season — tools plus an honest checklist.
                 </p>
@@ -192,7 +186,7 @@ export default function HomePage() {
                 className="group relative block rounded-xl border border-line bg-pane/80 p-4 transition duration-200 hover:-translate-y-0.5 hover:bg-pane"
               >
                 <span aria-hidden className="mb-2 block h-1 w-10 rounded-full" style={{ background: "linear-gradient(90deg, #f472b6, transparent)" }} />
-                <h3 className="font-display text-[15px] font-bold text-zinc-50">Collections</h3>
+                <h3 className="font-display text-base font-bold text-zinc-50">Collections</h3>
                 <p className="mt-1 text-sm leading-relaxed text-zinc-400">
                   Build a named shelf of your favorite tools and share it as a single link — the shelf travels inside the link.
                 </p>

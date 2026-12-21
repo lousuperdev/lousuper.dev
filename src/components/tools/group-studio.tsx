@@ -39,10 +39,10 @@ export function downloadBlob(blob: Blob, filename: string) {
 }
 
 export const fileInputClass =
-  "block w-full text-sm text-zinc-300 file:mr-3 file:rounded-md file:border file:border-line file:bg-pane2 file:px-3 file:py-1.5 file:font-display file:text-xs file:text-zinc-200";
+  "block w-full text-base text-zinc-300 file:mr-3 file:rounded-md file:border file:border-line file:bg-pane2 file:px-3 file:py-2 file:font-display file:text-xs file:text-zinc-200";
 
 export const selectClass =
-  "rounded-lg border border-line bg-field px-3 py-2 text-sm text-zinc-100 outline-none focus:border-cyan-400";
+  "min-h-11 rounded-lg border border-line bg-field px-3 py-2 text-base text-zinc-100 outline-none focus:border-cyan-400";
 
 type PiexifExif = Record<string, Record<string, unknown>>;
 interface PiexifLib {

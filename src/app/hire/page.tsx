@@ -21,7 +21,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-label={heading} className="space-y-4 rounded-xl border border-line bg-pane/40 p-5">
+    <section id={id} aria-label={heading} className="scroll-mt-20 space-y-4 rounded-xl border border-line bg-pane/40 p-5">
       <div>
         <h2 className="font-display text-xl font-bold text-zinc-100">{heading}</h2>
         {intro && <p className="mt-1 text-sm leading-relaxed text-zinc-400">{intro}</p>}
@@ -101,6 +101,11 @@ export default function HirePage() {
           toolbox is free, forever; client work is how the lights stay on. If you need something built, this page
           is the whole front door: what I make, how a project runs, and exactly how payment works, stated before
           you ever write a word.
+        </p>
+        <p className="mt-4">
+          <a href="#brief" className={primaryLinkClass + " inline-block min-h-11 px-5 py-3"}>
+            Start a project brief ↓
+          </a>
         </p>
       </div>
 

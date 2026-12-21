@@ -54,7 +54,7 @@ const CODEC_META: { id: CodecId; name: string; blurb: string; levels: number[]; 
 ];
 
 const selectClass =
-  "rounded-lg border border-line bg-field px-3 py-2 text-sm text-zinc-100 outline-none focus:border-cyan-400";
+  "min-h-11 rounded-lg border border-line bg-field px-3 py-2 text-base text-zinc-100 outline-none focus:border-cyan-400";
 
 type SourceMode = "sample" | "paste" | "file";
 
@@ -153,15 +153,6 @@ export function CompressionLab() {
 
   return (
     <div className="space-y-5">
-      <p className="max-w-2xl text-sm leading-relaxed text-zinc-400">
-        This is <strong className="text-zinc-200">Act 1 of SQUEEZE PLAY</strong>: the arena where the great
-        compression codecs compete head-to-head on your machine, with your data. In Act 2 (later), lousuper.dev
-        enters its own horse — a home-grown compressor that has to beat these champions in this same arena, in
-        public, or go home. Everything runs locally in your browser; your bytes never leave the tab. (The
-        browser&apos;s built-in CompressionStream covers gzip/deflate too — the arena uses fflate and WASM
-        builds so every timing is measured the same way.)
-      </p>
-
       <div className="flex rounded-lg border border-line p-0.5" role="group" aria-label="Input source">
         {(
           [
@@ -174,7 +165,7 @@ export function CompressionLab() {
             key={m.id}
             type="button"
             onClick={() => setMode(m.id)}
-            className={`rounded-md px-3 py-1.5 font-display text-xs font-semibold ${mode === m.id ? "bg-pane3 text-white" : "text-zinc-400"}`}
+            className={`min-h-11 flex-1 rounded-md px-3 py-2.5 font-display text-sm font-semibold ${mode === m.id ? "bg-pane3 text-white" : "text-zinc-400"}`}
             aria-pressed={mode === m.id}
           >
             {m.label}
@@ -261,7 +252,7 @@ export function CompressionLab() {
                     type="checkbox"
                     checked={enabled[meta.id]}
                     onChange={(e) => setEnabled((s) => ({ ...s, [meta.id]: e.target.checked }))}
-                    className="h-4 w-4 accent-cyan-400"
+                    className="h-5 w-5 accent-cyan-400"
                   />
                   {meta.name}
                 </label>
@@ -271,7 +262,7 @@ export function CompressionLab() {
                     value={levels[meta.id]}
                     disabled={!enabled[meta.id]}
                     onChange={(e) => setLevels((s) => ({ ...s, [meta.id]: Number(e.target.value) }))}
-                    className={selectClass + " px-2 py-1 text-xs"}
+                    className={selectClass}
                     aria-label={`${meta.name} level`}
                   >
                     {meta.levels.map((l) => (
@@ -294,6 +285,18 @@ export function CompressionLab() {
       </div>
 
       <ErrorBox message={error} />
+
+      {/* The story sits below the controls (tool-first rule): the arena is
+          usable the moment the pane opens; the SQUEEZE PLAY framing reads
+          after the first run, where it belongs. */}
+      <p className="max-w-2xl text-sm leading-relaxed text-zinc-400">
+        This is <strong className="text-zinc-200">Act 1 of SQUEEZE PLAY</strong>: the arena where the great
+        compression codecs compete head-to-head on your machine, with your data. In Act 2 (later), lousuper.dev
+        enters its own horse — a home-grown compressor that has to beat these champions in this same arena, in
+        public, or go home. Everything runs locally in your browser; your bytes never leave the tab. (The
+        browser&apos;s built-in CompressionStream covers gzip/deflate too — the arena uses fflate and WASM
+        builds so every timing is measured the same way.)
+      </p>
 
       {ranked.length > 0 && (
         <div className="space-y-3">
