@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CATEGORIES, TOOLS, getCategory, toolsByCategory, searchTools, type ToolDef } from "@/lib/registry";
 import { useFavorites, useRecent } from "@/lib/useLocalTools";
-import { inputClass } from "@/components/ui";
 import { CodenameBadge } from "@/components/CodenameBadge";
 
 function ToolCard({ tool, isFav, onToggleFav }: { tool: ToolDef; isFav: boolean; onToggleFav: () => void }) {
@@ -72,7 +71,11 @@ export default function HomePage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search tools — try “json”, “subnet”, “hash”…"
-              className={inputClass + " py-3 pl-9 font-display text-base shadow-[0_0_24px_-10px_rgba(34,211,238,0.55)]"}
+              /* 16px on purpose, spelled out in full: this field must never
+                 render below 16px or iOS Safari auto-zooms the page on tap.
+                 (Composing inputClass + text-base did NOT work — text-sm
+                 sits later in the generated stylesheet and wins the tie.) */
+              className="w-full rounded-lg border border-line bg-field px-3 py-3 pl-9 font-display text-base text-zinc-100 shadow-[0_0_24px_-10px_rgba(34,211,238,0.55)] outline-none placeholder-zinc-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400"
               aria-label="Search tools"
             />
           </div>
