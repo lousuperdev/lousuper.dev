@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   TOOLS,
@@ -12,6 +12,7 @@ import {
   type ToolDef,
 } from "@/lib/registry";
 import { useFavorites } from "@/lib/useLocalTools";
+import { makeSearchRecorder } from "@/lib/searchStats";
 import { ToolCard } from "@/components/ToolCard";
 
 type Grouping = "workshop" | "az";
@@ -30,6 +31,14 @@ export function CatalogBrowser() {
     const found = searchTools(query);
     return filter === "all" ? found : found.filter((t) => t.category === filter);
   }, [query, filter]);
+
+  // Search intelligence: record the settled query + its unfiltered result
+  // count (aggregate only — see lib/searchStats.ts).
+  const recorderRef = useRef(makeSearchRecorder());
+  const rawCount = useMemo(() => searchTools(query).length, [query]);
+  useEffect(() => {
+    recorderRef.current(query, rawCount);
+  }, [query, rawCount]);
 
   const card = (t: ToolDef) => (
     <ToolCard key={t.slug} tool={t} isFav={favorites.includes(t.slug)} onToggleFav={() => toggle(t.slug)} />

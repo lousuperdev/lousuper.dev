@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { searchTools, getCategory, TOOLS } from "@/lib/registry";
+import { makeSearchRecorder } from "@/lib/searchStats";
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -11,6 +12,14 @@ export function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const results = useMemo(() => searchTools(query).slice(0, 10), [query]);
+  const fullCount = useMemo(() => searchTools(query).length, [query]);
+
+  // Search intelligence: record the settled query + its full result count
+  // (aggregate only — see lib/searchStats.ts).
+  const recorderRef = useRef(makeSearchRecorder());
+  useEffect(() => {
+    if (open) recorderRef.current(query, fullCount);
+  }, [open, query, fullCount]);
 
   const openRef = useRef(false);
   const openPalette = () => {

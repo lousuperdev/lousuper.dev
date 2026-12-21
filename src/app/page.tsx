@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CATEGORIES, TOOLS, getCategory, liveCategories, newestTools, searchTools, toolsByCategory, type ToolDef } from "@/lib/registry";
 import { STACKS } from "@/lib/stacks";
@@ -10,6 +10,7 @@ import { ToolCard } from "@/components/ToolCard";
 import { WorkshopCard } from "@/components/WorkshopCard";
 import { TipJarModule } from "@/components/TipJar";
 import { HeroConcierge } from "@/components/HeroConcierge";
+import { makeSearchRecorder } from "@/lib/searchStats";
 
 export default function HomePage() {
   const [query, setQuery] = useState("");
@@ -17,6 +18,12 @@ export default function HomePage() {
   const { recent } = useRecent();
   const searching = query.trim().length > 0;
   const results = useMemo(() => searchTools(query), [query]);
+  // Search intelligence: record the settled query + result count
+  // (aggregate only — see lib/searchStats.ts).
+  const recorderRef = useRef(makeSearchRecorder());
+  useEffect(() => {
+    if (searching) recorderRef.current(query, results.length);
+  }, [searching, query, results.length]);
   const favTools = TOOLS.filter((t) => favorites.includes(t.slug));
   const recentTools = recent.map((s) => TOOLS.find((t) => t.slug === s)).filter((t): t is ToolDef => Boolean(t));
   const live = liveCategories();

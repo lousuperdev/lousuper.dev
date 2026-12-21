@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <LegalShell
       title="Privacy Policy"
-      updated="December 20, 2026"
+      updated="December 21, 2026"
       intro="The short version: lousuper.dev has no accounts, runs no trackers, and is built so that what you type into a tool never leaves your machine. The long version is below, and it is not much longer."
     >
       <LegalSection heading="What the tools do with your input">
@@ -43,6 +43,17 @@ export default function PrivacyPage() {
           investigate abuse or outages. They are not used for advertising, profiling, or analytics, and they are
           not sold or shared with data brokers — there is nothing here to sell; the site has no advertising and no
           third-party trackers.
+        </p>
+      </LegalSection>
+      <LegalSection heading="Search counts — anonymous and in aggregate">
+        <p>
+          We count what people search for in the site&apos;s own catalog search, so we know what to build next —
+          especially searches that find nothing, because those are requests for tools that don&apos;t exist yet.
+          What is kept is only the search text, how many results it got, and the day it happened, rolled up into
+          aggregate counts. A search is never tied to a person: no IP address, user agent, account, or identifier
+          of any kind is stored with it, and there is no way to reconstruct who searched for what. Conversations
+          with the Concierge are a different thing entirely and are never recorded — only catalog searches are
+          counted, never chat content.
         </p>
       </LegalSection>
       <LegalSection heading="Cookies">
