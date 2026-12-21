@@ -494,6 +494,12 @@ A platform-wide design law, not a feature: every install, deploy, connection, an
 
 This standard applies retroactively: Stacks one-click installs, OPEN HOUSE's publish and domain wizards, Code Lab's Save Anywhere connections, and every future flow are all built — and reviewed — against it.
 
+## Send-to-my-own-storage in the media tools (Louis, 2026-12-20)
+
+Save Anywhere (built for the Code Lab) extends to every tool that produces a file worth keeping: VELVET CRUSH, ENCORE, QUICK CHANGE, GOODIE BAG, LITTLE BLACK BOOK, and the Everyday/Studio media shelf (image compressor, recorders, meme maker, poster tiler). After processing, alongside Download sits **Send to my storage**: the visitor's own S3-compatible bucket, WebDAV share, local folder (File System Access API), or their own DEAD DROP stack as a named target. The creator workflow this completes: compress in the tab, deliver from the tab — no download/re-upload round trip.
+
+The architecture invariant does not bend: every transfer runs browser → the visitor's own destination directly; lousuper.dev's server never receives, relays, or stores the file or the credentials; keys live only in the visitor's browser with a one-click forget. Guided-everything standard applies — a CORS refusal gets the PANIC BUTTON treatment (likely cause, exact server setting, in plain English). This is also the honest answer to "how does a creator share what she compressed here": she shares it from her own infrastructure, and this makes that feel like one product instead of two errands. Phase: the pass after the Music workshop lands.
+
 ## The search program — be the answer (decided 2026-12-20)
 
 North star (Louis): when anyone googles a how-to or a tool need, lousuper.dev is the site that comes up. The wedge against the incumbents (iLovePDF, Smallpdf, RapidTables) is structural: they upload your files and paywall the answer; we do neither, and they cannot copy that without breaking their own model. Every page leans on it: no uploads, no sign-up, no paywall, free forever.
