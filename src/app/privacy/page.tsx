@@ -56,6 +56,17 @@ export default function PrivacyPage() {
           counted, never chat content.
         </p>
       </LegalSection>
+      <LegalSection heading="The dispatch (email newsletter)">
+        <p>
+          The newsletter signup runs in one of two plainly-labeled modes. Today it is a mailto: the form opens
+          your own email app with a “Sign me up” note addressed to lou@lousuper.dev — nothing is submitted to a
+          list server, because there isn&apos;t one yet; if you send that note, your email address lives in an
+          ordinary mailbox and is used only to send the dispatch. When the list moves to a self-hosted Listmonk
+          instance, signup becomes double opt-in (you confirm by email before anything is sent), the address is
+          stored only on that server for that purpose, and unsubscribing removes it. Either way: addresses are
+          never sold, shared, or used for anything but the dispatch.
+        </p>
+      </LegalSection>
       <LegalSection heading="Cookies">
         <p>
           lousuper.dev sets no tracking or advertising cookies. If a cookie ever appears, it is a functional one

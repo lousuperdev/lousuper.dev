@@ -9,6 +9,7 @@ import { useFavorites, useRecent } from "@/lib/useLocalTools";
 import { ToolCard } from "@/components/ToolCard";
 import { WorkshopCard } from "@/components/WorkshopCard";
 import { TipJarModule } from "@/components/TipJar";
+import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { HeroConcierge } from "@/components/HeroConcierge";
 import { makeSearchRecorder } from "@/lib/searchStats";
 
@@ -250,6 +251,8 @@ export default function HomePage() {
           </section>
 
           <TipJarModule />
+
+          <NewsletterSignup />
 
           {upcoming.length > 0 && (
             <section className="rounded-xl border border-line bg-pane/60 p-5">

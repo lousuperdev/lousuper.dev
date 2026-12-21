@@ -44,6 +44,10 @@ const OFFERINGS = [
     title: "Self-hosting setups",
     body: "The Stacks recipes, stood up on your own server by the person who wrote them: private chat, your own cloud, media, and the rest of the catalog — running on infrastructure you own, with the setup documented as it's built.",
   },
+  {
+    title: "Virtual assistant",
+    body: "The recurring work handed off and handled: inbox and calendar management, research with sources, data entry, document and admin operations — the small jobs that eat a week an hour at a time. One-off batches or a retainer-style arrangement, quoted up front like everything else here, with a plain summary of what got done.",
+  },
 ];
 
 const STEPS = [

@@ -118,6 +118,13 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
         {tool.privacyNote ?? "Runs entirely in your browser — nothing you enter is uploaded or stored."}
       </p>
       <TipJarPrompt />
+      <p className="font-display text-xs text-zinc-600">
+        Something broken here?{" "}
+        <Link href={`/feedback?tool=${tool.slug}`} className="text-cyan-300 underline decoration-cyan-400/40 underline-offset-2 transition hover:text-cyan-200">
+          Report a bug
+        </Link>{" "}
+        — it takes a minute, and bug reports are read first.
+      </p>
       {/* The Music workshop's player bar: the engine lives outside React,
           so playback continues while the visitor browses the workshop. */}
       {tool.category === "music" && <MusicPlayerBar />}

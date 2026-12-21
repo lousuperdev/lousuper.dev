@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ActionButton, Field, inputClass, textareaClass } from "@/components/ui";
 import {
   RATING_OPTIONS,
@@ -11,6 +11,7 @@ import {
   buildFeedbackMailto,
   buildIdeaIssueUrl,
   buildIdeaMailto,
+  toolOptionForSlug,
   toolOptions,
   workshopOptions,
 } from "@/lib/feedback";
@@ -61,7 +62,18 @@ function Section({
 export default function FeedbackPage() {
   // — Bug report —
   const tools = toolOptions();
-  const [bugTool, setBugTool] = useState(tools[0].value);
+  // Per-tool "Report a bug" links arrive as /feedback?tool=<slug>; the
+  // query is read via useSyncExternalStore (server snapshot empty) so the
+  // preselection never causes a hydration mismatch. An explicit pick by
+  // the visitor wins over the link's preselection.
+  const query = useSyncExternalStore(
+    () => () => {},
+    () => window.location.search,
+    () => "",
+  );
+  const urlTool = toolOptionForSlug(new URLSearchParams(query).get("tool"));
+  const [bugToolPick, setBugTool] = useState<string | null>(null);
+  const bugTool = bugToolPick ?? urlTool ?? tools[0].value;
   const [bugHappened, setBugHappened] = useState("");
   const [bugExpected, setBugExpected] = useState("");
   const [bugDevice, setBugDevice] = useState("");

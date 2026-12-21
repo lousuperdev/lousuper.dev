@@ -34,11 +34,23 @@ export const GITHUB_SPONSORS_URL = "";
  */
 export const BTCPAY_TIP_URL = "";
 
+/**
+ * Newsletter (the lousuper.dev dispatch) signup endpoint — EMPTY until
+ * Louis's own Listmonk instance is deployed (dogfood line). While empty,
+ * the signup form runs in mailto mode: it composes a "Sign me up" email
+ * to CONTACT_EMAIL and says so plainly. When the Listmonk public
+ * subscription form endpoint exists, this holds its URL and the same
+ * form becomes a real double-opt-in list signup with no redesign.
+ * Never invent a URL here (tests/money.test.ts guards the shape).
+ */
+export const LISTMONK_FORM_URL = "";
+
 /** The kinds of client work the /hire brief form offers. */
 export const PROJECT_TYPES = [
   "A custom tool or automation",
   "A website or store, built and handed over",
   "A self-hosting setup (from the Stacks recipes)",
+  "Virtual assistant — ongoing help",
   "Something else",
 ] as const;
 

@@ -32,6 +32,14 @@ export function toolOptions(): ToolOption[] {
   ];
 }
 
+/** The option value for a tool slug (used by the per-tool "Report a bug"
+ *  links, which carry ?tool=<slug>), or null when the slug is unknown. */
+export function toolOptionForSlug(slug: string | null): string | null {
+  if (!slug) return null;
+  const tool = TOOLS.find((t) => t.slug === slug);
+  return tool ? tool.name : null;
+}
+
 export const SEVERITY_OPTIONS = [
   "Blocks my work completely",
   "Annoying, but I can work around it",

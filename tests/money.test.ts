@@ -4,6 +4,7 @@ import {
   CONTACT_EMAIL,
   GITHUB_SPONSORS_URL,
   KOFI_URL,
+  LISTMONK_FORM_URL,
   PROJECT_TYPES,
   buildProjectBriefMailto,
   type ProjectBrief,
@@ -15,11 +16,17 @@ describe("money config honesty", () => {
   });
 
   it("tip rails are either unset or real https URLs — never look-alikes", () => {
-    for (const url of [KOFI_URL, GITHUB_SPONSORS_URL, BTCPAY_TIP_URL]) {
-      if (url) expect(url).toMatch(/^https:\/\//);
+    for (const url of [KOFI_URL, GITHUB_SPONSORS_URL, BTCPAY_TIP_URL]) {      if (url) expect(url).toMatch(/^https:\/\//);
     }
     if (KOFI_URL) expect(KOFI_URL).toContain("ko-fi.com");
     if (GITHUB_SPONSORS_URL) expect(GITHUB_SPONSORS_URL).toContain("github.com/sponsors/");
+  });
+
+  it("the newsletter endpoint is unset or a real https URL on Louis's own host", () => {
+    if (LISTMONK_FORM_URL) {
+      expect(LISTMONK_FORM_URL).toMatch(/^https:\/\//);
+      expect(LISTMONK_FORM_URL).toContain("lousuper.dev");
+    }
   });
 
   it("the Bitcoin rail never carries a raw wallet address", () => {
@@ -62,8 +69,9 @@ describe("project brief mailto", () => {
     expect(body).not.toContain("Anything else");
   });
 
-  it("offers the three real services plus a catch-all", () => {
-    expect(PROJECT_TYPES.length).toBe(4);
+  it("offers the four real services plus a catch-all", () => {
+    expect(PROJECT_TYPES.length).toBe(5);
+    expect(PROJECT_TYPES).toContain("Virtual assistant — ongoing help");
     expect(PROJECT_TYPES[PROJECT_TYPES.length - 1]).toBe("Something else");
   });
 });

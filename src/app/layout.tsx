@@ -4,6 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 import { CommandPalette } from "@/components/CommandPalette";
 import { AppDrawer } from "@/components/AppDrawer";
+import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { JarIcon } from "@/components/icons";
 import { Logo } from "@/components/Logo";
 
@@ -71,7 +72,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">{children}</main>
         <footer className="border-t border-line py-8">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-display text-xs text-zinc-500 sm:px-6">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <NewsletterSignup compact />
+          </div>
+          <div className="mx-auto mt-6 flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-display text-xs text-zinc-500 sm:px-6">
             <p className="flex flex-wrap items-baseline gap-x-2">
               <Logo size="sm" />
               <span>— tools for developers, IT admins, and everyone who builds.</span>
