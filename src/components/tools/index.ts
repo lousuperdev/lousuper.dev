@@ -40,9 +40,15 @@ import { CottageFoodChecker, LicenseChecker, HaveYourSay } from "./group-redtape
 import { FileHandoff } from "./group-handoff";
 import { Concierge } from "./group-concierge";
 import { PercentageCalculator, UnitConverter, CaseConverter, YamlJsonConverter, DnsLookup, ExpenseSplitter } from "./group-nightshift";
+import { MockDataGenerator, NameGenerator, FancyTextGenerator, TextTransformer } from "./group-textgen";
 
 /** Maps registry slugs to their components. Every registry slug must appear here. */
 export const TOOL_COMPONENTS: Record<string, ComponentType> = {
+  "mock-data-generator": MockDataGenerator,
+  "name-generator": NameGenerator,
+  "fancy-text-generator": FancyTextGenerator,
+  "text-transformer": TextTransformer,
+
   "percentage-calculator": PercentageCalculator,
   "unit-converter": UnitConverter,
   "case-converter": CaseConverter,

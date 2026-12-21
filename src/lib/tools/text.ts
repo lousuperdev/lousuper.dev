@@ -95,22 +95,30 @@ function seededRandom(seed: number) {
 export function generateLorem(
   count: number,
   unit: "paragraphs" | "sentences" | "words",
-  seed = 42
+  seed = 42,
+  startWithLorem = true
 ): string {
+  // Robustness: a typed, cleared, or runaway amount can never produce an
+  // empty result or an unbounded one — clamp to the advertised ranges.
+  const limits = { paragraphs: 50, sentences: 200, words: 1000 } as const;
+  const safe = Number.isFinite(count) ? Math.trunc(count) : 1;
+  const n = Math.min(limits[unit], Math.max(1, safe));
+  count = n;
   const rand = seededRandom(seed);
   const pick = () => LOREM_WORDS[Math.floor(rand() * LOREM_WORDS.length)];
   const sentence = (first = false) => {
-    const n = 6 + Math.floor(rand() * 10);
+    const nWords = 6 + Math.floor(rand() * 10);
     const words: string[] = [];
-    if (first) words.push("Lorem", "ipsum", "dolor", "sit", "amet,");
-    while (words.length < n) words.push(pick());
+    if (first && startWithLorem) words.push("Lorem", "ipsum", "dolor", "sit", "amet,");
+    while (words.length < nWords) words.push(pick());
     const s = words.join(" ");
     return s.charAt(0).toUpperCase() + s.slice(1) + ".";
   };
   if (unit === "words") {
-    const words = ["Lorem", "ipsum", "dolor", "sit", "amet"];
+    const words = startWithLorem ? ["Lorem", "ipsum", "dolor", "sit", "amet"] : [];
     while (words.length < count) words.push(pick());
-    return words.slice(0, count).join(" ");
+    const joined = words.slice(0, count).join(" ");
+    return startWithLorem ? joined : joined.charAt(0).toUpperCase() + joined.slice(1);
   }
   if (unit === "sentences") {
     return Array.from({ length: count }, (_, i) => sentence(i === 0)).join(" ");
