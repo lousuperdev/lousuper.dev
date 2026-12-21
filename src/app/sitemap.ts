@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { TOOLS, CATEGORIES, toolsByCategory } from "@/lib/registry";
 import { STACKS } from "@/lib/stacks";
 import { KITS } from "@/lib/kits";
+import { CHEAT_SHEETS } from "@/lib/cheatsheets";
 
 // The complete public map of the site — every tool, workshop, stack, and
 // kit, generated from the same registries the pages are built from, so it
@@ -61,5 +62,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  return [...staticRoutes, ...toolRoutes, ...workshopRoutes, ...stackRoutes, ...kitRoutes];
+  const cheatSheetRoutes = [
+    { url: `${BASE}/cheat-sheets`, changeFrequency: "weekly" as const, priority: 0.75 },
+    ...CHEAT_SHEETS.map((s) => ({
+      url: `${BASE}/cheat-sheets/${s.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+  ];
+
+  return [...staticRoutes, ...toolRoutes, ...workshopRoutes, ...stackRoutes, ...kitRoutes, ...cheatSheetRoutes];
 }

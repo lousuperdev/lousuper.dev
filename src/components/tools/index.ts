@@ -7,6 +7,7 @@ import { PasswordGenerator, HashGenerator, HashIdentifier, PasswordStrength, Ema
 import { ErrorDecoder, ApiClient, CsvExplorer, SpeedTest, WhatsMyIp } from "./group-f";
 import { PaletteGenerator, ContrastChecker, GradientMaker, FaviconMaker, SocialCardMaker } from "./group-g";
 import { GitSimulator, RegexAdventure, LinuxTrainer, TypingRace } from "./group-h";
+import { CheatSheetsHub, ShortcutFinderTool } from "./group-cheatsheets";
 import { MetadataScrubber, Watermarker, BlurRedact, CreatorPricing, ContentCalendar, DmcaGenerator, VideoCompressor, GifMaker, BatchImageResizer, SetPackager, BuyerWatermarks } from "./group-afterdark";
 import { NegotiationChecklist, TipMenuBuilder, RecordsAssistant, AfterHoursDice, AgeGateKit } from "./group-afterdark-apps";
 import { MergePdf, SplitPdf, RotatePdf, ImagesToPdf, PdfToImages, CompressPdf, ImageCompressor, MemeMaker, MicTest, WebcamTest, KeyboardTest, SpeakerTest, DeadPixelTest, ReactionTime } from "./group-everyday";
@@ -90,6 +91,8 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "regex-adventure": RegexAdventure,
   "linux-trainer": LinuxTrainer,
   "typing-race": TypingRace,
+  "cheat-sheets": CheatSheetsHub,
+  "shortcut-finder": ShortcutFinderTool,
   "chat-cost-calculator": ChatCostCalculator,
   "open-kitchen": OpenKitchenDocs,
   "metadata-scrubber": MetadataScrubber,
