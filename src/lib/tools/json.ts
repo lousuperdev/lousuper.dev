@@ -119,12 +119,47 @@ export function csvToJson(input: string): JsonResult {
   }
 }
 
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return v !== null && typeof v === "object" && !Array.isArray(v);
+}
+
+/** Build (or fetch) an interface for a set of object samples, merging every
+ *  sample: keys absent from some samples become optional, and a key whose
+ *  type differs between samples becomes a union. Sampling only the first
+ *  array item would silently drop types — the merge is the whole point. */
+function mergedInterface(items: Record<string, unknown>[], name: string, interfaces: Map<string, string>): string {
+  if (!interfaces.has(name)) {
+    interfaces.set(name, ""); // reserve against re-entry
+    const keys: string[] = [];
+    for (const item of items) {
+      for (const k of Object.keys(item)) if (!keys.includes(k)) keys.push(k);
+    }
+    const fields = keys
+      .map((k) => {
+        const holders = items.filter((it) => k in it);
+        const optional = holders.length < items.length ? "?" : "";
+        const safeKey = /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k) ? k : JSON.stringify(k);
+        const childTypeName = name + k.charAt(0).toUpperCase() + k.slice(1).replace(/[^A-Za-z0-9]/g, "");
+        const types = [...new Set(holders.map((it) => tsType(it[k], childTypeName, interfaces)))];
+        return `  ${safeKey}${optional}: ${types.join(" | ")};`;
+      })
+      .join("\n");
+    interfaces.set(name, `export interface ${name} {\n${fields}\n}`);
+  }
+  return name;
+}
+
 function tsType(value: unknown, name: string, interfaces: Map<string, string>): string {
   if (value === null) return "null";
   if (Array.isArray(value)) {
     if (value.length === 0) return "unknown[]";
-    const inner = tsType(value[0], name, interfaces);
-    return inner.includes("|") ? `(${inner})[]` : `${inner}[]`;
+    if (value.every(isPlainObject)) {
+      const itemName = name.endsWith("s") ? name.slice(0, -1) : name + "Item";
+      return `${mergedInterface(value, itemName, interfaces)}[]`;
+    }
+    const distinct = [...new Set(value.map((v) => tsType(v, name, interfaces)))];
+    const inner = distinct.join(" | ");
+    return distinct.length > 1 ? `(${inner})[]` : `${inner}[]`;
   }
   switch (typeof value) {
     case "string":
@@ -134,20 +169,7 @@ function tsType(value: unknown, name: string, interfaces: Map<string, string>): 
     case "boolean":
       return "boolean";
     case "object": {
-      const childName = name;
-      if (!interfaces.has(childName)) {
-        interfaces.set(childName, ""); // reserve to avoid infinite recursion on cycles via JSON (none possible)
-        const fields = Object.entries(value as Record<string, unknown>)
-          .map(([k, v]) => {
-            const safeKey = /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k) ? k : JSON.stringify(k);
-            const childTypeName =
-              childName + k.charAt(0).toUpperCase() + k.slice(1).replace(/[^A-Za-z0-9]/g, "");
-            return `  ${safeKey}: ${tsType(v, childTypeName, interfaces)};`;
-          })
-          .join("\n");
-        interfaces.set(childName, `export interface ${childName} {\n${fields}\n}`);
-      }
-      return childName;
+      return mergedInterface([value as Record<string, unknown>], name, interfaces);
     }
     default:
       return "unknown";
@@ -162,13 +184,8 @@ export function jsonToTypeScript(input: string, rootName: string = "Root"): Json
     const rootType = tsType(parsed, rootName, interfaces);
     let output: string;
     if (Array.isArray(parsed)) {
-      const itemName = rootName.endsWith("s") ? rootName.slice(0, -1) : rootName + "Item";
-      const inner = new Map<string, string>();
-      const t = tsType(parsed[0] ?? {}, itemName, inner);
-      output =
-        [...inner.values()].filter(Boolean).join("\n\n") +
-        `\n\nexport type ${rootName} = ${t === itemName ? itemName : rootType};`;
-      if (!inner.size) output = `export type ${rootName} = ${rootType};`;
+      const body = [...interfaces.values()].filter(Boolean).join("\n\n");
+      output = body ? `${body}\n\nexport type ${rootName} = ${rootType};` : `export type ${rootName} = ${rootType};`;
     } else if (parsed !== null && typeof parsed === "object") {
       output = [...interfaces.values()].filter(Boolean).join("\n\n");
     } else {

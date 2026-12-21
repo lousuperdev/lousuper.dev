@@ -20,7 +20,18 @@ const CLAUSE_STARTERS = [
 ];
 
 export function formatSql(sql: string): string {
-  let out = sql.replace(/\s+/g, " ").trim();
+  // Protect string literals, quoted identifiers, and comments FIRST:
+  // keywords inside them must never be re-cased or line-broken, or the
+  // formatted output would be different SQL than the input.
+  const protectedSegs: string[] = [];
+  const shielded = sql.replace(
+    /'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|--[^\n]*|\/\*[\s\S]*?\*\//g,
+    (seg) => {
+      protectedSegs.push(seg);
+      return `\u0001${protectedSegs.length - 1}\u0002`;
+    }
+  );
+  let out = shielded.replace(/\s+/g, " ").trim();
   // Normalize keyword casing first (word-boundary, longest first to catch multi-word).
   const sorted = [...KEYWORDS].sort((a, b) => b.length - a.length);
   for (const kw of sorted) {
@@ -41,7 +52,9 @@ export function formatSql(sql: string): string {
     if (list.length <= 1) return `${sel} ${distinct ?? ""}${cols}`;
     return `${sel} ${distinct ?? ""}\n  ${list.join(",\n  ")}`;
   });
-  return out.trim();
+  return out
+    .trim()
+    .replace(/\u0001(\d+)\u0002/g, (_m, i) => protectedSegs[Number(i)] ?? "");
 }
 
 export function minifySql(sql: string): string {

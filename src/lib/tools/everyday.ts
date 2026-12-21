@@ -2,8 +2,13 @@
 
 export function mortgagePayment(principal: number, annualRatePct: number, years: number) {
   const n = Math.round(years * 12);
+  // Guard the degenerate inputs: a 0-year term or a negative principal has
+  // no meaningful payment — report zeros rather than $∞ / $NaN.
+  if (!Number.isFinite(principal) || !Number.isFinite(annualRatePct) || !Number.isFinite(years) || n <= 0 || principal < 0) {
+    return { monthlyPayment: 0, totalPaid: 0, totalInterest: 0, payments: Math.max(0, n) };
+  }
   const r = annualRatePct / 100 / 12;
-  const monthly = r === 0 ? (n ? principal / n : 0) : principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+  const monthly = r === 0 ? principal / n : principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
   const totalPaid = monthly * n;
   return { monthlyPayment: monthly, totalPaid, totalInterest: Math.max(0, totalPaid - principal), payments: n };
 }
@@ -76,7 +81,7 @@ export function makeTeams(names: string[], teamCount: number, rand: () => number
 export function rollDice(count: number, sides: number, rand: () => number = Math.random): number[] { return Array.from({ length: Math.max(0, count) }, () => 1 + Math.floor(rand() * sides)); }
 export function flipCoins(count: number, rand: () => number = Math.random): ("Heads" | "Tails")[] { return Array.from({ length: Math.max(0, count) }, () => rand() < 0.5 ? "Heads" : "Tails"); }
 export function reactionStats(attempts: number[]) { if (!attempts.length) return { best: 0, average: 0, count: 0 }; return { best: Math.min(...attempts), average: attempts.reduce((a, b) => a + b, 0) / attempts.length, count: attempts.length }; }
-export function formatMoney(n: number) { return n.toLocaleString(undefined, { style: "currency", currency: "USD" }); }
+export function formatMoney(n: number) { return Number.isFinite(n) ? n.toLocaleString(undefined, { style: "currency", currency: "USD" }) : "—"; }
 export function formatBytes(n: number) { if (n < 1024) return `${n} B`; if (n < 1048576) return `${(n / 1024).toFixed(1)} KB`; return `${(n / 1048576).toFixed(2)} MB`; }
 export function parsePageRanges(input: string, total: number): number[] {
   const out = new Set<number>();

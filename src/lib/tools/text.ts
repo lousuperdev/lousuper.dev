@@ -24,8 +24,11 @@ export function base64UrlDecode(input: string): string {
   return base64Decode(s);
 }
 
+/** Encode a full URL: spaces and non-ASCII get percent-encoded, but the
+ *  URL's own structure ( : / ? & = # ) is left intact. For encoding a single
+ *  value that goes INSIDE a URL, use urlEncodeComponent instead. */
 export function urlEncode(input: string): string {
-  return encodeURIComponent(input);
+  return encodeURI(input);
 }
 
 export function urlDecode(input: string): string {

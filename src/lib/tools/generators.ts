@@ -37,13 +37,13 @@ const AMBIGUOUS = /[Il1O0]/g;
 
 export function generatePassword(opts: PasswordOptions): string {
   let pool = "";
-  const required: string[] = [];
+  const requiredSets: string[] = [];
   (Object.keys(SETS) as (keyof typeof SETS)[]).forEach((k) => {
     if (opts[k]) {
       let set = SETS[k];
       if (opts.excludeAmbiguous) set = set.replace(AMBIGUOUS, "");
       pool += set;
-      required.push(set[Math.floor(Math.random() * set.length)]);
+      requiredSets.push(set);
     }
   });
   if (!pool) return "";
@@ -59,10 +59,22 @@ export function generatePassword(opts: PasswordOptions): string {
     return v % max;
   };
   for (let i = 0; i < len; i++) chars.push(pool[nextIdx(pool.length)]);
-  // Guarantee at least one char from each selected set.
-  required.forEach((c, i) => {
-    if (i < chars.length) chars[i] = c;
+  // Guarantee at least one char from each selected set — picked with the
+  // crypto RNG (never Math.random), placed at DISTINCT random positions
+  // (so guarantees can't clobber each other), then the whole password is
+  // shuffled so no position leaks which set a character came from.
+  const positions = chars.map((_, i) => i);
+  for (let i = positions.length - 1; i > 0; i--) {
+    const j = nextIdx(i + 1);
+    [positions[i], positions[j]] = [positions[j], positions[i]];
+  }
+  requiredSets.forEach((set, k) => {
+    chars[positions[k]] = set[nextIdx(set.length)];
   });
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = nextIdx(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
   return chars.join("");
 }
 

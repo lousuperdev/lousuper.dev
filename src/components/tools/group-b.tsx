@@ -21,9 +21,9 @@ export function UrlTool() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        <ActionButton primary onClick={() => run("encode")}>Encode</ActionButton>
+        <ActionButton primary onClick={() => run("encode")}>Encode full URL</ActionButton>
         <ActionButton onClick={() => run("decode")}>Decode</ActionButton>
-        <ActionButton onClick={() => run("component")}>Encode (strict component)</ActionButton>
+        <ActionButton onClick={() => run("component")}>Encode one value (strict)</ActionButton>
         <div className="ml-auto"><CopyButton text={output} /></div>
       </div>
       <ErrorBox message={error} />
