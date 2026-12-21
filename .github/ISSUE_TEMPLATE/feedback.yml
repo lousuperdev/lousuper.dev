@@ -1,0 +1,30 @@
+name: General Feedback
+description: Anything else about the site — what works, what doesn't, what you wish were different.
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. This issue is **public**, like everything in this repo.
+        Prefer private? The feedback page at lousuper.dev/feedback has an email option instead.
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your feedback
+      description: Anything at all — praise, complaints, confusion. All of it is useful.
+      placeholder: The thing I keep coming back for is…
+    validations:
+      required: true
+  - type: dropdown
+    id: rating
+    attributes:
+      label: Overall, how's the site doing?
+      options:
+        - 5 — Love it
+        - 4 — Good
+        - 3 — Okay
+        - 2 — Needs work
+        - 1 — Frustrating
+    validations:
+      required: false

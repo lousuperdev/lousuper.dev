@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Feedback page — report a bug, share an idea, or send feedback by email
+    url: https://lousuper.dev/feedback
+    about: Guided forms that fill in the right issue template for you — or hand you an email version if you'd rather not post publicly.

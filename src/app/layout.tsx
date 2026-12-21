@@ -41,7 +41,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <footer className="border-t border-line py-8">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-display text-xs text-zinc-500 sm:px-6">
             <p>lousuper.dev — tools for developers, IT admins, and everyone who builds.</p>
-            <nav className="flex flex-wrap gap-4" aria-label="Legal">
+            <nav className="flex flex-wrap gap-4" aria-label="Footer">
+              <Link href="/feedback" className="transition hover:text-cyan-300">Report a bug · Share an idea</Link>
               <Link href="/terms" className="transition hover:text-cyan-300">Terms</Link>
               <Link href="/privacy" className="transition hover:text-cyan-300">Privacy</Link>
               <Link href="/acceptable-use" className="transition hover:text-cyan-300">Acceptable Use</Link>

@@ -1,0 +1,55 @@
+name: Share an Idea
+description: The tool or app you wish existed — the catalog grows from these.
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. This issue is **public**, like everything in this repo.
+        Ideas are read, discussed, and — when they fit the house rules (free, runs in the
+        browser, no sign-up) — built. Upvote the ones you want with a 👍 reaction.
+  - type: input
+    id: idea-name
+    attributes:
+      label: The tool or app you'd love
+      description: Name it like you'd search for it.
+      placeholder: e.g. DNS Lookup
+    validations:
+      required: true
+  - type: dropdown
+    id: workshop
+    attributes:
+      label: Which workshop does it belong in?
+      description: Pick the closest fit — "Not sure yet" is a perfectly good answer.
+      options:
+        - Developers
+        - IT Admins
+        - DevOps & SRE
+        - Web
+        - Design Lab
+        - Learning Arcade
+        - Data
+        - QA & Testing
+        - Security Lab
+        - AI & ML
+        - Mobile, Game & IoT
+        - Creators
+        - Music
+        - Everyday
+        - Studio
+        - After Dark
+        - Compression Lab
+        - Code Lab
+        - Access Shelf
+        - Not sure yet
+    validations:
+      required: true
+  - type: textarea
+    id: why-it-helps
+    attributes:
+      label: Why would it help?
+      description: What would you do with it? The job it does for you, in your words.
+      placeholder: I check DNS records for client domains every week and every online tool is buried in ads…
+    validations:
+      required: true

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ActionButton, Field, inputClass, textareaClass } from "@/components/ui";
 import { useStoredState } from "@/lib/useLocalTools";
 
@@ -54,6 +55,11 @@ export default function RequestPage() {
           The catalog grows from requests. In this first release, requests and votes are saved in your own
           browser; the shared request board with accounts and site-wide voting arrives with the community
           stage of the roadmap. Nothing here is sent anywhere.
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+          Want your idea actually seen — or have a bug to report? Use the{" "}
+          <Link href="/feedback" className="text-cyan-300 underline">feedback page</Link>, which turns your words into a
+          public GitHub issue or an email.
         </p>
       </div>
       <form

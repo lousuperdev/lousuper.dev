@@ -1,0 +1,52 @@
+name: Report a Bug
+description: Something on lousuper.dev did the wrong thing — tell us what, plainly.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting it. One idea per box — short and specific beats long and vague.
+        This issue is **public**, like everything in this repo. Don't paste passwords, private keys, or personal data.
+  - type: input
+    id: tool
+    attributes:
+      label: Which tool?
+      description: The tool where it happened — or "The site itself" if it's not one tool.
+      placeholder: e.g. JSON Formatter & Validator
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did the tool actually do? Error messages, wrong output, frozen page — whatever you saw.
+      placeholder: I pasted my JSON and the page went blank…
+    validations:
+      required: true
+  - type: textarea
+    id: what-expected
+    attributes:
+      label: What did you expect to happen?
+      placeholder: …and I expected it to format the JSON.
+    validations:
+      required: true
+  - type: textarea
+    id: device-browser
+    attributes:
+      label: Device / browser
+      description: Phone or computer, and which browser. The feedback page can fill this in for you.
+      placeholder: iPhone, Safari
+    validations:
+      required: false
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How bad is it?
+      options:
+        - Blocks my work completely
+        - Annoying, but I can work around it
+        - Minor or cosmetic
+      default: 1
+    validations:
+      required: true
