@@ -846,6 +846,132 @@ volumes:
       "The AGPL, in one breath: Misskey is AGPL-3.0. Running it is unrestricted; modify it and serve the public, and you owe the public your modified source. And because releases are frequent: back up the database before every update, then update — never the other way around.",
     ],
   },
+  {
+    slug: "the-office",
+    name: "The Office — Your Own Web Office Suite",
+    codename: "NINE TO FIVE",
+    tagline: "Drive, Docs, Calendar, Contacts, Tasks — the whole office, on your server, in your browser.",
+    description:
+      "A complete web office assembled from the open-source world's best rooms, running on a server you own. Nextcloud is the front hall — files and sharing (the Drive role), plus its Calendar, Contacts, and Tasks apps. ONLYOFFICE Document Server is the workroom — real document, spreadsheet, and presentation editing in the browser, with several people typing in the same file at once, in the Microsoft formats your clients already send you. Chat is deliberately not in this box: it is PARTY LINE, the Matrix stack on this same page — deploy the two side by side and the office has its meeting room too. What this replaces, in the terms everyone actually thinks in: Google Workspace or Microsoft 365, except the documents live on your disk, the rent is a server you already control, and nobody's AI trains on your contracts. This is the heavy collection on the page — the numbers below are the honest floor, not the marketing floor — and because an office holds real documents, its backup step is not garnish. It is the job.",
+    category: "Office",
+    license: "AGPL-3.0 (Nextcloud, ONLYOFFICE Document Server, and the ONLYOFFICE connector app); PostgreSQL License (database). Documented alternative editor: Collabora Online, MPL-2.0",
+    resources: {
+      ram: "4 GB floor for a small team; 8 GB comfortable — the document editor alone wants ~2 GB",
+      disk: "40 GB to start; your documents are the growth curve",
+      monthly: "$24–48/mo VPS class for a small team — or $0 marginal, riding a server with real headroom",
+    },
+    compose:
+`# NINE TO FIVE — Nextcloud + OnlyOffice Document Server (a full web office)
+# Two subdomains: office.example.com (Nextcloud, the front hall) and
+# docs.example.com (the document editor). The editor is its own web origin
+# by design — that is why it gets its own name. Replace every change-me
+# value BEFORE the first start, then follow the deploy guide.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: change-me-use-a-long-random-password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextcloud -d nextcloud"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  nextcloud:
+    image: nextcloud:35-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      # Must match POSTGRES_PASSWORD on the db service, exactly.
+      POSTGRES_PASSWORD: change-me-use-a-long-random-password
+      REDIS_HOST: redis
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: change-me-a-strong-admin-password
+      NEXTCLOUD_TRUSTED_DOMAINS: office.example.com
+      OVERWRITEPROTOCOL: https
+    volumes:
+      - nextcloud-data:/var/www/html
+    ports:
+      - "8080:80"
+
+  # Nextcloud's background jobs — calendar reminders, task nudges, cleanup —
+  # need this cron sidecar. Without it they only run when someone happens
+  # to load a page, and reminders arrive whenever they feel like it.
+  cron:
+    image: nextcloud:35-apache
+    restart: unless-stopped
+    entrypoint: /cron.sh
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - nextcloud-data:/var/www/html
+
+  documentserver:
+    image: onlyoffice/documentserver:latest
+    restart: unless-stopped
+    environment:
+      JWT_ENABLED: "true"
+      # The shared secret between Nextcloud and the editor. You will paste
+      # this into Nextcloud's settings in step 5 — vault it like a password.
+      JWT_SECRET: change-me-a-long-random-string-shared-with-nextcloud
+    volumes:
+      - ds-data:/var/www/onlyoffice/Data
+    ports:
+      - "8083:80"
+
+volumes:
+  db-data:
+  redis-data:
+  nextcloud-data:
+  ds-data:
+`,
+    coolify:
+      "In Coolify: deploy the Compose file as a Docker Compose resource and give TWO services their domains — nextcloud gets office.example.com and documentserver gets docs.example.com. The db, redis, and cron services get no domain; they belong on the internal network and nowhere else. Keep the nextcloud-data volume persistent (it holds the files AND Nextcloud's config), and set the passwords and the JWT secret as environment values in the Coolify UI. The editor wiring in step 5 happens inside Nextcloud's own settings either way — Coolify changes how the office ships, not how it works.",
+    steps: [
+      "Pick the two names first: office.example.com for the front hall and docs.example.com for the editor, A records for both pointing at your server, and HTTPS in front of both (Caddy, Traefik, or Coolify). Two names is not decoration — the editor is a separate web origin that your browser loads inside Nextcloud's page, and over plain HTTP or a mismatched name it fails in ways that look like bugs: blank frames, refused saves. Names first, then everything else.",
+      "Save the Compose file and replace every placeholder: the database password (it appears twice — on db and on nextcloud — and the two copies must match exactly), the admin username and password, and the JWT_SECRET, which should be a long random string you keep in your password manager. That secret is the handshake between Nextcloud and the editor; step 5 needs it again.",
+      "Start the office: docker compose up -d. The first boot installs Nextcloud against the database and takes a few minutes — watch docker compose logs -f nextcloud until it settles, then sign in at https://office.example.com with the admin account from the Compose file. Do nothing else until you are in.",
+      "Stock the front hall: inside Nextcloud, open Apps and install Calendar, Contacts, and Tasks (they are Nextcloud's own apps — one click each, no new accounts, no new servers). The moment they land, the office has its drive, calendar, address book, and task lists. Then create your people under Users — the admin creates accounts; there is no public sign-up page, and that is deliberate. Keep it that way.",
+      "Wire the editor, the vendor-supported way: install the ONLYOFFICE connector app (Apps → Office & text → ONLYOFFICE), then open Settings → ONLYOFFICE and enter the Document Server address https://docs.example.com and the secret — the same JWT_SECRET from step 2. Saving verifies the connection; a green check means the two servers trust each other. One advanced setting on that same page solves the classic hairpin failure: set the internal Document Server address to http://documentserver/ and the internal Nextcloud address to http://nextcloud/, so the servers talk over the Docker network instead of wandering out to the internet and back.",
+      "Prove it like an owner: create a .docx from the + menu, and it opens in the editor, in the browser. Type something. Then open the same document from a second account at the same time — two cursors, one file, no copies emailed anywhere. That moment is the whole pitch: it stops being a file server and becomes an office.",
+      "Give the office its meeting room and its mailbox: chat is not in this stack on purpose — it is PARTY LINE (the Matrix blueprint at the top of this page); run it alongside, on its own subdomain, and the office has chat and calls. For mail, Nextcloud's Mail app speaks IMAP to the mailbox you already have, so existing email can live in the same window — this stack deliberately does not run a mail server, because running one well is a second job (reputation, spam, deliverability) and nobody should adopt it by accident.",
+      "Back up the office — this step is the job, not the garnish: an office holds real documents, the kind you cannot re-download from anywhere. On a schedule (the SAFETY DEPOSIT stack does exactly this), capture three things: a pg_dump of the database, the nextcloud-data volume (the files AND the config), and config/config.php inside that volume in particular — it holds the instance's own secrets, and a restore without it is a locked door with your documents behind it. Rehearse one restore before you need it. Then put updates on the same calendar: Nextcloud ships a new major roughly twice a year — take them one major at a time, backups first, never the other way around.",
+    ],
+    caveats: [
+      "The AGPL, in one breath: Nextcloud and ONLYOFFICE Document Server are both AGPL-3.0 (checked in their source trees; the connector app too). Running them — for yourself, your family, your whole company — is unrestricted. Modify them and offer the result to other people over a network, and the AGPL asks you to share your modified source. Self-hosting your own office is precisely the use the license blesses; building a public Docs service for strangers on top of it is where the homework starts.",
+      "The editor choice, honestly: ONLYOFFICE is the primary here because .docx/.xlsx/.pptx fidelity is its home turf — it thinks in Microsoft's formats natively, so documents round-trip through Word with the least formatting drift. The documented alternative is Collabora Online (MPL-2.0, built on LibreOffice's core, ODF-native, and it ships genuine ARM builds — ONLYOFFICE is x86-64 only, so Pis and ARM NAS boxes should stop reading this stack and wire Collabora in via Nextcloud's own Nextcloud Office app instead). Collabora's costs: complex Word documents can shift layout, and its free CODE build is not Collabora's production recommendation — in default mode it shows welcome and feedback popups you cannot switch off, and the popup-free home mode caps you at 20 connections and 10 open documents. ODF shop or ARM hardware: Collabora. Client Word files all day: stay here.",
+      "ONLYOFFICE's free edition, positioned plainly: the old hard cap of 20 simultaneous editor connections was removed in the 9.4 release (2026), so nothing technical stops a small team — but ONLYOFFICE still positions the Community Edition for small teams and sells support and clustering as paid editions. For a household or a small practice you will never meet that edge; know it is a commercial edge, not a technical one.",
+      "Heavy, said out loud: the Document Server alone idles around 2 GB of RAM and wants more when several people edit at once, and Nextcloud under Apache is not shy either. The 4 GB floor in the table is real — on a $6, 1 GB tier this collection will not be slow, it will fall over. Budget the $24–48 class of server, or a home box with genuine headroom.",
+      "You are the IT department now: updates, backups, a filling disk, and the Monday-9-a.m. outage are all yours. That is the honest price of having no landlord — and it is why step 8 is written like a job description instead of a tip.",
+      "Not end-to-end encrypted, by design: files sit readable on your server's disk, which is what makes browser editing, sharing links, and search work. Root on the box can read the office — the same model Google Drive runs, minus Google. If one folder needs stronger medicine than that, encrypt it before it arrives; the AMNESIA vault in the toolbox exists for exactly that job.",
+    ],
+  },
 ];
 
 export function getStack(slug: string): StackDef | undefined {
