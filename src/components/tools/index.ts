@@ -36,6 +36,7 @@ import { PracticeWallet, TransactionInspector, SignatureVerifier, WalletDirector
 import { GuideWhatACoinIs, GuideWhatAWalletDoes, GuideTheTenScams, GuideHowPeopleLoseMoney } from "./group-cryptoguides";
 import { CoinLab, TokenomicsWorksheet } from "./group-crypto3";
 import { CottageFoodChecker, LicenseChecker, HaveYourSay } from "./group-redtape";
+import { FileHandoff } from "./group-handoff";
 
 /** Maps registry slugs to their components. Every registry slug must appear here. */
 export const TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -192,6 +193,7 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "cottage-food-checker": CottageFoodChecker,
   "license-checker": LicenseChecker,
   "have-your-say": HaveYourSay,
+  "file-handoff": FileHandoff,
   "media-kit-generator": MediaKitGenerator,
   "influencer-rate-calculator": InfluencerRateCalculator,
   "thumbnail-previewer": ThumbnailPreviewer,

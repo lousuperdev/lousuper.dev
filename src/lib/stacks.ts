@@ -1275,6 +1275,55 @@ volumes:
       "Uptime is money: a node that's offline can't route, can't receive, and (past a few days) risks peers force-closing channels. If the box naps, leave Lightning for later — the rest of the collection doesn't mind a nap nearly as much.",
     ],
   },
+  {
+    slug: "pingvin-share",
+    name: "Pingvin Share X — Send & Request Files",
+    codename: "SPECIAL DELIVERY",
+    tagline: "Upload, link, expire: your own WeTransfer — plus reverse shares that let clients send big files to you.",
+    description:
+      "A private file-delivery service that does one job beautifully: you upload files, you get a link with an expiry date, an optional password, and a view limit — and when the link dies, it dies. Pingvin Share X also runs the flow backwards: a reverse-share link lets a client or collaborator upload big files TO you, no account, no email-attachment gymnastics. It's the store-and-forward sibling of THE HANDOFF tool in the toolbox (which passes files browser-to-browser while both people are online) and the delivery rail the After Dark file cluster points at: package a set with SET PACKAGER, deliver it here with a per-buyer password. Custody, stated once and plainly: the files sit on the operator's server — yours. lousuper.dev never hosts, sees, or holds a single one; this page is a recipe, not a service.",
+    category: "Creators",
+    license: "BSD 2-Clause (Pingvin Share X — the maintained fork of Pingvin Share; license verified in the project's LICENSE file)",
+    resources: {
+      ram: "About 350–400 MB in real-world measurements; 512 MB is plenty, 1 GB comfortable",
+      disk: "Your shares are the disk — uploads live on your server until they expire",
+      monthly: "$6/mo VPS class; storage and bandwidth, not compute, are the bill",
+    },
+    compose:
+`# SPECIAL DELIVERY — Pingvin Share X (maintained fork of Pingvin Share)
+# Your own WeTransfer: upload, get a link, set it to expire.
+services:
+  pingvin-share-x:
+    image: smp46/pingvin-share-x:v2.3.0
+    restart: unless-stopped
+    environment:
+      # Set to "true" when a reverse proxy (Coolify, Traefik, Caddy)
+      # terminates HTTPS in front of this container.
+      TRUST_PROXY: "false"
+    volumes:
+      - ./data:/opt/app/backend/data
+      - ./data/images:/opt/app/frontend/public/img
+    ports:
+      - "3000:3000"
+`,
+    coolify:
+      "In Coolify: deploy the Compose file as-is, attach the domain (for example share.example.com) to the pingvin-share-x service, and set TRUST_PROXY to \"true\" — Coolify's proxy terminates HTTPS in front of the container, and the app should know it. Keep the ./data bind mount on persistent storage so shares and the database survive redeploys.",
+    steps: [
+      "Know which project you're installing. The original Pingvin Share (stonith404/pingvin-share) was archived in June 2025 and receives no security fixes — for a service that accepts uploads from the internet, that is disqualifying. This stack runs Pingvin Share X, the fork the original author recommends in his own README: same BSD 2-Clause license, same design, actively maintained. If a tutorial or image name says stonith404, it's the dead one — walk away from it.",
+      "Save the Compose file (check the project's releases page and use the newest stable tag in place of v2.3.0), then docker compose up -d. Open port 3000 and create the first account — that account is the admin. Immediately visit the admin settings: turn OFF open registration unless you genuinely run a team dropbox, and set a maximum share size your disk can actually afford.",
+      "Put HTTPS and a real domain in front before any real use (Coolify, Traefik, or Caddy), and flip TRUST_PROXY to \"true\" when you do. Share links are bearer <redacted> — anyone holding one can download until it expires — so the connection protecting them gets encrypted, full stop.",
+      "To deliver: upload the files, set an expiry measured in hours or days (not months), a share password for anything sensitive, and a view/download limit when the delivery is one-and-done. Send the link and the password over two different channels.",
+      "To receive: create a reverse share and send its link to the client or collaborator. They upload through the browser — no account, no app — and the files land on your server. This is the polite replacement for 'just email me the 2 GB video'.",
+      "For creators delivering paid sets: one share per buyer (or per batch), each with its own password and expiry. A leaked link then burns one delivery instead of the catalog, and revoking it is one click in the shares list. Pair with the DEAD DROP stack when you also need a browsable archive behind a login — the two solve different halves of delivery.",
+      "Keep it current: this is an internet-facing upload service, so updates are part of the deal. Bump the image tag to the newest stable release after reading its release notes, then docker compose pull && docker compose up -d. If strangers upload to you, add the optional ClamAV integration from the project's docs so shares get scanned for malware.",
+    ],
+    caveats: [
+      "Custody is the product and the responsibility: the files live on YOUR server, under YOUR admin account. You can read everything stored there, and keeping it safe — updates, HTTPS, a backup of ./data — is your job. That's the deal that keeps them off someone else's platform; it is not a footnote.",
+      "A share link is a key, not an identity check: anyone it's forwarded to can use it until it expires or hits its view limit. Expiry, passwords, and view limits are the controls — use all three for paid work, and send the password separately.",
+      "Disk and bandwidth are destiny: every share sits on your storage until it expires, and a 4 GB set downloaded 50 times is 200 GB of transfer. Short expiries are a feature. Set them like you mean it, and audit the shares list monthly for anything that outlived its job.",
+      "How this differs from the DEAD DROP stack: FileBrowser is a file manager you log into — your archive, browsable, with share links attached. Pingvin Share X is links-first: no recipient account, expiring shares, reverse shares for receiving. Plenty of people run both and pick per job.",
+    ],
+  },
 ];
 
 export function getStack(slug: string): StackDef | undefined {
