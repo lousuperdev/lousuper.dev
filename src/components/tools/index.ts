@@ -45,7 +45,11 @@ import { Concierge } from "./group-concierge";
 import { CsvProfiler, DataCleaner, AbTestCalculator, SampleSizeCalculator, RegressionPlayground, ChartBuilder } from "./group-data";
 import { JourneyMapBuilder, ServiceBlueprint, PersonaBuilder, EmpathyMap, StakeholderMap } from "./group-servicedesign";
 import { LinkInBioBuilder, ContentPlanner, CaptionStudio, RepurposeEngine, GiveawayPicker, ThreadSplitter, BrandDealTracker } from "./group-social";
+import { RiceBoard, PrdBuilder, UserStoryStudio, RoadmapBuilder, ProductMetrics, LaunchChecklist } from "./group-product";
 import { PercentageCalculator, UnitConverter, CaseConverter, YamlJsonConverter, DnsLookup, ExpenseSplitter } from "./group-nightshift";
+import { BatchRenamer, FileChecksum, FileSplitterJoiner, ArchiveStudio, FileInspector } from "./group-filetools";
+import { EmailSignature, MeetingKit, OutOfOffice, MailMergeLite, LabelPrinter, BusinessDays, TimesheetBuilder } from "./group-office";
+import { FormulaTranslator, ChatFormatters, NotionFormulaBuilder, BankCsvShaper, CalendarStudio, VCardStudio } from "./group-companions";
 import { MockDataGenerator, NameGenerator, FancyTextGenerator, TextTransformer } from "./group-textgen";
 import { MarketplaceFeeCalculator, ProfitPricingCalculator, EtsyTitleTagBuilder, ListingCsvMapper, BreakEvenCalculator, QuoteEstimateBuilder, ReviewResponseComposer, PackingSlipGenerator } from "./group-sellers";
 import { TrackingDetective, UspsPriceLookup, DimWeightCalculator, FreightClassEstimator, CustomsHelper, TransitTimeEstimator } from "./group-shipping";
@@ -74,6 +78,24 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "margin-panic": MarginPanic,
   "stockroom-stacker": StockroomStacker,
 
+  "batch-file-renamer": BatchRenamer,
+  "file-checksum": FileChecksum,
+  "file-splitter-joiner": FileSplitterJoiner,
+  "archive-studio": ArchiveStudio,
+  "file-inspector": FileInspector,
+  "email-signature-generator": EmailSignature,
+  "meeting-kit": MeetingKit,
+  "out-of-office-composer": OutOfOffice,
+  "mail-merge-lite": MailMergeLite,
+  "label-envelope-printer": LabelPrinter,
+  "business-days-calculator": BusinessDays,
+  "timesheet-builder": TimesheetBuilder,
+  "formula-translator": FormulaTranslator,
+  "chat-message-formatters": ChatFormatters,
+  "notion-formula-builder": NotionFormulaBuilder,
+  "bank-csv-shaper": BankCsvShaper,
+  "calendar-file-studio": CalendarStudio,
+  "vcard-studio": VCardStudio,
   "percentage-calculator": PercentageCalculator,
   "unit-converter": UnitConverter,
   "case-converter": CaseConverter,
@@ -270,4 +292,10 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "ats-resume-checker": AtsResumeChecker,
   "email-health-check": EmailHealthCheck,
   "get-paid-kit": GetPaidKit,
+  "rice-scorer": RiceBoard,
+  "prd-builder": PrdBuilder,
+  "user-story-studio": UserStoryStudio,
+  "roadmap-builder": RoadmapBuilder,
+  "product-metrics": ProductMetrics,
+  "launch-checklist": LaunchChecklist,
 };
