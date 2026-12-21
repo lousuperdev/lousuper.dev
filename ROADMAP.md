@@ -526,6 +526,8 @@ The Stacks section is SEED PACKET grown up: a catalog of one-click, tested deplo
 
 First collections: creator stacks (see After Dark), homelab stacks (BASE CAMP territory), indie/dev stacks. A recipe that stops working gets fixed or delisted — the catalog's trust is the product.
 
+**One-click, Softaculous-style (Louis, 2026-12-20):** Louis named the experience he wants — the one-click app installers on hosting panels (Softaculous is the famous one; ScalaHosting was his example of a host that offers it). The self-hosted equivalent is the target: Stacks recipes become TRUE one-click installs against the user's own Coolify — pick an app (WordPress, PrestaShop, Medusa, Nextcloud…), connect their instance once (token, Save Anywhere pattern), and lousuper.dev calls THEIR Coolify's API to spin the service up, pre-configured. Coolify's own service-template catalog does the heavy lifting; our catalog is the curated front door plus the honest numbers. Where a user's platform is YunoHost or Cloudron (the other Softaculous-for-self-hosting catalogs), recipes cross-link rather than compete. One click, their server, their apps — the installer experience without the hosting company.
+
 ## After Dark — the creator workshop (decided 2026-12-20)
 
 One house, many niches: the adult-creator toolkit lives inside lousuper.dev as its own workshop — no separate brand, no second domain. An 18+ acknowledgment gate guards that workshop's door only; the rest of the site is ungated.
