@@ -481,6 +481,19 @@ Next in the flagship queue, after PARTY LINE:
   surface, genuinely useful underneath — and every shared report card
   carries the lousuper.dev name into exactly the feeds we want to be in.
 
+## Guided everything — the hand-holding standard (Louis, 2026-12-20)
+
+A platform-wide design law, not a feature: every install, deploy, connection, and setup on lousuper.dev is interactive and guided in natural language, written for a smart person who has never done this before. Concretely:
+
+- **Wizards, not forms.** Every flow is steps in plain language: what this step is, why it matters, what happens when you click, and what it costs (whose bill, how much, what stays free) — stated BEFORE the click, never after.
+- **Verify, then advance.** Each step checks itself live where the tech allows (DNS propagation via DoH, service health, port reachability, a real request to the thing just installed) and shows the proof. A step that can't verify says what to look for instead. "It worked" is demonstrated, never asserted.
+- **Jargon is translated on contact.** Every technical term carries a one-tap plain-English gloss the first time it appears ("DNS — the phone book that turns your domain into your server's address"). No step may require knowledge the flow hasn't taught.
+- **Errors speak English.** When something fails, the flow names the likely cause and the fix in the PANIC BUTTON pattern — never a raw error string alone. The AI assistant (the $0 ladder + on-device model) is present inside flows for "what does this mean?" and "it says X, now what?" questions.
+- **Reversibility is stated.** Before anything hard to undo: what it does, how it's undone, in one breath. Progress is remembered (locally), so an interrupted setup resumes where it stopped instead of starting over.
+- **How-tos are interactive.** Guides run alongside the task as live checklists with verification hooks, not articles to alt-tab against. FIELD GUIDE content and product flows share this format — the guide IS the installer, narrated.
+
+This standard applies retroactively: Stacks one-click installs, OPEN HOUSE's publish and domain wizards, Code Lab's Save Anywhere connections, and every future flow are all built — and reviewed — against it.
+
 ## The search program — be the answer (decided 2026-12-20)
 
 North star (Louis): when anyone googles a how-to or a tool need, lousuper.dev is the site that comes up. The wedge against the incumbents (iLovePDF, Smallpdf, RapidTables) is structural: they upload your files and paywall the answer; we do neither, and they cannot copy that without breaking their own model. Every page leans on it: no uploads, no sign-up, no paywall, free forever.
