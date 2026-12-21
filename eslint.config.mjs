@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Self-hosted third-party runtime assets (copied verbatim from their
+    // packages) and the standalone distribution packages, which carry their
+    // own toolchains:
+    "public/**",
+    "packages/**",
   ]),
 ]);
 
