@@ -331,6 +331,10 @@ freelancers, ethical hackers (defensive tooling only — see Security
 Lab), software engineers, and open-source developers. Every workshop
 maps to one of these audiences' daily work.
 
+## Code provenance — original or open, always (standing rule)
+
+Every tool on lousuper.dev is an original implementation written for this project, or built on open-source libraries whose licenses permit the use (MIT / Apache-2.0 / OFL, and LGPL/GPL components only where their obligations — notices, source links, build configuration — are fully honored). No proprietary code, no copied or decompiled implementations, no scraped assets, ever. The public /licenses page is generated from the project's actual dependency tree, and no new dependency ships without a license check first. The Phase 1 catalog passed a full IP/license audit on 2026-12-20; every future wave is held to the same gate.
+
 ## Liability posture — minimum by design, never zero
 
 lousuper.dev is structured so liability stays as low as a real business can
