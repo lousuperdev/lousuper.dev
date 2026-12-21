@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CATEGORIES, getCategoryBySlug, toolsByCategory } from "@/lib/registry";
 import { KITS } from "@/lib/kits";
 import { WorkshopTools } from "@/components/WorkshopTools";
+import { CategoryIconTile } from "@/components/icons";
 
 export function generateStaticParams() {
   return CATEGORIES.map((c) => ({ slug: c.id }));
@@ -68,11 +69,13 @@ export default async function WorkshopPage({ params }: { params: Promise<{ slug:
           className="mt-4 rounded-xl border border-line px-4 py-4 sm:px-5"
           style={{ background: `linear-gradient(100deg, ${category.color}24, transparent 62%)` }}
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl" style={{ color: category.color }}>
-              <span aria-hidden className="mr-2 text-zinc-500">~/</span>
-              {category.name}
-            </h1>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <div className="flex items-center gap-3.5">
+              <CategoryIconTile categoryId={category.id} color={category.color} size="lg" />
+              <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl" style={{ color: category.color }}>
+                {category.name}
+              </h1>
+            </div>
             <span className="font-display text-sm font-semibold text-zinc-300">
               {tools.length} tool{tools.length === 1 ? "" : "s"}
             </span>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { getCategory, type ToolDef } from "@/lib/registry";
 import { CodenameBadge } from "@/components/CodenameBadge";
+import { CategoryIconTile } from "@/components/icons";
 
 export function ToolCard({
   tool,
@@ -15,7 +16,7 @@ export function ToolCard({
 }) {
   const color = getCategory(tool.category).color;
   return (
-    <div className="group relative rounded-xl border border-line bg-pane/80 p-4 transition duration-200 hover:-translate-y-0.5 hover:bg-pane">
+    <div className="tilt-lite group relative rounded-xl border border-line bg-pane/80 p-4 hover:bg-pane">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 rounded-xl opacity-0 transition duration-200 group-hover:opacity-100"
@@ -31,7 +32,10 @@ export function ToolCard({
         {isFav ? "★" : "☆"}
       </button>
       <Link href={`/tools/${tool.slug}`} className="relative block pr-12">
-        <span aria-hidden className="mb-2 block h-1 w-10 rounded-full" style={{ background: `linear-gradient(90deg, ${color}, transparent)` }} />
+        <span className="mb-2.5 flex items-center gap-2.5">
+          <CategoryIconTile categoryId={tool.category} color={color} size="sm" />
+          <span aria-hidden className="h-1 flex-1 rounded-full" style={{ background: `linear-gradient(90deg, ${color}, transparent)` }} />
+        </span>
         <h3 className="font-display text-base font-bold text-zinc-50">{tool.name}</h3>
         <p className="mt-1 text-sm leading-relaxed text-zinc-400">{tool.description}</p>
         <p className="mt-3">
