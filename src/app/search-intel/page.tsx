@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { digest, readStats } from "@/lib/searchStatsStore";
 
 // Unlisted admin readout for search intelligence. NOT linked anywhere on
@@ -19,6 +20,11 @@ export default async function SearchIntelPage({
 }: {
   searchParams: Promise<{ key?: string }>;
 }) {
+  // connection() opts this page into per-request rendering under
+  // cacheComponents (route-segment `dynamic` exports are banned there):
+  // the key check must run live so a wrong/missing key is a real 404,
+  // never a prerendered shell.
+  await connection();
   const expected = process.env.SEARCH_INTEL_KEY;
   const { key } = await searchParams;
   if (!expected || !key || key !== expected) notFound();
