@@ -8,6 +8,7 @@ import { ErrorDecoder, ApiClient, CsvExplorer, SpeedTest, WhatsMyIp } from "./gr
 import { PaletteGenerator, ContrastChecker, GradientMaker, FaviconMaker, SocialCardMaker } from "./group-g";
 import { GitSimulator, RegexAdventure, LinuxTrainer, TypingRace } from "./group-h";
 import { MetadataScrubber, Watermarker, BlurRedact, CreatorPricing, ContentCalendar, DmcaGenerator, VideoCompressor, GifMaker, BatchImageResizer, SetPackager, BuyerWatermarks } from "./group-afterdark";
+import { NegotiationChecklist, TipMenuBuilder, RecordsAssistant, AfterHoursDice, AgeGateKit } from "./group-afterdark-apps";
 import { MergePdf, SplitPdf, RotatePdf, ImagesToPdf, PdfToImages, CompressPdf, ImageCompressor, MemeMaker, MicTest, WebcamTest, KeyboardTest, SpeakerTest, DeadPixelTest, ReactionTime } from "./group-everyday";
 import { MortgageCalculator, LoanCalculator, TipCalculator, SalaryConverter, CompoundInterest, GpaCalculator, AgeCalculator, SleepCycle, InvoiceGenerator, ReceiptMaker, SpinTheWheel, DiceCoin, TeamPicker, ScreenRecorder, VoiceRecorder } from "./group-everyday2";
 import { ExifViewer, CopyrightStamper, PrintSizeCalculator, DepthOfField, NdFilterCalculator, Rule500, GoldenHour, BatchRenameExif, ContactSheet, BeforeAfterSlider, CompCardMaker, ModelReleaseGenerator } from "./group-studio";
@@ -83,6 +84,11 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "batch-image-resizer": BatchImageResizer,
   "set-packager": SetPackager,
   "buyer-watermarks": BuyerWatermarks,
+  "boundaries-checklist": NegotiationChecklist,
+  "tip-menu-builder": TipMenuBuilder,
+  "records-2257": RecordsAssistant,
+  "after-hours-dice": AfterHoursDice,
+  "age-gate-kit": AgeGateKit,
   "merge-pdf": MergePdf,
   "split-pdf": SplitPdf,
   "rotate-pdf": RotatePdf,
