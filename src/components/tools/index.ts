@@ -43,6 +43,7 @@ import { TheCheckup } from "./group-checkup";
 import { FileHandoff } from "./group-handoff";
 import { Concierge } from "./group-concierge";
 import { CsvProfiler, DataCleaner, AbTestCalculator, SampleSizeCalculator, RegressionPlayground, ChartBuilder } from "./group-data";
+import { SpreadsheetStudio, PivotTableBuilder, CsvToSql, TableDiff, SchemaSketcher } from "./group-spreadsheet";
 import { JourneyMapBuilder, ServiceBlueprint, PersonaBuilder, EmpathyMap, StakeholderMap } from "./group-servicedesign";
 import { LinkInBioBuilder, ContentPlanner, CaptionStudio, RepurposeEngine, GiveawayPicker, ThreadSplitter, BrandDealTracker } from "./group-social";
 import { RiceBoard, PrdBuilder, UserStoryStudio, RoadmapBuilder, ProductMetrics, LaunchChecklist } from "./group-product";
@@ -266,6 +267,11 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "have-your-say": HaveYourSay,
   "file-handoff": FileHandoff,
   "concierge": Concierge,
+  "spreadsheet-studio": SpreadsheetStudio,
+  "pivot-table-builder": PivotTableBuilder,
+  "csv-to-sql": CsvToSql,
+  "table-diff": TableDiff,
+  "schema-sketcher": SchemaSketcher,
   "csv-profiler": CsvProfiler,
   "data-cleaner": DataCleaner,
   "ab-test-calculator": AbTestCalculator,

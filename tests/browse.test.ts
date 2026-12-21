@@ -74,8 +74,8 @@ describe("new & featured data", () => {
     expect(new Set(fresh.map((t) => t.slug)).size).toBe(6);
     for (const t of fresh) expect(TOOLS).toContain(t);
     // The two most recent launches lead the row.
-    expect(fresh[0].slug).toBe("csv-profiler");
-    expect(fresh[1].slug).toBe("data-cleaner");
+    expect(fresh[0].slug).toBe("spreadsheet-studio");
+    expect(fresh[1].slug).toBe("pivot-table-builder");
     expect(newestTools(0)).toHaveLength(0);
   });
 });
