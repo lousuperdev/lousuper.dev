@@ -37,6 +37,8 @@ import { PracticeWallet, TransactionInspector, SignatureVerifier, WalletDirector
 import { GuideWhatACoinIs, GuideWhatAWalletDoes, GuideTheTenScams, GuideHowPeopleLoseMoney } from "./group-cryptoguides";
 import { CoinLab, TokenomicsWorksheet } from "./group-crypto3";
 import { CottageFoodChecker, LicenseChecker, HaveYourSay } from "./group-redtape";
+import { LogAnalyzer, ScanReportReader, CertInspector, PasswordPolicyBuilder } from "./group-seclab";
+import { TheCheckup } from "./group-checkup";
 import { FileHandoff } from "./group-handoff";
 import { Concierge } from "./group-concierge";
 import { PercentageCalculator, UnitConverter, CaseConverter, YamlJsonConverter, DnsLookup, ExpenseSplitter } from "./group-nightshift";
@@ -63,6 +65,11 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "json-to-typescript": JsonToTs,
   "url-encoder": UrlTool,
   "jwt-decoder": JwtDecoder,
+  "the-checkup": TheCheckup,
+  "log-analyzer": LogAnalyzer,
+  "scan-report-reader": ScanReportReader,
+  "cert-inspector": CertInspector,
+  "password-policy-builder": PasswordPolicyBuilder,
   "regex-tester": RegexTester,
   "timestamp-converter": TimestampConverter,
   "cron-builder": CronBuilder,

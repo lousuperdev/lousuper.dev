@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { decodeJwt } from "@/lib/tools/web";
+import { auditJwt } from "@/lib/tools/seclab-policy";
+import { FindingsList } from "./group-seclab";
 import { urlEncode, urlDecode, urlEncodeComponent } from "@/lib/tools/text";
 import { ActionButton, CopyButton, ErrorBox, Field, OutputBox, StatGrid, inputClass, textareaClass } from "@/components/ui";
 
@@ -88,6 +90,10 @@ export function JwtDecoder() {
               { label: "Signature", value: decoded.signature ? `${decoded.signature.slice(0, 16)}…` : "(empty)" },
             ]}
           />
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-400">Audit readout</p>
+            <FindingsList findings={auditJwt(token)} />
+          </div>
           <p className="text-xs text-zinc-500">
             Decoding only — a signature cannot be verified without the issuer&apos;s key. Never paste production tokens into any website, including this one.
           </p>

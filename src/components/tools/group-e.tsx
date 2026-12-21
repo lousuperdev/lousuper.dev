@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { generatePassword, hashText, identifyHash, analyzePassword, type PasswordOptions } from "@/lib/tools/generators";
+import { checkCandidates, type CandidateMatch } from "@/lib/tools/seclab";
 import { analyzeEmailHeaders, extractIocs, iocCount, defangUrl, buildCsp, cspWarnings, CSP_SOURCES, type CspOptions } from "@/lib/tools/security";
 import { ActionButton, CopyButton, Field, StatGrid, inputClass, textareaClass } from "@/components/ui";
 
@@ -86,6 +87,17 @@ export function HashGenerator() {
 export function HashIdentifier() {
   const [hash, setHash] = useState("");
   const candidates = useMemo(() => (hash.trim() ? identifyHash(hash) : []), [hash]);
+  const [ownList, setOwnList] = useState("");
+  const [checkState, setCheckState] = useState<"idle" | "running" | "done">("idle");
+  const [match, setMatch] = useState<CandidateMatch | null>(null);
+  const [checkedCount, setCheckedCount] = useState(0);
+  const runCheck = async () => {
+    setCheckState("running");
+    const r = await checkCandidates(hash, ownList.split(/\r?\n/));
+    setMatch(r.match);
+    setCheckedCount(r.checked);
+    setCheckState("done");
+  };
   return (
     <div className="space-y-4">
       <Field label="Hash to identify">
@@ -116,6 +128,25 @@ export function HashIdentifier() {
           <p className="text-xs text-zinc-500">Identification is by length and format only — many algorithms share output sizes, so treat results as candidates, not proof.</p>
         </div>
       )}
+      <div className="border-t border-line pt-4">
+        <Field label="Check your own candidates — paste words or passwords you suspect (one per line)">
+          <textarea className={textareaClass} rows={4} value={ownList} onChange={(e) => setOwnList(e.target.value)} spellCheck={false} placeholder={"hello\nletmein\ncorrect horse battery staple"} />
+        </Field>
+        <div className="mt-2 flex items-center gap-3">
+          <ActionButton primary onClick={runCheck}>Check my list against this hash</ActionButton>
+          {checkState === "running" && <span className="text-sm text-zinc-400">Hashing locally…</span>}
+        </div>
+        {checkState === "done" && (
+          match ? (
+            <p className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">
+              Match found: <span className="font-mono">{match.candidate}</span> — hashed with {match.algorithm}, it produces exactly this digest. If this is a password from a system you run, it is now a known password: rotate it everywhere it was used.
+            </p>
+          ) : (
+            <p className="mt-2 text-sm text-zinc-400">No match among the {checkedCount} candidate{checkedCount === 1 ? "" : "s"} you provided. This tool checks your list exactly as written — it does not guess, mutate, or expand it, and the list never leaves this tab.</p>
+          )
+        )}
+        <p className="mt-2 text-xs text-zinc-500">For auditing your own artifacts: a digest you recovered from your own system, checked against candidates you supply. Works for unsalted MD5 and SHA-1/256/384/512 digests.</p>
+      </div>
     </div>
   );
 }
