@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>lousuper.dev — Pocket Knife</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>lousuper.dev</h1>
+      <p class="tag">POCKET KNIFE · everything runs locally</p>
+    </header>
+
+    <section>
+      <label for="hash-input">SHA-256 hash</label>
+      <input id="hash-input" type="text" placeholder="Type or paste text…" spellcheck="false" />
+      <output id="hash-output" class="mono" aria-live="polite"></output>
+    </section>
+
+    <section>
+      <label>UUID v4</label>
+      <div class="row">
+        <output id="uuid-output" class="mono grow" aria-live="polite"></output>
+        <button id="uuid-btn" type="button">New</button>
+      </div>
+    </section>
+
+    <section>
+      <label>Password (20 chars)</label>
+      <div class="row">
+        <output id="password-output" class="mono grow" aria-live="polite"></output>
+        <button id="password-btn" type="button">New</button>
+      </div>
+    </section>
+
+    <footer>
+      <button id="copy-btn" type="button" class="wide">Copy last result</button>
+      <a href="https://lousuper.dev" target="_blank" rel="noreferrer">Open lousuper.dev →</a>
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

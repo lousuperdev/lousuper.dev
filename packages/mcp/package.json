@@ -1,0 +1,1 @@
+{"author":"Lou Super <lou@lousuper.dev>","description":"OPEN SESAME — a minimal MCP stdio server for the lousuper.dev toolbox.","devDependencies":{"typescript":"^5"},"license":"MIT","name":"lousuper.dev-mcp","private":true,"scripts":{"build":"tsc","start":"node dist/server.js","typecheck":"tsc --noEmit"},"type":"module","version":"0.1.0"}

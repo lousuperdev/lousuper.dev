@@ -1,0 +1,1 @@
+{"author":"Lou Super <lou@lousuper.dev>","bin":{"lousuper.dev":"./dist/cli.js"},"description":"COMMAND DECK — the lousuper.dev toolbox on your command line.","devDependencies":{"typescript":"^5"},"files":["dist"],"license":"MIT","name":"lousuper.dev","scripts":{"build":"tsc","typecheck":"tsc --noEmit"},"type":"module","version":"0.1.0"}
