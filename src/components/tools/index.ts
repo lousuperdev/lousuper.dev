@@ -45,6 +45,7 @@ import { Concierge } from "./group-concierge";
 import { PercentageCalculator, UnitConverter, CaseConverter, YamlJsonConverter, DnsLookup, ExpenseSplitter } from "./group-nightshift";
 import { BatchRenamer, FileChecksum, FileSplitterJoiner, ArchiveStudio, FileInspector } from "./group-filetools";
 import { EmailSignature, MeetingKit, OutOfOffice, MailMergeLite, LabelPrinter, BusinessDays, TimesheetBuilder } from "./group-office";
+import { FormulaTranslator, ChatFormatters, NotionFormulaBuilder, BankCsvShaper, CalendarStudio, VCardStudio } from "./group-companions";
 import { MockDataGenerator, NameGenerator, FancyTextGenerator, TextTransformer } from "./group-textgen";
 import { MarketplaceFeeCalculator, ProfitPricingCalculator, EtsyTitleTagBuilder, ListingCsvMapper, BreakEvenCalculator, QuoteEstimateBuilder, ReviewResponseComposer, PackingSlipGenerator } from "./group-sellers";
 import { TrackingDetective, UspsPriceLookup, DimWeightCalculator, FreightClassEstimator, CustomsHelper, TransitTimeEstimator } from "./group-shipping";
@@ -85,6 +86,12 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "label-envelope-printer": LabelPrinter,
   "business-days-calculator": BusinessDays,
   "timesheet-builder": TimesheetBuilder,
+  "formula-translator": FormulaTranslator,
+  "chat-message-formatters": ChatFormatters,
+  "notion-formula-builder": NotionFormulaBuilder,
+  "bank-csv-shaper": BankCsvShaper,
+  "calendar-file-studio": CalendarStudio,
+  "vcard-studio": VCardStudio,
   "percentage-calculator": PercentageCalculator,
   "unit-converter": UnitConverter,
   "case-converter": CaseConverter,
