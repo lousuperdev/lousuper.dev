@@ -6,7 +6,42 @@ import type { ToolDef } from "@/lib/registry";
 import { getCategory } from "@/lib/registry";
 import { TOOL_COMPONENTS } from "@/components/tools";
 import { CodenameBadge } from "@/components/CodenameBadge";
+import { AgeGate } from "@/components/AgeGate";
 import { useFavorites, useRecent } from "@/lib/useLocalTools";
+
+function jsonLd(tool: ToolDef): Record<string, unknown>[] {
+  const blocks: Record<string, unknown>[] = [
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: `${tool.name} (${tool.codename})`,
+      description: tool.description,
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any (browser)",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+  ];
+  if (tool.howTo?.length) {
+    blocks.push({
+      "@context": "https://schema.org",
+      "@type": "HowTo",
+      name: `How to use the ${tool.name}`,
+      step: tool.howTo.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
+    });
+  }
+  if (tool.faq?.length) {
+    blocks.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: tool.faq.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    });
+  }
+  return blocks;
+}
 
 export function ToolPage({ tool }: { tool: ToolDef }) {
   const Component = TOOL_COMPONENTS[tool.slug];
@@ -59,12 +94,44 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
             current time; the Suspense boundary keeps static prerendering
             from evaluating those values on the server. */}
         <Suspense fallback={<p className="text-sm text-zinc-500">Loading tool…</p>}>
-          <Component />
+          {tool.category === "after-dark" ? (
+            <AgeGate>
+              <Component />
+            </AgeGate>
+          ) : (
+            <Component />
+          )}
         </Suspense>
       </div>
       <p className="font-display text-xs text-zinc-600">
         {tool.privacyNote ?? "Runs entirely in your browser — nothing you enter is uploaded or stored."}
       </p>
+      {tool.howTo && tool.howTo.length > 0 && (
+        <section aria-label={`How to use the ${tool.name}`} className="rounded-xl border border-line bg-pane/50 p-4 sm:p-6">
+          <h2 className="font-display text-base font-bold text-white">How to use it</h2>
+          <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-zinc-300">
+            {tool.howTo.map((step, i) => (
+              <li key={i}>{step}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {tool.faq && tool.faq.length > 0 && (
+        <section aria-label={`${tool.name} questions`} className="rounded-xl border border-line bg-pane/50 p-4 sm:p-6">
+          <h2 className="font-display text-base font-bold text-white">Questions</h2>
+          <dl className="mt-3 space-y-4">
+            {tool.faq.map((f, i) => (
+              <div key={i}>
+                <dt className="text-sm font-semibold text-zinc-100">{f.q}</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-zinc-400">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      {jsonLd(tool).map((block, i) => (
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(block) }} />
+      ))}
     </div>
   );
 }

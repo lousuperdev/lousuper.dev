@@ -28,6 +28,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <nav className="ml-2 hidden items-center gap-4 font-display text-sm text-zinc-400 md:flex" aria-label="Main">
               <Link href="/#workshops" className="transition hover:text-cyan-300">Workshops</Link>
               <Link href="/#all-tools" className="transition hover:text-cyan-300">All tools</Link>
+              <Link href="/stacks" className="transition hover:text-cyan-300">Stacks</Link>
+              <Link href="/kits" className="transition hover:text-cyan-300">Kits</Link>
               <Link href="/request" className="transition hover:text-cyan-300">Request a tool</Link>
             </nav>
             <div className="ml-auto">

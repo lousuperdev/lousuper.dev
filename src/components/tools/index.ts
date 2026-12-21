@@ -7,6 +7,24 @@ import { PasswordGenerator, HashGenerator, HashIdentifier, PasswordStrength, Ema
 import { ErrorDecoder, ApiClient, CsvExplorer, SpeedTest, WhatsMyIp } from "./group-f";
 import { PaletteGenerator, ContrastChecker, GradientMaker, FaviconMaker, SocialCardMaker } from "./group-g";
 import { GitSimulator, RegexAdventure, LinuxTrainer, TypingRace } from "./group-h";
+import { MetadataScrubber, Watermarker, BlurRedact, CreatorPricing, ContentCalendar, DmcaGenerator, VideoCompressor, GifMaker, BatchImageResizer, SetPackager, BuyerWatermarks } from "./group-afterdark";
+import { MergePdf, SplitPdf, RotatePdf, ImagesToPdf, PdfToImages, CompressPdf, ImageCompressor, MemeMaker, MicTest, WebcamTest, KeyboardTest, SpeakerTest, DeadPixelTest, ReactionTime } from "./group-everyday";
+import { MortgageCalculator, LoanCalculator, TipCalculator, SalaryConverter, CompoundInterest, GpaCalculator, AgeCalculator, SleepCycle, InvoiceGenerator, ReceiptMaker, SpinTheWheel, DiceCoin, TeamPicker, ScreenRecorder, VoiceRecorder } from "./group-everyday2";
+import { ExifViewer, CopyrightStamper, PrintSizeCalculator, DepthOfField, NdFilterCalculator, Rule500, GoldenHour, BatchRenameExif, ContactSheet, BeforeAfterSlider, CompCardMaker, ModelReleaseGenerator } from "./group-studio";
+import { HeicToJpg, GridSplitter, OcrExtractor, ImageFormatConverter, PosterTiler, VideoTrimmer, ExtractAudio, FrameGrabber, VideoSpeedChanger, PlatformResizer, SubtitleConverter } from "./group-studio2";
+import { CompressionLab } from "./group-compression";
+import { CodeLabStudio } from "./group-codelab";
+import { ChatCostCalculator } from "./group-chat";
+import { OpenKitchenDocs } from "./group-kitchen";
+import { SqlPlayground, AstExplorer, SortingVisualizer } from "./group-codelab2";
+import { FrontEndStudio, CodeScreenshot, BlocklyBuilder, SnippetSharer } from "./group-codelab3";
+import { ReactPlayground } from "./group-codelab4";
+import { CodeExaminer, FixMyCode, BreakMyCode } from "./group-debug";
+import { ColorVisionSimulator, ReadabilityReader, FocusTimer } from "./group-access";
+import { ZeroKnowledgeVault } from "./group-vault";
+import { ErrorCodeUniverse, InternetWeather } from "./group-frontiers";
+import { DeadToolsMuseum } from "./group-museum";
+import { CollectionsBuilder } from "./group-collections";
 
 /** Maps registry slugs to their components. Every registry slug must appear here. */
 export const TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -51,4 +69,90 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "regex-adventure": RegexAdventure,
   "linux-trainer": LinuxTrainer,
   "typing-race": TypingRace,
+  "chat-cost-calculator": ChatCostCalculator,
+  "open-kitchen": OpenKitchenDocs,
+  "metadata-scrubber": MetadataScrubber,
+  "watermarker": Watermarker,
+  "blur-redact": BlurRedact,
+  "creator-pricing": CreatorPricing,
+  "content-calendar": ContentCalendar,
+  "dmca-generator": DmcaGenerator,
+  "video-compressor": VideoCompressor,
+  "gif-maker": GifMaker,
+  "batch-image-resizer": BatchImageResizer,
+  "set-packager": SetPackager,
+  "buyer-watermarks": BuyerWatermarks,
+  "merge-pdf": MergePdf,
+  "split-pdf": SplitPdf,
+  "rotate-pdf": RotatePdf,
+  "images-to-pdf": ImagesToPdf,
+  "pdf-to-images": PdfToImages,
+  "compress-pdf": CompressPdf,
+  "image-compressor": ImageCompressor,
+  "meme-maker": MemeMaker,
+  "mic-test": MicTest,
+  "webcam-test": WebcamTest,
+  "keyboard-test": KeyboardTest,
+  "speaker-test": SpeakerTest,
+  "dead-pixel-test": DeadPixelTest,
+  "reaction-time": ReactionTime,
+  "mortgage-calculator": MortgageCalculator,
+  "loan-calculator": LoanCalculator,
+  "tip-calculator": TipCalculator,
+  "salary-converter": SalaryConverter,
+  "compound-interest": CompoundInterest,
+  "gpa-calculator": GpaCalculator,
+  "age-calculator": AgeCalculator,
+  "sleep-cycle": SleepCycle,
+  "invoice-generator": InvoiceGenerator,
+  "receipt-maker": ReceiptMaker,
+  "spin-the-wheel": SpinTheWheel,
+  "dice-coin": DiceCoin,
+  "team-picker": TeamPicker,
+  "screen-recorder": ScreenRecorder,
+  "voice-recorder": VoiceRecorder,
+  "exif-viewer": ExifViewer,
+  "copyright-stamper": CopyrightStamper,
+  "print-size-calculator": PrintSizeCalculator,
+  "depth-of-field": DepthOfField,
+  "nd-filter-calculator": NdFilterCalculator,
+  "rule-500-calculator": Rule500,
+  "golden-hour": GoldenHour,
+  "batch-rename-exif": BatchRenameExif,
+  "contact-sheet": ContactSheet,
+  "before-after-slider": BeforeAfterSlider,
+  "comp-card-maker": CompCardMaker,
+  "model-release-generator": ModelReleaseGenerator,
+  "heic-to-jpg": HeicToJpg,
+  "instagram-grid-splitter": GridSplitter,
+  "ocr-extractor": OcrExtractor,
+  "image-format-converter": ImageFormatConverter,
+  "poster-tiler": PosterTiler,
+  "video-trimmer": VideoTrimmer,
+  "extract-audio": ExtractAudio,
+  "frame-grabber": FrameGrabber,
+  "video-speed-changer": VideoSpeedChanger,
+  "platform-resizer": PlatformResizer,
+  "subtitle-converter": SubtitleConverter,
+  "compression-lab": CompressionLab,
+  "code-lab": CodeLabStudio,
+  "sql-playground": SqlPlayground,
+  "ast-explorer": AstExplorer,
+  "sorting-visualizer": SortingVisualizer,
+  "front-end-studio": FrontEndStudio,
+  "code-screenshot": CodeScreenshot,
+  "blockly-builder": BlocklyBuilder,
+  "snippet-sharer": SnippetSharer,
+  "react-playground": ReactPlayground,
+  "code-examiner": CodeExaminer,
+  "fix-my-code": FixMyCode,
+  "break-my-code": BreakMyCode,
+  "color-vision-simulator": ColorVisionSimulator,
+  "readability-reader": ReadabilityReader,
+  "focus-timer": FocusTimer,
+  "zero-knowledge-vault": ZeroKnowledgeVault,
+  "error-code-universe": ErrorCodeUniverse,
+  "internet-weather": InternetWeather,
+  "dead-tools-museum": DeadToolsMuseum,
+  "collections": CollectionsBuilder,
 };
