@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ActionButton, ErrorBox, Field, StatGrid, inputClass } from "@/components/ui";
 import { mergePdfs, splitPdf, rotatePdf, imagesToPdf, pdfToImages, compressPdf, downloadBytes, pdfPageCount } from "@/lib/tools/pdftools";
 import { formatBytes, parsePageRanges, reactionStats } from "@/lib/tools/everyday";
+import { toneWav, sweepWav } from "@/lib/tools/tones";
 
 function dlBlob(b: Blob, name: string) { const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = name; a.click(); URL.revokeObjectURL(u); }
 function FileInput({ accept, multiple, onFiles }: { accept: string; multiple?: boolean; onFiles: (f: File[]) => void }) {
@@ -80,10 +81,22 @@ export function KeyboardTest() {
   return <div className="space-y-4"><p className="text-sm text-zinc-400">Click here focus isn&apos;t needed — just type. Tested: {pressed.size} / {KEYS.length}. Last key: {last || "—"}</p><div className="flex flex-wrap gap-1.5">{KEYS.map(k => <span key={k} className={`rounded border px-3 py-2 font-mono text-sm ${pressed.has(k) ? "bg-emerald-500/30 border-emerald-400 text-white" : "border-line bg-pane text-zinc-300"}`}>{k}</span>)}</div><ActionButton onClick={() => setPressed(new Set())}>Reset</ActionButton></div>;
 }
 export function SpeakerTest() {
-  const ctxRef = useRef<AudioContext | null>(null);
-  function play(freq: number, pan: number) { const ctx = ctxRef.current || new AudioContext(); ctxRef.current = ctx; const o = ctx.createOscillator(); const g = ctx.createGain(); g.gain.value = 0.12; const p = ctx.createStereoPanner(); p.pan.value = pan; o.connect(g); g.connect(p); p.connect(ctx.destination); o.frequency.value = freq; o.start(); o.stop(ctx.currentTime + 0.7); }
-  return <div className="space-y-4"><div className="flex flex-wrap gap-2"><ActionButton onClick={() => play(440, -1)}>Left only</ActionButton><ActionButton onClick={() => play(440, 1)}>Right only</ActionButton><ActionButton onClick={() => play(440, 0)}>Center</ActionButton><ActionButton onClick={() => { play(220, -1); setTimeout(() => play(440, 0), 400); setTimeout(() => play(880, 1), 800); }}>Sweep L → R</ActionButton></div>
-    <div className="flex gap-2">{[220, 440, 880, 1760].map(f => <ActionButton key={f} onClick={() => play(f, 0)}>{f} Hz</ActionButton>)}</div><p className="text-sm text-zinc-400">Use headphones for the left/right check.</p></div>;
+  // Tones are generated WAV files played through an <audio> element (the media
+  // channel), not Web Audio — iOS mutes Web Audio with the Silent switch, but
+  // it does not mute <audio> playback. Synthesis happens on tap, inside the
+  // click gesture, so mobile autoplay rules are satisfied.
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const urlsRef = useRef<Map<string, string>>(new Map());
+  function play(key: string, make: () => Uint8Array) {
+    let url = urlsRef.current.get(key);
+    if (!url) { url = URL.createObjectURL(new Blob([make().buffer as ArrayBuffer], { type: "audio/wav" })); urlsRef.current.set(key, url); }
+    const a = audioRef.current ?? new Audio(); audioRef.current = a;
+    a.src = url; a.currentTime = 0; void a.play().catch(() => { /* interrupted — the next tap retries */ });
+  }
+  return <div className="space-y-4"><div className="flex flex-wrap gap-2"><ActionButton onClick={() => play("left", () => toneWav(440, -1))}>Left only</ActionButton><ActionButton onClick={() => play("right", () => toneWav(440, 1))}>Right only</ActionButton><ActionButton onClick={() => play("center", () => toneWav(440, 0))}>Center</ActionButton><ActionButton onClick={() => play("sweep", () => sweepWav())}>Sweep L → R</ActionButton></div>
+    <div className="flex gap-2">{[220, 440, 880, 1760].map(f => <ActionButton key={f} onClick={() => play(`tone-${f}`, () => toneWav(f, 0))}>{f} Hz</ActionButton>)}</div>
+    <p className="text-sm text-zinc-400">Use headphones for the left/right check.</p>
+    <p className="text-sm text-zinc-400">On iPhone, if you hear nothing, check the Silent switch on the side of the phone and your volume.</p></div>;
 }
 export function DeadPixelTest() {
   const colors = ["#000000", "#ffffff", "#ff0000", "#00ff00", "#0000ff", "#ffff00"]; const [idx, setIdx] = useState(-1);
