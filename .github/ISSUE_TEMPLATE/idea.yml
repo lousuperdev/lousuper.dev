@@ -28,6 +28,7 @@ body:
         - DevOps & SRE
         - Web
         - Design Lab
+        - Service Design
         - Learning Arcade
         - Data
         - QA & Testing
@@ -45,7 +46,6 @@ body:
         - Crypto
         - Red Tape
         - Sellers & Small Business
-        - Product
         - Not sure yet
     validations:
       required: true

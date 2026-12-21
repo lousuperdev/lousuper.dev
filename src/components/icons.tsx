@@ -70,6 +70,19 @@ export function DesignLabIcon(props: IconProps) {
   );
 }
 
+export function ServiceDesignIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="5" cy="5.5" r="1.8" />
+      <circle cx="19" cy="5.5" r="1.8" />
+      <circle cx="12" cy="12" r="1.8" />
+      <circle cx="5" cy="18.5" r="1.8" />
+      <circle cx="19" cy="18.5" r="1.8" />
+      <path d="M6.6 6.6 10.4 10.6M17.4 6.6l-3.8 4M6.6 17.4l3.8-3.4M17.4 17.4l-3.8-3.4" />
+    </svg>
+  );
+}
+
 export function LearningArcadeIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
@@ -237,17 +250,6 @@ export function SellersIcon(props: IconProps) {
   );
 }
 
-export function ProductIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <path d="M12 3.5v17" />
-      <path d="M12 4.5h7.2l-2.1 2.6 2.1 2.6H12" />
-      <path d="M12 11.5H4.8l2.1 2.6-2.1 2.6H12" />
-      <path d="M8 20.5h8" />
-    </svg>
-  );
-}
-
 export function JarIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
@@ -265,6 +267,7 @@ export const CATEGORY_ICONS: Record<CategoryId, (props: IconProps) => React.Reac
   devops: DevOpsIcon,
   web: WebIcon,
   "design-lab": DesignLabIcon,
+  "service-design": ServiceDesignIcon,
   "learning-arcade": LearningArcadeIcon,
   data: DataIcon,
   qa: QaIcon,
@@ -282,7 +285,6 @@ export const CATEGORY_ICONS: Record<CategoryId, (props: IconProps) => React.Reac
   crypto: CryptoIcon,
   "red-tape": RedTapeIcon,
   sellers: SellersIcon,
-  product: ProductIcon,
 };
 
 /** The workshop's glyph in its neon color, on a tinted tile. */
