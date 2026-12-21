@@ -7,6 +7,7 @@ import { getCategory } from "@/lib/registry";
 import { TOOL_COMPONENTS } from "@/components/tools";
 import { CodenameBadge } from "@/components/CodenameBadge";
 import { TipJarPrompt } from "@/components/TipJar";
+import { CategoryIconTile } from "@/components/icons";
 import { AgeGate } from "@/components/AgeGate";
 import { MusicPlayerBar } from "@/components/MusicPlayer";
 import { useFavorites, useRecent } from "@/lib/useLocalTools";
@@ -67,6 +68,7 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
           <span className="text-zinc-300">{tool.slug}</span>
         </nav>
         <div className="mt-3 flex flex-wrap items-center gap-3">
+          <CategoryIconTile categoryId={tool.category} color={category.color} size="lg" />
           <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">{tool.name}</h1>
           <span
             className="rounded-full px-2.5 py-0.5 font-display text-xs font-semibold"
@@ -88,7 +90,15 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
         </p>
         <p className="mt-2 max-w-2xl text-sm text-zinc-400">{tool.description}</p>
       </div>
-      <div className="rounded-xl border border-line bg-pane/50 p-4 sm:p-6">
+      <div
+        className="relative overflow-hidden rounded-xl border border-line bg-pane/50 p-4 sm:p-6"
+        style={{ boxShadow: `0 0 44px -18px ${category.color}` }}
+      >
+        <span
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-[3px]"
+          style={{ background: `linear-gradient(90deg, ${category.color}, ${category.color}00 65%)` }}
+        />
         {/* Several tools seed their initial state from randomness or the
             current time; the Suspense boundary keeps static prerendering
             from evaluating those values on the server. */}
