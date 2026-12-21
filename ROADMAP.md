@@ -239,6 +239,28 @@ user work — all three against the model. For pros who want it, the
 answer is a flagship blueprint: "run your own browser IDE" kit they
 deploy themselves.
 
+**Code Lab Phase 2 — the campus (decided 2026-12-20, next pass after the
+current build):** the studio grows into platform genres, all still
+client-side and custody-free:
+- **The School** — guided tracks (JavaScript, Python, SQL, Git) with
+  auto-graded in-browser exercises; Learning Arcade graduates into real
+  curricula with local progress.
+- **The Arena** — challenge problems judged by hidden tests in the
+  visitor's sandbox, difficulty ladders, timed mode, code golf; home
+  turf for THE GAUNTLET events.
+- **The Notebook** — Jupyter-style cells on Pyodide (NumPy/pandas/
+  matplotlib inline), notebooks saved as local files and shareable.
+- **The Config Foundry** — visual Docker Compose builder, GitHub
+  Actions workflow builder, nginx/systemd/Kubernetes generators.
+- **The Web Lab** — DNS-over-HTTPS lookups, HTTP explorer, WebSocket
+  client, CORS tester-explainer.
+- **The Game Studio** — a lightweight MIT game engine kit, pixel-art
+  sprite editor, tilemap painter.
+- **The Whiteboard** — embedded open-source diagramming (Excalidraw,
+  MIT) with image export.
+- **The Wild One** — a v86-powered "real Linux in a tab" demo,
+  flagship-grade spectacle; scheduled only when its weight earns it.
+
 ## Distribution — meet people where they already work
 
 The website is home base, but tools should live one keystroke from the
