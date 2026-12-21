@@ -9,6 +9,7 @@ import { useFavorites, useRecent } from "@/lib/useLocalTools";
 import { ToolCard } from "@/components/ToolCard";
 import { WorkshopCard } from "@/components/WorkshopCard";
 import { TipJarModule } from "@/components/TipJar";
+import { HeroConcierge } from "@/components/HeroConcierge";
 
 export default function HomePage() {
   const [query, setQuery] = useState("");
@@ -47,6 +48,7 @@ export default function HomePage() {
           <p className="mx-auto max-w-xl text-base text-zinc-400">
             {TOOLS.length} free tools for developers, IT admins, DevOps, web, data, QA, and security work — and growing every week. No sign-up. Everything runs in your browser.
           </p>
+          <HeroConcierge />
           <div className="mx-auto max-w-lg">
             <div className="relative">
               <span aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-display text-base font-bold text-emerald-400">
