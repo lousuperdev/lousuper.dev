@@ -534,6 +534,16 @@ Louis approved planning his own BTCPay Server deployment: the flagship crypto re
 - **The rail:** the site's tip jar gains a Bitcoin option served by his BTCPay (alongside Ko-fi/GitHub Sponsors); the recipe page carries a "this stack runs our tip jar" live-demo note. Crypto received is business income at receipt value — records kept from day one (the Tax-Lot Helper dogfoods too).
 - **Sequence:** after the crypto build's BTCPay recipe verifies in the sandbox pass; deployment is its own approved step, not a rider on a site push.
 
+## Louis's own forge — THE MIRROR, dogfooded (planned 2026-12-20)
+
+Louis approved queuing his own Forgejo forge: the Stacks recipe (THE MIRROR) deployed for real on his own infrastructure, so his code's second home is his — a living mirror of his GitHub, not another platform promise. Shape and sequence:
+
+- **Where:** his personal Vultr instance (the lousuper.dev box), deployed FROM the published THE MIRROR recipe itself — the recipe is only "verified" once this deployment stands up from the recipe's own steps, by the Stacks rule.
+- **Name/domain:** git.lousuper.dev; the DNS record (A git → his server) needs his per-record approval at staging time, as always.
+- **The mirror set:** github.com/lousuperdev — the lousuper.dev repo first, then the rest of the account as pull mirrors on the recipe's schedule (8-hour default), with the recipe's restore drill run as part of the deployment's acceptance.
+- **The token step is Louis's alone:** the fine-grained, read-only GitHub token (Contents: Read-only, selected repos only) is created by him in his own GitHub settings and entered by him into his forge. Muse never sees, holds, or types it — the same rule the whole estate runs on.
+- **Sequence:** after THE OFFICE ignition and the BTCPay deployment in the dogfood line. Staging is its own approved step when its turn comes — this entry queues it; nothing is staged yet.
+
 ## The search program — be the answer (decided 2026-12-20)
 
 North star (Louis): when anyone googles a how-to or a tool need, lousuper.dev is the site that comes up. The wedge against the incumbents (iLovePDF, Smallpdf, RapidTables) is structural: they upload your files and paywall the answer; we do neither, and they cannot copy that without breaking their own model. Every page leans on it: no uploads, no sign-up, no paywall, free forever.

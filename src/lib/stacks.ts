@@ -1324,6 +1324,67 @@ services:
       "How this differs from the DEAD DROP stack: FileBrowser is a file manager you log into — your archive, browsable, with share links attached. Pingvin Share X is links-first: no recipient account, expiring shares, reverse shares for receiving. Plenty of people run both and pick per job.",
     ],
   },
+  {
+    slug: "the-mirror",
+    name: "The Mirror — Your Own Forge, Backing Up GitHub",
+    codename: "THE MIRROR",
+    tagline: "A complete copy of your GitHub, on a server you own, syncing itself. Platforms are weather; your code doesn't have to be.",
+    description:
+      "Forgejo is a complete code forge — repositories, pull requests, issues, even CI — in a single small program, built by a community under the non-profit Codeberg e.V. (it is the software Codeberg itself runs). This blueprint gives it one job first: insurance. Forgejo's pull mirroring keeps a continuously updated copy of your GitHub repositories — every branch, every tag, every commit — on a server you own, re-syncing on a schedule you set. GitHub outages, a locked account, a surprise suspension, a terms-of-service bonfire: the industry's history says platforms are weather, and the only copy of your work that answers to you is the one on your disk. On the quiet days when nothing is on fire, the same box is a perfectly good private forge for new work. The honest scope, up front: mirroring protects the git data itself. Issues, pull requests, and stars do not sync — the caveats below say exactly what rides along and what does not, because a backup you misunderstand is barely a backup.",
+    category: "Indie & Dev",
+    license: "GPL-3.0-or-later (Forgejo v9.0 and later; versions through v8.0 were MIT)",
+    resources: {
+      ram: "512 MB runs a personal forge happily; 1 GB is comfortable — Forgejo is a single small program and famously runs on a Raspberry Pi",
+      disk: "Roughly the size of everything you mirror, plus a small database; a decade of personal projects is usually single-digit GB",
+      monthly: "$0 on a Pi at home, or room to spare on a $6/mo VPS you already have",
+    },
+    compose:
+`# THE MIRROR — Forgejo, a personal code forge that mirrors GitHub
+# Save as docker-compose.yml and replace every git.example.com BEFORE the
+# first start — the domain is baked into every clone URL the forge prints.
+# SQLite (built in) is the right database at personal scale; Forgejo only
+# needs Postgres/MySQL when a forge outgrows one household.
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:15
+    restart: unless-stopped
+    environment:
+      USER_UID: "1000"
+      USER_GID: "1000"
+      FORGEJO__server__DOMAIN: git.example.com
+      FORGEJO__server__ROOT_URL: https://git.example.com/
+      FORGEJO__server__SSH_DOMAIN: git.example.com
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+    volumes:
+      - forgejo-data:/data
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "3000:3000"
+      - "2222:22"
+
+volumes:
+  forgejo-data:
+`,
+    coolify:
+      "In Coolify: create a resource from this same Compose file and give the forgejo service the domain git.example.com; Coolify's proxy terminates HTTPS for the web port. The SSH port (2222) only matters if you want git-over-SSH clone URLs from your own forge — a mirror vault that mostly serves HTTPS clones and the restore drill can leave SSH unpublished entirely, and the vault is quieter for it.",
+    steps: [
+      "Stand up the forge: point DNS at your server (an A record for git.example.com), save the Compose file, replace every git.example.com with your real domain, and start it: docker compose up -d. Put HTTPS in front (Caddy, Traefik, or Coolify). Open https://git.example.com and finish the install screen — SQLite is the honest choice at this scale — creating your admin account as you go. Registration is already disabled in the Compose settings: this forge is a vault, not a public square, and nobody signs up but you. Optional tidy-up: create an organization named mirrors to hold the copies, so mirrored repos never mingle with your own originals.",
+      "Make the GitHub token — least privilege, exactly this: on GitHub, go to Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Name it after the forge, set an expiry (a token that never expires is how vaults get robbed; put the rotation date on your calendar), set Resource owner to your account, and under Repository access choose 'Only select repositories' and pick the ones you will mirror. Under Permissions → Repository permissions, set Contents: Read-only — and nothing else. No write, no administration, no account permissions. Mirroring private repos needs this token; public repos work without one, but use it anyway — GitHub rate-limits unauthenticated fetching hard, and the token makes syncs boring and reliable.",
+      "Add the first mirror — this is the whole recipe, and it happens once per repo: in Forgejo, click + (top right) → New Migration → GitHub. Paste the repository's URL, enter your GitHub username and the token as the authentication, and CHECK the box 'This repository will be a mirror' before clicking Migrate repository. That checkbox only exists at creation — a repository created without it can never become a pull mirror later, so if you forget it, delete the copy and migrate again. The first sync runs immediately.",
+      "Set the rhythm and prove a sync landed: open the mirrored repo → Settings → Repository → Mirror Settings. The default interval is 8 hours (the floor is 10 minutes) — for a backup, 8 hours is plenty; freshness is not the point, survival is. Note the 'last sync' timestamp, then press Synchronize Now. Now push any small commit to the repo on GitHub, press Synchronize Now again, and watch the same commit — same hash — appear on your forge. Same hash means same history: the copy is real.",
+      "Mirror the rest of your account: repeat the migration for each repo, a few minutes apiece, most personal accounts done in an evening. The honest note about scale: there is no 'mirror everything' checkbox. The grown-up whole-account path is a short loop over Forgejo's API — list your repos from GitHub's API (GET /user/repos), then POST each one to your forge's /api/v1/repos/migrate with mirror set to true and your token as the auth. It is an evening of scripting instead of an evening of clicking; per-repo clicking is the right start either way, because it teaches you what the loop would be doing.",
+      "Run the restore drill — the step everyone skips and the only one that makes this a backup: pretend GitHub is gone. From a clean directory on your own machine, clone from the lifeboat: git clone https://git.example.com/you/your-repo (SSH works too, if you published the port). Build the project. Run its tests. Live in it for a minute. If the clone builds, the backup is real; if it doesn't, you just learned something priceless while GitHub was still there to fix it from. Put the drill on a quarterly calendar reminder. A backup you have never restored from is a rumor.",
+      "Keep the vault healthy: back up the forgejo-data volume and the /data config with the rest of your server backups (the SAFETY DEPOSIT stack on this page is built for exactly this), rotate the GitHub token when its expiry comes around, and update Forgejo on its quarterly release rhythm — read the release notes first, because a forge holding your only independent copy deserves a deliberate upgrade, not a surprise one.",
+    ],
+    caveats: [
+      "What mirroring does NOT copy, plainly: issues, pull requests, review comments, stars, watchers, project boards, Actions secrets and settings — none of it syncs, ever. What rides along is the git itself: every branch, tag, and commit. A one-time (non-mirror) GitHub migration can snapshot issues and pull requests into Forgejo once, but they never update afterward. If your project's memory lives in its issues, export them separately with GitHub's API on a schedule, and keep that export next to the mirror.",
+      "Mirrors are read-only by design: Forgejo refuses pushes to a mirrored repository, which is exactly right for a backup — nothing can accidentally overwrite the lifeboat. Day-to-day work still happens on GitHub. The day it can't, you clone from the forge and push that clone to a fresh, normal repository (on your forge or anywhere else): two commands, and you're working again.",
+      "The token is a key to every private repo you selected for it. It is read-only and narrow, but Forgejo stores it to sync unattended — so the forge's own security is now part of your code's security. Keep registration closed, keep the box patched, and treat the token's expiry date as a real appointment.",
+      "The GPL, in one breath: Forgejo v9.0 and later is GPL-3.0-or-later (the project relicensed from MIT in 2024; versions through v8.0 were MIT). Running Forgejo unmodified for yourself asks nothing of you — the GPL's terms wake up only if you modify it and hand the modified version to others. Deploying it as-is, which is all this blueprint does, is unrestricted.",
+      "Git LFS: if any repo you mirror uses Git LFS, enable LFS on your Forgejo instance and tick the LFS option during that repo's migration — otherwise the mirror faithfully copies the little pointer files and not the large assets they point at, and the restore drill is where you'd find out.",
+      "Storage math is the friendliest kind: your mirrors weigh what your repos weigh (git packs are compact), and the forge itself is a rounding error next to them. The disk question is never 'can Forgejo hold my GitHub' — it is only ever 'how big is my GitHub', and for most people the honest answer is: smaller than their photo library.",
+    ],
+  },
 ];
 
 export function getStack(slug: string): StackDef | undefined {
