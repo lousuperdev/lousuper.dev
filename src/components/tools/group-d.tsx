@@ -111,12 +111,17 @@ export function LoremIpsum() {
   const [count, setCount] = useState(3);
   const [unit, setUnit] = useState<"paragraphs" | "sentences" | "words">("paragraphs");
   const [seed, setSeed] = useState(42);
-  const output = useMemo(() => generateLorem(count, unit, seed), [count, unit, seed]);
+  const [startWithLorem, setStartWithLorem] = useState(true);
+  const maxForUnit = unit === "words" ? 1000 : unit === "sentences" ? 200 : 50;
+  const output = useMemo(
+    () => generateLorem(count, unit, seed, startWithLorem),
+    [count, unit, seed, startWithLorem]
+  );
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-4">
         <Field label="Amount">
-          <input type="number" min={1} max={unit === "words" ? 1000 : 50} value={count} onChange={(e) => setCount(+e.target.value)} className={inputClass + " w-24"} />
+          <input type="number" min={1} max={maxForUnit} value={count} onChange={(e) => setCount(+e.target.value)} className={inputClass + " w-24"} />
         </Field>
         <Field label="Unit">
           <select value={unit} onChange={(e) => setUnit(e.target.value as typeof unit)} className={inputClass + " w-36"}>
@@ -125,9 +130,23 @@ export function LoremIpsum() {
             <option value="words">Words</option>
           </select>
         </Field>
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line bg-pane px-3 py-2 text-sm text-zinc-200">
+          <input
+            type="checkbox"
+            className="h-5 w-5 accent-pink-400"
+            checked={startWithLorem}
+            onChange={(e) => setStartWithLorem(e.target.checked)}
+          />
+          Start with “Lorem ipsum…”
+        </label>
         <ActionButton onClick={() => setSeed((s) => s + 1)}>Shuffle</ActionButton>
         <CopyButton text={output} />
       </div>
+      <p className="text-sm text-zinc-400">
+        Amounts are kept inside the safe range for each unit (50 paragraphs, 200 sentences, 1,000 words), so a
+        cleared or runaway number box can&apos;t produce an empty page or a frozen tab. Turn the classic opening
+        off when a page full of cards would otherwise all start with the same five words.
+      </p>
       <OutputBox value={output} rows={10} />
     </div>
   );
