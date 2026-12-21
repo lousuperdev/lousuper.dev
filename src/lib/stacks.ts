@@ -1503,6 +1503,284 @@ services:
       "The container shell is not the host shell. The compose version opens a prompt inside a small container with nothing in it; that is a feature for learning and light work. Administering the host means the host install in step 2 — not a container with the host's filesystem mounted in, which is the worst of both worlds.",
       "One client at a time is set on purpose (--max-clients 1). If a session is already open when you connect, that is worth a hard look before you assume it was you.",
     ],
+  },,
+  {
+    slug: "wazuh-watchtower",
+    name: "Wazuh — A Watchtower Over Your Own Servers",
+    codename: "THE WATCHTOWER",
+    tagline: "Real security monitoring — log analysis, file-integrity watching, intrusion alerts — for machines you own, run by you.",
+    description:
+      "Wazuh is the open-source security monitoring platform descended from OSSEC: lightweight agents on your machines stream logs, file changes, and system events to a central manager that correlates them against thousands of rules and raises alerts that mean something. It watches for brute-force storms, files changing that should never change, rootkits' favorite tricks, vulnerable software inventories, and compliance drift (PCI, HIPAA, GDPR checks are built in). This is the defensive half of security work — the blue team's bench — and it only ever watches systems whose owners pointed it at them: yours. A single-node deployment (manager, indexer, and dashboard in one compose) is the honest starting shape for a home lab or a small fleet; the platform scales to thousands of agents from there, but the blueprint doesn't pretend a weekend box is an enterprise SIEM.",
+    category: "Security",
+    license: "GPL-2.0 (Wazuh — manager, indexer tooling, dashboard, and agent; verified in the project's LICENSE). OpenSearch, its search engine, is Apache-2.0.",
+    resources: {
+      ram: "8 GB comfortable for a single node watching a small fleet; 4 GB is the floor and the indexer will let you know it is unhappy",
+      disk: "50 GB to start — alerts and indices grow with your fleet and your retention; 100 GB+ if you keep a year",
+      monthly: "A $24–48/mo VPS class if it stands alone; $0 of room if you already run a serious home server",
+    },
+    compose:
+`# THE WATCHTOWER — Wazuh single-node (manager + indexer + dashboard)
+# Modeled on the official wazuh-docker single-node deployment.
+# BEFORE the first start, generate the indexer certificates with the
+# certs generator (see the guide, step 2) — the stack will not boot
+# without them, by design.
+services:
+  wazuh.manager:
+    image: wazuh/wazuh-manager:4.9.2
+    hostname: wazuh.manager
+    restart: unless-stopped
+    environment:
+      - INDEXER_URL=https://wazuh.indexer:9200
+      - INDEXER_USERNAME=admin
+      - INDEXER_PASSWORD=change-me-indexer-password
+      - FILEBEAT_SSL_VERIFICATION_MODE=full
+      - SSL_CERTIFICATE_AUTHORITIES=/etc/ssl/root-ca.pem
+      - SSL_CERTIFICATE=/etc/ssl/filebeat.pem
+      - SSL_KEY=/etc/ssl/filebeat.key
+    ports:
+      - "1514:1514"   # agent enrollment/events — your machines only; firewall it
+      - "1515:1515"   # agent registration — close after enrollment if you like
+      - "514:514/udp" # syslog intake (optional)
+      - "55000:55000" # Wazuh API — keep behind your VPN/firewall
+    volumes:
+      - wazuh_api_configuration:/var/ossec/api/configuration
+      - wazuh_etc:/var/ossec/etc
+      - wazuh_logs:/var/ossec/logs
+      - wazuh_queue:/var/ossec/queue
+      - wazuh_var_multigroups:/var/ossec/var/multigroups
+      - wazuh_integrations:/var/ossec/integrations
+      - wazuh_active_response:/var/ossec/active-response/bin
+      - wazuh_agentless:/var/ossec/agentless
+      - wazuh_wodles:/var/ossec/wodles
+      - ./config/wazuh_indexer_ssl_certs/root-ca-manager.pem:/etc/ssl/root-ca.pem
+      - ./config/wazuh_indexer_ssl_certs/wazuh-manager.pem:/etc/ssl/filebeat.pem
+      - ./config/wazuh_indexer_ssl_certs/wazuh-manager-key.pem:/etc/ssl/filebeat.key
+  wazuh.indexer:
+    image: wazuh/wazuh-indexer:4.9.2
+    hostname: wazuh.indexer
+    restart: unless-stopped
+    environment:
+      - "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g"
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 65536, hard: 65536 }
+    volumes:
+      - wazuh-indexer-data:/var/lib/wazuh-indexer
+      - ./config/wazuh_indexer_ssl_certs/root-ca.pem:/usr/share/wazuh-indexer/certs/root-ca.pem
+      - ./config/wazuh_indexer_ssl_certs/wazuh.indexer-key.pem:/usr/share/wazuh-indexer/certs/wazuh.indexer.key
+      - ./config/wazuh_indexer_ssl_certs/wazuh.indexer.pem:/usr/share/wazuh-indexer/certs/wazuh.indexer.pem
+      - ./config/wazuh_indexer_ssl_certs/admin.pem:/usr/share/wazuh-indexer/certs/admin.pem
+      - ./config/wazuh_indexer_ssl_certs/admin-key.pem:/usr/share/wazuh-indexer/certs/admin.key
+  wazuh.dashboard:
+    image: wazuh/wazuh-dashboard:4.9.2
+    hostname: wazuh.dashboard
+    restart: unless-stopped
+    ports:
+      - "443:5601"    # put this behind your reverse proxy / VPN — see the guide
+    environment:
+      - INDEXER_USERNAME=admin
+      - INDEXER_PASSWORD=change-me-indexer-password
+      - WAZUH_API_URL=https://wazuh.manager
+      - DASHBOARD_USERNAME=kibanaserver
+      - DASHBOARD_PASSWORD=change-me-dashboard-password
+      - API_USERNAME=wazuh-wui
+      - API_PASSWORD=change-me-api-password
+    volumes:
+      - ./config/wazuh_indexer_ssl_certs/wazuh.dashboard.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard.pem
+      - ./config/wazuh_indexer_ssl_certs/wazuh.dashboard-key.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard.key
+      - ./config/wazuh_indexer_ssl_certs/root-ca.pem:/usr/share/wazuh-dashboard/certs/root-ca.pem
+    depends_on:
+      - wazuh.indexer
+volumes:
+  wazuh_api_configuration:
+  wazuh_etc:
+  wazuh_logs:
+  wazuh_queue:
+  wazuh_var_multigroups:
+  wazuh_integrations:
+  wazuh_active_response:
+  wazuh_agentless:
+  wazuh_wodles:
+  wazuh-indexer-data:
+`,
+    coolify: "Partial fit, honestly: Coolify can run the compose, but Wazuh's certificate-generation step and its many named volumes make it happier as a plain docker compose deployment on the host (or a dedicated small VM). If you do run it under Coolify, treat it as compose-only — no one-click magic — and keep the dashboard service off any public domain; route it through your VPN instead.",
+    steps: [
+      "Know whose machines these are — say it out loud before you deploy: THE WATCHTOWER watches systems you own or are explicitly hired to defend. Agents report everything to the manager; installing one on a machine that isn't yours to monitor isn't 'security work,' it's surveillance, and this blueprint is not for that. Within your own fleet, it is the single highest-value defensive tool on this page.",
+      "Generate the certificates first: clone the official wazuh-docker repository (github.com/wazuh/wazuh-docker), and in its single-node directory run the certs generator once — docker compose -f generate-indexer-certs.yml run --rm generator. It mints the root CA and per-service certificates into config/wazuh_indexer_ssl_certs/. Copy that config folder beside this compose file.",
+      "Set real passwords everywhere the compose says change-me (indexer admin, dashboard, API) — generate them with the Password Generator in the toolbox and vault them in your password manager. The indexer password must match in all three services, character for character.",
+      "Start the stack (docker compose up -d) and give the indexer a few minutes to elect itself and load. The dashboard answers on https://your-host/ — the first login is admin / the indexer password you set (the dashboard's own factory defaults, admin/SecretPassword, apply only until you wire your generated certs and passwords; change anything still standing at a default before you enroll a single agent).",
+      "Enroll your first agent — your own laptop or a test VM: install the Wazuh agent package for its OS, point it at the manager's address (port 1514/1515), register it in the dashboard (Agents → Deploy new agent gives you the exact commands), and start it. Within a minute the dashboard should show it active, its OS, and its software inventory.",
+      "Read your first alerts like an analyst: the Security Events view will already have opinions — failed logins, sudo use, file changes. Tune before you expand: the rules are good out of the box, but every environment has a noisy neighbor (a backup job that looks like tampering, a cron that smells like a brute force). Mark the known-benign, keep the rest loud.",
+      "Turn on file-integrity monitoring for the directories that matter (/etc, your web roots, your SSH keys' neighborhood) and vulnerability detection (it cross-references installed packages against CVE feeds). These two modules are why the Watchtower earns its disk: 'what changed' and 'what's exposed' are the two questions every incident starts with.",
+      "Back up the wazuh_etc and wazuh-indexer-data volumes with your server backups, and write down where the root CA lives. Losing the indexer is losing your alert history; losing the manager config is re-enrolling every agent. Boring backups are what make the exciting alerts trustworthy.",
+    ],
+    caveats: [
+      "The indexer is a genuine RAM eater — it is OpenSearch under the hood. On a 4 GB box it will run, sullenly, and swap itself sad under load. 8 GB is the honest recommendation for anything beyond a two-machine experiment.",
+      "Alert fatigue is the real enemy, not intruders: an untuned Wazuh cries wolf hundreds of times a day and teaches you to ignore it, which is worse than no monitoring. Budget an hour in week one for tuning; the goal is a dashboard whose red rows always deserve your attention.",
+      "The dashboard is a map of your entire fleet's weaknesses — file changes, vulnerable packages, failed logins, all in one place. Never expose it to the public internet. VPN or an authenticated reverse proxy, full stop.",
+      "GPL-2.0 means the code is yours to run, study, and modify — and if you ever redistribute a modified Wazuh, the same freedoms travel with it. Running it unmodified, as this blueprint does, asks nothing of you but the authorization rule in step 1.",
+      "Wazuh watches; it does not fix. An alert about a vulnerable package is the beginning of patching work, not the end of it. Pair the Watchtower with a patching habit or it becomes a very elegant way to watch yourself get owned in high definition.",
+    ],
+  },
+  {
+    slug: "greenbone-floodlight",
+    name: "Greenbone Community Edition — Vulnerability Scanning for Your Own Network",
+    codename: "THE FLOODLIGHT",
+    tagline: "The OpenVAS lineage, self-hosted: authenticated, feed-backed vulnerability scans of the network you own — and only that network.",
+    description:
+      "Greenbone Community Edition is the open-source continuation of OpenVAS — the vulnerability scanner born when Nessus went proprietary in 2005. It probes your systems the way an attacker with a checklist would: thousands of continuously updated vulnerability tests (the Community Feed) run against your hosts, checking for known CVEs, dangerous configurations, default credentials, expired certificates, and services that should not be where they are. Results come back as a prioritized, plain-language report an analyst can act on. This is the one blueprint in the Security stacks that actively touches other machines — which is exactly why it exists as a recipe you run on your own infrastructure, pointed at your own address space, under the authorization rule printed in step 1 and repeated in the caveats. lousuper.dev never scans anything; this software, in your hands, on your network, is a professional instrument.",
+    category: "Security",
+    license: "Copyleft, per component, verified from source: OpenVAS Scanner GPL-2.0 (C core GPL-2.0-only, Rust components GPL-2.0-or-later); gvmd (the manager) and GSA (the web UI) AGPL-3.0-or-later; gvm-libs GPL-2.0-or-later. Running the stack unmodified, as this blueprint does, is exactly the use those licenses bless.",
+    resources: {
+      ram: "4 GB floor, 8 GB comfortable — scans are bursty and the feed sync is hungry",
+      disk: "20 GB to start; the Community Feed alone is several GB and scan results accumulate — 40 GB is a relaxed fit",
+      monthly: "A $12–24/mo VPS class if it stands alone (put it INSIDE the network it scans — a scanner belongs on the LAN, not across the internet from it)",
+    },
+    compose:
+`# THE FLOODLIGHT — Greenbone Community Edition (OpenVAS lineage)
+# The official community containers, from Greenbone's own registry.
+# The vulnerability feed services download several GB on first run —
+# that is normal, and step 3 of the guide is mostly patience.
+services:
+  vulnerability-tests:
+    image: registry.community.greenbone.net/community/vulnerability-tests
+    environment:
+      STORAGE_PATH: /var/lib/openvas/22.04/vt-data/nasl
+    volumes:
+      - vt_data_vol:/mnt
+  notus-data:
+    image: registry.community.greenbone.net/community/notus-data
+    volumes:
+      - notus_data_vol:/mnt
+  scap-data:
+    image: registry.community.greenbone.net/community/scap-data
+    volumes:
+      - scap_data_vol:/mnt
+  cert-bund-data:
+    image: registry.community.greenbone.net/community/cert-bund-data
+    volumes:
+      - cert_data_vol:/mnt
+  dfn-cert-data:
+    image: registry.community.greenbone.net/community/dfn-cert-data
+    volumes:
+      - cert_data_vol:/mnt
+    depends_on:
+      - cert-bund-data
+  data-objects:
+    image: registry.community.greenbone.net/community/data-objects
+    volumes:
+      - data_objects_vol:/mnt
+  report-formats:
+    image: registry.community.greenbone.net/community/report-formats
+    volumes:
+      - data_objects_vol:/mnt
+    depends_on:
+      - data-objects
+  gpg-data:
+    image: registry.community.greenbone.net/community/gpg-data
+    volumes:
+      - gpg_data_vol:/mnt
+  redis-server:
+    image: registry.community.greenbone.net/community/redis-server
+    restart: unless-stopped
+    volumes:
+      - redis_socket_vol:/run/redis/
+  pg-gvm:
+    image: registry.community.greenbone.net/community/pg-gvm:stable
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gvm
+      POSTGRES_PASSWORD: change-me-database-password
+      POSTGRES_DB: gvmd
+    volumes:
+      - psql_data_vol:/var/lib/postgresql
+      - psql_socket_vol:/var/run/postgresql
+  gvmd:
+    image: registry.community.greenbone.net/community/gvmd:stable
+    restart: unless-stopped
+    environment:
+      GVMD_POSTGRESQL_URI: postgresql://gvm:change-me-database-password@pg-gvm:5432/gvmd
+    volumes:
+      - gvmd_data_vol:/var/lib/gvm
+      - scap_data_vol:/var/lib/gvm/scap-data
+      - cert_data_vol:/var/lib/gvm/cert-data
+      - data_objects_vol:/var/lib/gvm/data-objects/gvmd/22.04
+      - gvmd_socket_vol:/run/gvmd
+      - psql_data_vol:/var/lib/postgresql
+      - psql_socket_vol:/var/run/postgresql
+    depends_on:
+      - pg-gvm
+  ospd-openvas:
+    image: registry.community.greenbone.net/community/ospd-openvas:stable
+    restart: unless-stopped
+    hostname: ospd-openvas.local
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - vt_data_vol:/var/lib/openvas/plugins
+      - notus_data_vol:/var/lib/notus
+      - redis_socket_vol:/run/redis/
+      - openvas_data_vol:/etc/openvas
+      - ospd_socket_vol:/run/ospd
+    depends_on:
+      - redis-server
+      - vulnerability-tests
+      - notus-data
+  openvas-scanner:
+    image: registry.community.greenbone.net/community/openvas-scanner:stable
+    restart: unless-stopped
+    volumes:
+      - vt_data_vol:/var/lib/openvas/plugins
+      - notus_data_vol:/var/lib/notus
+      - redis_socket_vol:/run/redis/
+      - openvas_data_vol:/etc/openvas
+      - ospd_socket_vol:/run/ospd
+    depends_on:
+      - redis-server
+  gsa:
+    image: registry.community.greenbone.net/community/gsa:stable
+    restart: unless-stopped
+    ports:
+      - "9392:80"   # the web UI — reverse-proxy it with TLS, or keep it LAN-only
+    volumes:
+      - gvmd_socket_vol:/run/gvmd
+    depends_on:
+      - gvmd
+volumes:
+  vt_data_vol:
+  notus_data_vol:
+  scap_data_vol:
+  cert_data_vol:
+  data_objects_vol:
+  gpg_data_vol:
+  redis_socket_vol:
+  psql_data_vol:
+  psql_socket_vol:
+  gvmd_data_vol:
+  openvas_data_vol:
+  ospd_socket_vol:
+  gvmd_socket_vol:
+`,
+    coolify: "Workable but not the happiest fit: the feed-sync one-shot services and the scanner's NET_RAW capability are things Coolify's one-click layer doesn't model. Run it as a plain docker compose deployment on a host inside your network (Coolify can still manage the rest of that box). The scanner must sit on the network it scans — deploying it to a distant cloud VPS to scan your home LAN is backwards and mostly futile behind NAT.",
+    steps: [
+      "THE AUTHORIZATION RULE, printed first because everything else is plumbing: scan only systems you own, or systems whose owner has hired you — in writing — to test them. A vulnerability scan is indistinguishable from an attack to the receiving network and to the law in many places. Your own LAN, your own servers, your clients' contracted scopes: yes. A neighbor's network, your employer's without a ticket, a stranger's anything: never. If you cannot name the owner and your permission, do not press start.",
+      "Stand it up inside the network it will scan: save the compose, set a real database password (change-me-database-password appears twice — match them), and docker compose up -d. The data services will spend their first run downloading the Community Feed — several gigabytes of vulnerability tests. Let them finish; a scanner with an empty feed is a flashlight with no batteries.",
+      "Create your administrator: docker compose exec gvmd gvmd --create-user=admin --password='a-long-generated-password' — then open the web UI (https via your reverse proxy, or http://host:9392 on the LAN only) and sign in. Change anything still at a default and vault the credentials.",
+      "Prove it on yourself first: create a target containing exactly one host — the machine you're sitting at, or the scanner host itself — and run the 'Full and fast' scan config against it. Read the report end to end. You will learn the interface, the severity language, and probably one true thing about your own setup. This is the correct first scan, always.",
+      "Widen carefully, one subnet at a time: add your LAN in pieces, scan at a gentle pace (the default configs are fine; avoid 'Full and very deep' against fragile things like printers, cameras, and ancient IoT, which can fall over when poked — see the caveats), and schedule scans for hours when a knocked-over gadget won't ruin anyone's evening.",
+      "Work the report like a professional: sort by severity, but fix by exposure — a medium on an internet-facing service outranks a high on an air-gapped test box. Every finding names the CVE or misconfiguration and the fix. Verify before you panic (scanners flag possibilities; a banner is not a breach) and re-scan after fixing to prove the finding closed.",
+      "Put it on a rhythm: feeds update continuously — pull fresh containers and re-sync weekly (the compose's data services make this a pull-and-restart), scan your estate monthly, and keep the reports. A vulnerability practice is a calendar habit with a tool attached, not a tool with a calendar attached.",
+      "Back up pg-gvm's data and the gvmd volume with your server backups: your scan history is your evidence of diligence — for clients, for insurers, and for the post-incident question 'when did we know?'",
+    ],
+    caveats: [
+      "The authorization rule bears repeating in the fine print: unauthorized scanning can be a crime (computer-misuse laws are broad), will get your IP reported, and can knock over the target. Professionals scan contracted scope, keep the paperwork, and can prove both. This blueprint trusts you to be one.",
+      "Scans are load, and old gear is fragile: printers, IP cameras, smart plugs, and elderly NAS boxes have a documented habit of rebooting, hanging, or printing garbage mid-scan. Inventory first, exempt the fragile, and scan gently — a vulnerability program that causes outages becomes the incident it was hired to prevent.",
+      "The Community Feed is excellent and it is not the Enterprise Feed: Greenbone's paid feed adds tests and faster coverage. For a home lab and small-business estate the Community Feed is genuinely sufficient; for client work with contractual teeth, know which one produced your report and say so in it.",
+      "A finding is a hypothesis with good evidence, not a verdict: version banners lie, backported patches confuse version checks, and compensating controls exist. Authenticated scans (giving the scanner a login so it can check from inside) cut false positives dramatically — use them on your own machines, where you hold the keys.",
+      "The web UI is a catalog of everything soft on your network — treat it like the Watchtower's dashboard: never public. LAN or VPN only, strong password, and the database password you set is part of the crown jewels too.",
+      "License honesty, in one breath: the scanner core is GPL-2.0 and the manager/UI are AGPL-3.0-or-later, which for running the stack unmodified on your own infrastructure asks exactly one thing of you — nothing. Redistribute modified versions and the licenses have more to say; the texts ship with the code.",
+    ],
   },
 ];
 
