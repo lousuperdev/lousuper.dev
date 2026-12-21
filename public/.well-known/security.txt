@@ -1,0 +1,4 @@
+Contact: mailto:lou@lousuper.dev
+Expires: 2027-12-31T23:59:59Z
+Preferred-Languages: en
+Canonical: https://lousuper.dev/.well-known/security.txt
