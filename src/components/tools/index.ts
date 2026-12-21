@@ -28,6 +28,9 @@ import { DeadToolsMuseum } from "./group-museum";
 import { CollectionsBuilder } from "./group-collections";
 import { MusicRadio, MusicVaults, MusicShelf } from "./group-music";
 import { MediaKitGenerator, InfluencerRateCalculator } from "./group-creators";
+import { ThumbnailPreviewer } from "./group-creators2";
+import { AudiogramMaker, SubtitleStudio } from "./group-studio3";
+import { AtsResumeChecker, EmailHealthCheck, GetPaidKit } from "./group-yesall";
 
 /** Maps registry slugs to their components. Every registry slug must appear here. */
 export const TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -168,4 +171,10 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "your-shelf": MusicShelf,
   "media-kit-generator": MediaKitGenerator,
   "influencer-rate-calculator": InfluencerRateCalculator,
+  "thumbnail-previewer": ThumbnailPreviewer,
+  "audiogram-maker": AudiogramMaker,
+  "subtitle-studio": SubtitleStudio,
+  "ats-resume-checker": AtsResumeChecker,
+  "email-health-check": EmailHealthCheck,
+  "get-paid-kit": GetPaidKit,
 };
