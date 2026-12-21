@@ -42,6 +42,7 @@ import { LogAnalyzer, ScanReportReader, CertInspector, PasswordPolicyBuilder } f
 import { TheCheckup } from "./group-checkup";
 import { FileHandoff } from "./group-handoff";
 import { Concierge } from "./group-concierge";
+import { RiceBoard, PrdBuilder, UserStoryStudio, RoadmapBuilder, ProductMetrics, LaunchChecklist } from "./group-product";
 import { PercentageCalculator, UnitConverter, CaseConverter, YamlJsonConverter, DnsLookup, ExpenseSplitter } from "./group-nightshift";
 import { BatchRenamer, FileChecksum, FileSplitterJoiner, ArchiveStudio, FileInspector } from "./group-filetools";
 import { EmailSignature, MeetingKit, OutOfOffice, MailMergeLite, LabelPrinter, BusinessDays, TimesheetBuilder } from "./group-office";
@@ -270,4 +271,10 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "ats-resume-checker": AtsResumeChecker,
   "email-health-check": EmailHealthCheck,
   "get-paid-kit": GetPaidKit,
+  "rice-scorer": RiceBoard,
+  "prd-builder": PrdBuilder,
+  "user-story-studio": UserStoryStudio,
+  "roadmap-builder": RoadmapBuilder,
+  "product-metrics": ProductMetrics,
+  "launch-checklist": LaunchChecklist,
 };
