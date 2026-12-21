@@ -1503,7 +1503,7 @@ services:
       "The container shell is not the host shell. The compose version opens a prompt inside a small container with nothing in it; that is a feature for learning and light work. Administering the host means the host install in step 2 — not a container with the host's filesystem mounted in, which is the worst of both worlds.",
       "One client at a time is set on purpose (--max-clients 1). If a session is already open when you connect, that is worth a hard look before you assume it was you.",
     ],
-  },,
+  },
   {
     slug: "wazuh-watchtower",
     name: "Wazuh — A Watchtower Over Your Own Servers",
