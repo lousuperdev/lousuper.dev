@@ -8,7 +8,7 @@ import { encodeSnippet, snippetFromHash, SNIPPET_LANGUAGES, type DecodedSnippet 
 // Monaco's runtime assets are self-hosted (copied to public/monaco/vs by the
 // build setup) so the editor never phones home to a CDN.
 if (typeof window !== "undefined") {
-  loader.config({ paths: { vs: "/monaco/vs" } });
+  loader.config({ paths: { vs: typeof window !== "undefined" ? `${window.location.origin}/monaco/vs` : "/monaco/vs" } });
 }
 
 type MonacoApi = Awaited<ReturnType<typeof loader.init>>;
@@ -968,21 +968,28 @@ function greet(name) {
 console.log(greet("world"));`;
 
 export function SnippetSharer() {
-  // Lazy initializers read the URL fragment once, on first render — no
-  // setState-in-effect, and the fragment never leaves the browser.
-  const [fromLink] = useState<DecodedSnippet | null>(() =>
-    typeof window === "undefined" ? null : snippetFromHash(window.location.hash),
-  );
-  const [hasHashSnippet] = useState<boolean>(
-    () => typeof window !== "undefined" && /(?:^#|[&#])s=/.test(window.location.hash),
-  );
-  const [origin] = useState<string>(() => (typeof window === "undefined" ? "" : window.location.origin));
-  const [code, setCode] = useState(fromLink?.code ?? SNIPPET_DEFAULT);
-  const [language, setLanguage] = useState(fromLink?.language ?? "javascript");
+  // The URL fragment is read in a mount effect, NOT in a lazy initializer:
+  // an initializer runs during hydration's first render, where the server
+  // (which never sees the fragment) rendered different text — React error
+  // #418. First render must be identical on both sides; the link's snippet
+  // is applied immediately after mount instead.
+  const [hasHashSnippet, setHasHashSnippet] = useState(false);
+  const [origin, setOrigin] = useState("");
+  const [code, setCode] = useState(SNIPPET_DEFAULT);
+  const [language, setLanguage] = useState("javascript");
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(
-    fromLink ? "Loaded the snippet carried by this link." : null,
-  );
+  const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+    const decoded = snippetFromHash(window.location.hash);
+    setHasHashSnippet(/(?:^#|[&#])s=/.test(window.location.hash));
+    if (decoded) {
+      setCode(decoded.code);
+      setLanguage(decoded.language);
+      setNotice("Loaded the snippet carried by this link.");
+    }
+  }, []);
 
   let encoded = "";
   let encodeError: string | null = null;

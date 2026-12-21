@@ -163,7 +163,8 @@ export function FocusTimer() {
   const [phase, setPhase] = useState<"focus" | "break" | "done">("focus");
   const [remaining, setRemaining] = useState(25 * 60);
   const [running, setRunning] = useState(false);
-  const [cycles, setCycles] = useState(() => { try { return Number(localStorage.getItem("focus-timer-cycles") ?? 0) || 0; } catch { return 0; } });
+  const [cycles, setCycles] = useState(0);
+  useEffect(() => { try { setCycles(Number(localStorage.getItem("focus-timer-cycles") ?? 0) || 0); } catch { /* no storage — start at 0 */ } }, []);
   const total = phase === "break" ? BREAK_SECONDS : minutes * 60;
 
   // The tick reads the latest phase/cycles/remaining through a ref so the

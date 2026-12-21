@@ -128,9 +128,14 @@ export function CreatorPricing() {
 // ---------- 5. Content Calendar ----------
 const KEY = "lousuper:content-calendar";
 export function ContentCalendar() {
-  const [posts, setPosts] = useState<CalendarPost[]>(() => { try { return JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { return []; } });
+  // Stored posts load AFTER first render (mount effect): reading
+  // localStorage in the initializer makes the client's first render
+  // differ from the server's — React error #418 on every return visit.
+  const [posts, setPosts] = useState<CalendarPost[]>([]);
+  const postsLoaded = useRef(false);
+  useEffect(() => { try { setPosts(JSON.parse(localStorage.getItem(KEY) ?? "[]")); } catch { /* fresh start */ } postsLoaded.current = true; }, []);
   const [title, setTitle] = useState(""); const [platform, setPlatform] = useState("OnlyFans"); const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(posts)); }, [posts]);
+  useEffect(() => { if (postsLoaded.current) localStorage.setItem(KEY, JSON.stringify(posts)); }, [posts]);
   const csv = calendarToCsv(posts);
   return (<div className="space-y-4">
     <div className="grid gap-4 sm:grid-cols-4">
@@ -261,8 +266,11 @@ export function SetPackager() {
 const LOGKEY = "lousuper:buyer-log";
 export function BuyerWatermarks() {
   const [file, setFile] = useState<File | null>(null); const [buyers, setBuyers] = useState("");
-  const [log, setLog] = useState<BuyerLogEntry[]>(() => { try { return JSON.parse(localStorage.getItem(LOGKEY) ?? "[]"); } catch { return []; } });
-  useEffect(() => { localStorage.setItem(LOGKEY, JSON.stringify(log)); }, [log]);
+  // Same #418 guard as ContentCalendar: load after mount, save after load.
+  const [log, setLog] = useState<BuyerLogEntry[]>([]);
+  const logLoaded = useRef(false);
+  useEffect(() => { try { setLog(JSON.parse(localStorage.getItem(LOGKEY) ?? "[]")); } catch { /* fresh start */ } logLoaded.current = true; }, []);
+  useEffect(() => { if (logLoaded.current) localStorage.setItem(LOGKEY, JSON.stringify(log)); }, [log]);
   async function run() {
     if (!file) return; const img = await loadImg(file); const list = buyers.split("\n").map((s) => s.trim()).filter(Boolean); const data: Record<string, Uint8Array> = {}; const entries: BuyerLogEntry[] = [];
     for (let i = 0; i < list.length; i++) {

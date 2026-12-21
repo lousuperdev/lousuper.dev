@@ -9,7 +9,7 @@ import { loadEsbuildModule } from "@/lib/engines";
 // Monaco's runtime assets are self-hosted (copied to public/monaco/vs by the
 // build setup) so the editor never phones home to a CDN.
 if (typeof window !== "undefined") {
-  loader.config({ paths: { vs: "/monaco/vs" } });
+  loader.config({ paths: { vs: typeof window !== "undefined" ? `${window.location.origin}/monaco/vs` : "/monaco/vs" } });
 }
 
 type LineLevel = "log" | "info" | "warn" | "error" | "system";

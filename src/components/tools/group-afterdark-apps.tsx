@@ -41,17 +41,22 @@ const ANSWER_STYLE: Record<NegAnswer, { label: string; color: string }> = {
 };
 
 export function NegotiationChecklist() {
-  const [store, setStore] = useState<NegStore>(loadNegStore);
+  // Default first render on BOTH server and client (see the #418 note in
+  // group-afterdark.tsx); the saved store replaces it right after mount.
+  const [store, setStore] = useState<NegStore>(() => ({ profiles: [{ id: "p1", name: "Me", answers: {} }], activeId: "p1" }));
+  const storeLoaded = useRef(false);
+  useEffect(() => { setStore(loadNegStore()); storeLoaded.current = true; }, []);
   const [newName, setNewName] = useState("");
   const [paste, setPaste] = useState("");
   const [pasteErr, setPasteErr] = useState("");
-  const [partner, setPartner] = useState<{ name: string; answers: NegAnswers } | null>(() => {
+  const [partner, setPartner] = useState<{ name: string; answers: NegAnswers } | null>(null);
+  useEffect(() => {
     try {
       const frag = negotiationFromHash(window.location.hash);
-      return frag ? decodeNegotiation(frag) : null;
-    } catch { return null; }
-  });
-  useEffect(() => { try { localStorage.setItem(NEG_KEY, JSON.stringify(store)); } catch { /* storage full/blocked */ } }, [store]);
+      if (frag) setPartner(decodeNegotiation(frag));
+    } catch { /* no partner link — nothing to load */ }
+  }, []);
+  useEffect(() => { if (!storeLoaded.current) return; try { localStorage.setItem(NEG_KEY, JSON.stringify(store)); } catch { /* storage full/blocked */ } }, [store]);
 
   const active = store.profiles.find((p) => p.id === store.activeId) ?? store.profiles[0];
   const answered = Object.keys(active.answers).length;
@@ -228,12 +233,20 @@ function drawMenu(canvas: HTMLCanvasElement, menu: TipMenu) {
 }
 
 export function TipMenuBuilder() {
-  const [menu, setMenu] = useState<TipMenu>(loadMenu);
+  // Default first render on both sides; saved menu loads after mount (#418).
+  const [menu, setMenu] = useState<TipMenu>(() => ({
+    performer: "Your Name Here",
+    tagline: "tips make the show — thank you, loves",
+    themeId: "velvet",
+    items: TIP_MENU_TEMPLATES[0].items.map((it, i) => ({ id: `seed-${i}`, label: it.label, price: it.price })),
+  }));
+  const menuLoaded = useRef(false);
+  useEffect(() => { setMenu(loadMenu()); menuLoaded.current = true; }, []);
   const [draftLabel, setDraftLabel] = useState("");
   const [draftPrice, setDraftPrice] = useState("");
   const [templateName, setTemplateName] = useState(TIP_MENU_TEMPLATES[0].name);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { try { localStorage.setItem(MENU_KEY, JSON.stringify(menu)); } catch { /* ignore */ } }, [menu]);
+  useEffect(() => { if (!menuLoaded.current) return; try { localStorage.setItem(MENU_KEY, JSON.stringify(menu)); } catch { /* ignore */ } }, [menu]);
   useEffect(() => { if (canvasRef.current) drawMenu(canvasRef.current, menu); }, [menu]);
   const theme = tipMenuTheme(menu.themeId);
 

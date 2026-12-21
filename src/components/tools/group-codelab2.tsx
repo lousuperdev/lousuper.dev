@@ -21,7 +21,7 @@ import {
 
 // Monaco's runtime assets are self-hosted (see group-codelab.tsx).
 if (typeof window !== "undefined") {
-  loader.config({ paths: { vs: "/monaco/vs" } });
+  loader.config({ paths: { vs: typeof window !== "undefined" ? `${window.location.origin}/monaco/vs` : "/monaco/vs" } });
 }
 
 // ---------------------------------------------------------------------------
