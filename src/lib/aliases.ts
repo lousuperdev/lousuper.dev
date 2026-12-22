@@ -17,6 +17,9 @@
 
 /** Tool slug → invisible match keywords (generic terms + incumbent names). */
 export const TOOL_ALIASES: Record<string, string[]> = {
+  "curl-converter": ["curlconverter", "curl to code", "curl to javascript", "convert curl"],
+  "ai-crawler-control": ["robots.txt", "robots txt generator", "block ai bots", "gptbot", "ai robots"],
+  "secret-scrubber": ["redact", "redactor", "remove secrets", "scrub text", "sanitize log"],
   "csv-explorer": ["excel", "microsoft excel", "spreadsheet", "spreadsheets", "xlsx", "xls", "google sheets", "sheets", "numbers", "libreoffice calc", "openoffice calc"],
   "json-csv-converter": ["excel", "spreadsheet", "xlsx", "google sheets"],
   "image-compressor": ["tinypng", "squoosh", "photoshop", "image optimizer"],

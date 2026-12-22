@@ -48,6 +48,7 @@ import { JourneyMapBuilder, ServiceBlueprint, PersonaBuilder, EmpathyMap, Stakeh
 import { LinkInBioBuilder, ContentPlanner, CaptionStudio, RepurposeEngine, GiveawayPicker, ThreadSplitter, BrandDealTracker } from "./group-social";
 import { RiceBoard, PrdBuilder, UserStoryStudio, RoadmapBuilder, ProductMetrics, LaunchChecklist } from "./group-product";
 import { PercentageCalculator, UnitConverter, CaseConverter, YamlJsonConverter, DnsLookup, ExpenseSplitter } from "./group-nightshift";
+import { AiCrawlerControl, SecretScrubber, CurlConverter } from "./group-nightly2026";
 import { BatchRenamer, FileChecksum, FileSplitterJoiner, ArchiveStudio, FileInspector } from "./group-filetools";
 import { EmailSignature, MeetingKit, OutOfOffice, MailMergeLite, LabelPrinter, BusinessDays, TimesheetBuilder } from "./group-office";
 import { FormulaTranslator, ChatFormatters, NotionFormulaBuilder, BankCsvShaper, CalendarStudio, VCardStudio } from "./group-companions";
@@ -134,6 +135,9 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "yaml-json-converter": YamlJsonConverter,
   "dns-lookup": DnsLookup,
   "expense-splitter": ExpenseSplitter,
+  "ai-crawler-control": AiCrawlerControl,
+  "secret-scrubber": SecretScrubber,
+  "curl-converter": CurlConverter,
 
   "json-formatter": JsonFormatter,
   "json-csv-converter": JsonCsvConverter,
