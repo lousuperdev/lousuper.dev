@@ -1,11 +1,13 @@
 // Site-wide money plumbing — the constants and builders behind /hire and
 // /tip, the two pages that turn the free-forever model on.
 //
-// The model, on purpose: lousuper.dev sells nothing and holds no merchant
-// account, so there is no card acceptance anywhere. Tips travel through
-// platforms that are themselves the merchant (Ko-fi, GitHub Sponsors), and
-// freelance client work is invoiced to bank transfer, Wise, PayPal, or
-// Bitcoin. This file is the single source for those outbound links.
+// The model, on purpose: lousuper.dev holds no merchant account, so there
+// is no card acceptance anywhere. Tips travel through platforms that are
+// themselves the merchant (Ko-fi, GitHub Sponsors). Freelance client work
+// settles in crypto only — dollar stablecoins (USDC/USDT) as the money,
+// plus Bitcoin — through Louis's own BTCPay/Bitcart node, deposit-to-start,
+// never through a card processor. This file is the single source for those
+// outbound links and for the /hire package data.
 
 /** Where project briefs and site mail land. */
 export const CONTACT_EMAIL = "lou@lousuper.dev";
@@ -63,6 +65,128 @@ export const PROJECT_TYPES = [
   "Virtual assistant — ongoing help",
   "Something else",
 ] as const;
+
+/**
+ * The fixed-scope packages sold on /hire. Scope and deliverables are fully
+ * written; prices are NOT — `price` stays null until Louis sets each one,
+ * and /hire renders PACKAGE_PRICE_PLACEHOLDER wherever a price would go.
+ * Never invent a number here: a made-up price on a live page is a quote
+ * Louis never gave.
+ */
+export const PACKAGE_PRICE_PLACEHOLDER = "Price to be set";
+
+export interface ServicePackage {
+  id: string;
+  name: string;
+  /** One line: what it produces and who it is for. */
+  tagline: string;
+  /** The fixed scope — what the one fixed price covers. */
+  includes: string[];
+  /** The concrete artifacts the client ends up holding. */
+  deliverables: string[];
+  /** The boundary — what the package is not, stated before anyone pays. */
+  notIncluded: string[];
+  /** The matching entry in PROJECT_TYPES, so a package card can pre-fill
+   *  the brief form. */
+  briefType: (typeof PROJECT_TYPES)[number];
+  /** Price in USD, or null until Louis sets it. */
+  price: string | null;
+}
+
+export const PACKAGES: ServicePackage[] = [
+  {
+    id: "custom-tool",
+    name: "The Custom Tool",
+    tagline: "One job you currently do by hand, turned into a tool that does it in seconds.",
+    includes: [
+      "A scoping exchange that pins the job to one page: inputs, outputs, and the edge cases that matter",
+      "One focused tool, built for the way you already work — not a platform, not a suite",
+      "Built to run where you need it: in the browser, as a script on your machine, or on your own server",
+      "Two revision rounds on the delivered tool, for fit and finish",
+    ],
+    deliverables: [
+      "The working tool, live or installable",
+      "Full source code — yours, outright",
+      "A plain-English usage guide written for the person who will actually run it",
+      "A handover note: how it works, and how to get it changed later",
+    ],
+    notIncluded: [
+      "Hosting on my servers — the tool runs on yours",
+      "Ongoing operation or monitoring — that is a separate conversation",
+    ],
+    briefType: "A custom tool or automation",
+    price: null,
+  },
+  {
+    id: "automation",
+    name: "The Automation",
+    tagline: "The recurring process your team runs by hand, running itself.",
+    includes: [
+      "A map of the current process, step by step, agreed before anything is built",
+      "The automation itself — scheduled, triggered, or on demand, matched to the process",
+      "Failure alerts that reach a human when the automation cannot complete a run",
+      "Set up under your accounts and credentials, on your infrastructure",
+    ],
+    deliverables: [
+      "The running automation, in production on your setup",
+      "Source code and configuration, in full",
+      "A runbook: what it does, how to check it, how to stop it",
+      "A plain-English handover note",
+    ],
+    notIncluded: [
+      "Accounts or subscriptions in my name — everything runs under yours",
+      "Hand work in disguise — if a step genuinely needs a human, the scope says so up front",
+    ],
+    briefType: "A custom tool or automation",
+    price: null,
+  },
+  {
+    id: "website",
+    name: "The Website",
+    tagline: "A site or a store that ends up yours in every sense — domain, code, accounts.",
+    includes: [
+      "Look and structure agreed from examples before the build starts",
+      "Pages, navigation, and the plumbing a working site needs — contact paths, metadata, the basics done properly",
+      "For a store: checkout wired to your own payment account, so customers pay you, never me",
+      "Deployed to your hosting, on your domain, with a guided handover",
+    ],
+    deliverables: [
+      "The live site, on your domain",
+      "The complete project — source code and content, exportable at any time",
+      "An owner's guide: logins, updates, and how anything gets changed",
+      "Every account created for the project, transferred to you",
+    ],
+    notIncluded: [
+      "Hosting on my infrastructure — your site lives on yours",
+      "A monthly ransom to keep your own site online — there isn't one",
+    ],
+    briefType: "A website or store, built and handed over",
+    price: null,
+  },
+  {
+    id: "self-host-setup",
+    name: "The Self-Host Setup",
+    tagline: "A Stacks recipe stood up on your own server, by the person who wrote it.",
+    includes: [
+      "One recipe from the public Stacks catalog, installed on your VPS or home server",
+      "Your domain and HTTPS wired up properly",
+      "The guided setup, verified at each step — it demonstrably works before the job is done",
+      "Admin credentials created by you, in your hands only, at the moment they are needed",
+    ],
+    deliverables: [
+      "The running service, on your infrastructure",
+      "A setup record: what was installed, where, and how it updates",
+      "Backup steps for the service, written down",
+      "Notes on your setup that are yours alone — the recipe itself stays public",
+    ],
+    notIncluded: [
+      "Your passwords or recovery keys — those are created by you and never pass through me",
+      "Ongoing server management — available as its own conversation",
+    ],
+    briefType: "A self-hosting setup (from the Stacks recipes)",
+    price: null,
+  },
+];
 
 export interface ProjectBrief {
   type: string;
