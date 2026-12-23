@@ -26,11 +26,18 @@ describe("/hire packages", () => {
     }
   });
 
-  it("leaves every price unset until Louis sets it — no invented numbers", () => {
+  it("posts exactly the starting prices Louis set — no invented numbers", () => {
+    const expected: Record<string, string> = {
+      "custom-tool": "From $400",
+      automation: "From $750",
+      website: "From $1,200",
+      "self-host-setup": "From $600",
+    };
+    expect(new Set(PACKAGES.map((p) => p.id))).toEqual(new Set(Object.keys(expected)));
     for (const p of PACKAGES) {
-      expect(p.price).toBeNull();
+      expect(p.price).toBe(expected[p.id]);
     }
-    // The placeholder itself must not smuggle in a figure.
+    // The placeholder remains the figure-free fallback for an unpriced package.
     expect(PACKAGE_PRICE_PLACEHOLDER).not.toMatch(/\$|\d/);
     expect(PACKAGE_PRICE_PLACEHOLDER.length).toBeGreaterThan(0);
   });
@@ -58,6 +65,13 @@ describe("/hire payment language", () => {
     expect(hirePage).toContain("USDC");
     expect(hirePage).toContain("USDT");
     expect(hirePage).toMatch(/deposit/i);
+  });
+
+  it("states Louis's terms: half up front, two weeks of fixes included", () => {
+    expect(hirePage).toMatch(/half the quoted price/i);
+    expect(hirePage).toMatch(/half up front, half on delivery/i);
+    expect(hirePage).toMatch(/two weeks \(14 days\) after handover/i);
+    expect(hirePage).toMatch(/fixes are included/i);
   });
 
   it("names the payment node as in setup instead of faking a live button", () => {

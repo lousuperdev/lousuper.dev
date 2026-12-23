@@ -57,7 +57,7 @@ const STEPS = [
   },
   {
     title: "It's yours",
-    body: "The balance invoice settles at handover, and then code, accounts, and documentation are yours in full. You own the thing you paid for, outright.",
+    body: "The balance invoice settles at handover, and then code, accounts, and documentation are yours in full. You own the thing you paid for, outright — and for two weeks (14 days) after handover, fixes are included: if anything delivered doesn't do what the scope promised, it gets repaired free.",
   },
 ];
 
@@ -72,7 +72,7 @@ const PAYMENT_RAILS = [
   },
   {
     name: "Deposit to start",
-    note: "Every project runs the same way: quote agreed, deposit invoice issued, work starts when the deposit settles, balance invoice at handover before the final delivery changes hands. The split is written into the quote itself — nothing is ever owed beyond the quoted number.",
+    note: "Every project runs the same way: quote agreed, deposit invoice issued for half the quoted price, work starts when the deposit settles, and the balance invoice is due at handover before the final delivery changes hands. Half up front, half on delivery — nothing is ever owed beyond the quoted number.",
   },
 ];
 
@@ -152,7 +152,7 @@ export default function HirePage() {
       <Section
         id="packages"
         heading="Fixed-scope packages"
-        intro="Four packages, each with its scope and deliverables written out in full — what a fixed price has to mean before anyone agrees to one. Package prices are being set now and will be posted here the moment they are; until then every brief gets a free fixed quote, which is how projects have always started here."
+        intro="Four packages, each with its scope and deliverables written out in full — what a fixed price has to mean before anyone agrees to one. The price on each card is the starting price for the scope exactly as written; if your project runs past it, you get a free fixed quote before any work begins, which is how projects have always started here."
       >
         <div className="space-y-4">
           {PACKAGES.map((p) => (

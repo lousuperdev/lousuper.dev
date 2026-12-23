@@ -68,10 +68,10 @@ export const PROJECT_TYPES = [
 
 /**
  * The fixed-scope packages sold on /hire. Scope and deliverables are fully
- * written; prices are NOT — `price` stays null until Louis sets each one,
- * and /hire renders PACKAGE_PRICE_PLACEHOLDER wherever a price would go.
- * Never invent a number here: a made-up price on a live page is a quote
- * Louis never gave.
+ * written, and the starting prices are Louis's own, set 2026-12-22 —
+ * never invent a number here: a made-up price on a live page is a quote
+ * Louis never gave. /hire renders PACKAGE_PRICE_PLACEHOLDER wherever a
+ * price would go, so a package with `price: null` never shows a figure.
  */
 export const PACKAGE_PRICE_PLACEHOLDER = "Price to be set";
 
@@ -89,7 +89,7 @@ export interface ServicePackage {
   /** The matching entry in PROJECT_TYPES, so a package card can pre-fill
    *  the brief form. */
   briefType: (typeof PROJECT_TYPES)[number];
-  /** Price in USD, or null until Louis sets it. */
+  /** Starting price in USD as posted, or null to show the placeholder. */
   price: string | null;
 }
 
@@ -115,7 +115,7 @@ export const PACKAGES: ServicePackage[] = [
       "Ongoing operation or monitoring — that is a separate conversation",
     ],
     briefType: "A custom tool or automation",
-    price: null,
+    price: "From $400",
   },
   {
     id: "automation",
@@ -138,7 +138,7 @@ export const PACKAGES: ServicePackage[] = [
       "Hand work in disguise — if a step genuinely needs a human, the scope says so up front",
     ],
     briefType: "A custom tool or automation",
-    price: null,
+    price: "From $750",
   },
   {
     id: "website",
@@ -161,7 +161,7 @@ export const PACKAGES: ServicePackage[] = [
       "A monthly ransom to keep your own site online — there isn't one",
     ],
     briefType: "A website or store, built and handed over",
-    price: null,
+    price: "From $1,200",
   },
   {
     id: "self-host-setup",
@@ -184,7 +184,7 @@ export const PACKAGES: ServicePackage[] = [
       "Ongoing server management — available as its own conversation",
     ],
     briefType: "A self-hosting setup (from the Stacks recipes)",
-    price: null,
+    price: "From $600",
   },
 ];
 
